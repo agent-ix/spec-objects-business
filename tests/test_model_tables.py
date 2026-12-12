@@ -507,9 +507,14 @@ def test_the_population_fixture_extracts_one_member_per_row(
     assert record["availability"]["model"]["state"] == "available"
     members = record["model"]["population"]["members"]
     rows = table_rows(text, "Members")
+    by_title = {
+        name: entry["id"]
+        for entry in bundle_index["objects"]
+        for name in entry["names"]
+    }
     assert [
         semantic_target_value(m["type"]["target"]).rsplit("/", 1)[-1] for m in members
-    ] == [row[0] for row in rows]
+    ] == [by_title[row[0]] for row in rows]
     assert record["model"]["population"]["extent"] == "open"
     assert all("extent" not in m for m in members)
 
