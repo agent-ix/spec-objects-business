@@ -27,6 +27,14 @@ build.
 - `@agent-ix/semantic-core` from GitHub Packages (`FieldDecl`, `TypeRef`,
   `Multiplicity`, `ConstraintDecl`, `RelationDecl`, `OperationDecl`,
   `ClauseRef`, `EnumValue`, `KernelScalar`, `Identifier`, `SemanticId`).
+- The selectable located relationship carrier from
+  [filament-core-data #398](https://github.com/agent-ix/filament-core-data/pull/398)
+  at Git revision `58bee309d8087921d0401c8225c62ac95d794a2d`. Its
+  `RelationDecl.json` and `RelationSourceSpan.json` use semantic-core 0.5.0
+  IDs and reference shared grammar documents at 0.4.4. Quire embeds those
+  documents. Offline schema tests read the same provider revision using
+  `BUSINESS_SCHEMA_PROVIDER_REPO`, the path to a filament-core-data Git
+  repository containing the revision.
 - `scripts/generate-schemas.mjs` (the generator) and `scripts/stage-npm.mjs`
   (the npm staging script), both Node built-ins only.
 - Node 20 or later, the runtime `@typespec/compiler` requires.
@@ -45,7 +53,7 @@ build.
 - If `node` is older than 20 or `tsp` is not resolvable, then the generator SHALL exit non-zero naming the required Node version or the missing binary.
 - In `--check` mode the generator SHALL write no file under `spec_objects_business/schemas/`.
 - Every emitted schema SHALL declare `$schema: https://json-schema.org/draft/2020-12/schema` and `$id: https://schemas.agent-ix.org/agent-ix/spec-objects-business/<Model>.json`.
-- Every `$ref` in an emitted schema SHALL name either a sibling `https://schemas.agent-ix.org/agent-ix/spec-objects-business/<File>.json` that ships in `schemas/`, or `https://schemas.agent-ix.org/semantic-core/<version>/<Model>.json` for the pinned `<version>`.
+- Each emitted `$ref` SHALL name a shipped sibling or the npm-pinned semantic-core grammar, except for the four relationship item references in FR-007. Those four SHALL name the exact `https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json` carrier.
 - `make schemas-check` SHALL run the generator with `--check`.
 - `make lint` SHALL run `make schemas-check`, so a `typespec/` edit that was never regenerated fails before push rather than at review.
 - If any emitted file differs from the committed output, or a committed file under `spec_objects_business/schemas/` is stale (it has no emitted counterpart in this run), then the check SHALL exit non-zero naming each such file.
@@ -69,7 +77,7 @@ build.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-002-AC-2 | Every shipped schema declares the 2020-12 `$schema` and the `$id` `https://schemas.agent-ix.org/agent-ix/spec-objects-business/<Model>.json` matching its file name. | Test |
-| FR-002-AC-3 | Every `$ref` across the shipped schemas resolves to a shipped sibling or to the declared semantic-core base; a `$ref` to any other host is absent. | Test |
+| FR-002-AC-3 | Every shipped `$ref` resolves offline to a shipped sibling or the npm-pinned grammar. Domain, Entity and AggregateRoot `relations` and AggregateRoot `members` each reference the exact 0.5.0 carrier, whose transitive references resolve from the same pinned provider. | Test |
 | FR-002-AC-4 | `make schemas-check` on the committed tree exits zero; after one byte of any shipped schema is changed, it exits non-zero naming that file. | Test |
 | FR-002-AC-6 | The wheel built by `make build` contains `spec_objects_business/schemas/<Model>.json` for every exported model. | Test |
 | FR-002-AC-7 | The npm tarball produced by `npm pack` contains `manifest.yaml` and a sibling `schemas/<Model>.json` for every exported model, so a manifest-relative `schema:` path resolves inside the tarball. | Test |

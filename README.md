@@ -106,4 +106,11 @@ make use-upstream p=<name>    # switch a dep back to upstream
 make local-publish            # build + publish to local pypi.ix
 ```
 
+Run `make semantic-install` for the pinned TypeSpec toolchain. Set
+`BUSINESS_SCHEMA_PROVIDER_REPO` to a local filament-core-data Git repository
+containing `58bee309d8087921d0401c8225c62ac95d794a2d` for the offline schema
+tests. The relationship integration tests require a Quire build containing
+both [#824](https://github.com/agent-ix/quire-rs/pull/824) and
+[#826](https://github.com/agent-ix/quire-rs/pull/826).
+
 Required CI secrets/vars: `GCP_SERVICE_ACCOUNT_KEY`, `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.
