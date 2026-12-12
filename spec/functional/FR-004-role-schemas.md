@@ -46,11 +46,16 @@ means a `FieldDecl` with `identity: true`; "occurrence field" a `FieldDecl`
 whose `type.target` is `Timestamp`. Both readings are semantic-core
 reader conventions (the flag is set only by a bare `identity` keyword in a
 Constraints cell and is absent, not `false`, otherwise; the kernel scalar is
-the bare token `Timestamp`), so a semantic-core release that renders
-`identity: false` or namespaces kernel scalars is a breaking change to these
-schemas and SHALL be handled by a manifest version bump, not by widening a
-rule. Where a row admits "≥ 1 identity field", two or more identity rows are
-admitted: a composite key is a legitimate declaration and no rule forbids it.
+the bare token `Timestamp` in the pinned grammar), so a semantic-core release
+that renders `identity: false` or namespaces kernel scalars is a breaking
+change to these schemas and SHALL be handled by a manifest version bump, not
+by widening a rule. The one exception is the tagged target
+`{ kind: "KernelScalar", value: "Timestamp" }` that the Quire engine
+extracts from a `Timestamp` Type cell: `OccurrenceTypeRef` SHALL admit it
+beside the bare token, and nothing else, until the semantic-core pin moves to
+the tagged grammar and the bare form is retired (PLAT-2214). Where a row
+admits "≥ 1 identity field", two or more identity rows are admitted: a
+composite key is a legitimate declaration and no rule forbids it.
 
 | Object type | Model | Required keys | Optional keys | Item rules |
 |---|---|---|---|---|
@@ -105,6 +110,7 @@ admitted: a composite key is a legitimate declaration and no rule forbids it.
 | FR-004-AC-10 | A `type.target` of `ix://agent-ix/spec-objects-business/unresolved/Mystery` is accepted by the schema (it is a `SemanticId`) and reported by the extractor as `semantic.unresolved-type`; a bare `Mystery` string is rejected by the schema. | Test |
 | FR-004-AC-11 | A nested-entity record with one identity field validates against `NestedEntity.json`; a record carrying `owner` or `relations` fails (the owner is a bundle fact, FR-010). | Test |
 | FR-004-AC-12 | An entity, nested-entity, aggregate-root, state-machine, or process record carrying `operationExpressions` entries `{ operation, slot, expression }` with `slot` `pre` or `post` validates against its own schema; an entry with `slot` outside `pre`/`post`, or one missing `expression`, fails; `Repository.json` refuses `operationExpressions`. | Test |
+| FR-004-AC-13 | An event record whose occurrence field targets `Timestamp` validates against `Event.json` whether the target is the bare token or the tagged `{ kind: "KernelScalar", value: "Timestamp" }`; a tagged `Duration`, a tagged `SemanticId` reading `Timestamp`, or a tagged target without `kind` is not an occurrence field. An event authored with an `occurred_at \| Timestamp \| 1..1` Properties row validates under the engine. | Test |
 
 ## Dependencies
 

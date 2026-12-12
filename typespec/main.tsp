@@ -43,9 +43,18 @@ model IdentityField {
   identity: true;
 }
 
-/** Open marker: a `TypeRef` whose target is the kernel `Timestamp` scalar. */
+/**
+ * Open marker: a `TypeRef` whose target is the kernel `Timestamp` scalar.
+ *
+ * Two target forms name the same scalar: the bare token of the pinned
+ * semantic-core grammar, and the tagged `{ kind: "KernelScalar", value }`
+ * form the Quire engine extracts from a `Timestamp` Type cell (PLAT-2214).
+ */
 model OccurrenceTypeRef {
-  target: KernelScalar.Timestamp;
+  target: KernelScalar.Timestamp | {
+    kind: "KernelScalar";
+    value: KernelScalar.Timestamp;
+  };
 }
 
 /**

@@ -4,12 +4,33 @@
   "type": "object",
   "properties": {
     "target": {
-      "type": "string",
-      "const": "Timestamp"
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "Timestamp"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "KernelScalar"
+            },
+            "value": {
+              "type": "string",
+              "const": "Timestamp"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        }
+      ]
     }
   },
   "required": [
     "target"
   ],
-  "description": "Open marker: a `TypeRef` whose target is the kernel `Timestamp` scalar."
+  "description": "Open marker: a `TypeRef` whose target is the kernel `Timestamp` scalar.\n\nTwo target forms name the same scalar: the bare token of the pinned\nsemantic-core grammar, and the tagged `{ kind: \"KernelScalar\", value }`\nform the Quire engine extracts from a `Timestamp` Type cell (PLAT-2214)."
 }
