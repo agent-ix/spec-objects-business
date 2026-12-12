@@ -32,9 +32,10 @@ build.
   at Git revision `58bee309d8087921d0401c8225c62ac95d794a2d`. Its
   `RelationDecl.json` and `RelationSourceSpan.json` use semantic-core 0.5.0
   IDs and reference shared grammar documents at 0.4.4. Quire embeds those
-  documents. Offline schema tests read the same provider revision using
-  `BUSINESS_SCHEMA_PROVIDER_REPO`, the path to a filament-core-data Git
-  repository containing the revision.
+  documents. `make semantic-install` fetches the exact provider Git objects
+  into the ignored `node_modules/.cache/semantic-relation-provider.git`
+  directory after installing the TypeSpec toolchain. Offline schema tests read
+  those resources from the pinned commit in that cache.
 - `scripts/generate-schemas.mjs` (the generator) and `scripts/stage-npm.mjs`
   (the npm staging script), both Node built-ins only.
 - Node 20 or later, the runtime `@typespec/compiler` requires.
