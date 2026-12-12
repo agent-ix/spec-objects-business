@@ -507,6 +507,12 @@ object_types:
             - Description
             min_rows: 1
 - name: population
+  construct:
+    identity: none
+    shape: namespace
+    members: {}
+    rules: []
+    meaning: filament.meaning.model.population/v1
   frontmatter_schema_ref: schemas/ObjectFrontmatter.json
   allowed_links:
     references: [entity, aggregate_root, nested_entity, value_object, event, process]

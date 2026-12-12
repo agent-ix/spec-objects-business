@@ -40,8 +40,7 @@ module data rather than a hard-coded kind list.
 
 ## Outputs
 
-- A `construct:` on each of the ten object types in `manifest.yaml`, and on
-  `population` once filament-core-data declares a population shape.
+- A `construct:` on the eleven object types listed in the behavior table.
 - The roles `aggregate-member` and `composite-owner` on the object types the
   references admit, declared in the manifest's top-level `roles:` registry.
 
@@ -61,9 +60,10 @@ module data rather than a hard-coded kind list.
 | `state_machine` | `none` | `state_machine` | `operations`, `states`, `transitions` required | `transitions`: `event-like` | `min_operations` | `filament.meaning.model.state-machine/v1` | — |
 | `process` | `identified` | `sequence` | `fields`, `identityFields`, `steps` required | `steps`: `event-like` | `identity_field_required` | `filament.meaning.model.process/v1` | — |
 | `enumeration` | `none` | `enumeration` | `variants` required; `fields`, `relationships`, `operations` forbidden | — | none | `filament.meaning.model.variant-type/v1` | — |
+| `population` | `none` | `namespace` | none | — | none | `filament.meaning.model.population/v1` | — |
 
-- `population` SHALL declare a construct whose meaning is `filament.meaning.model.population/v1` (QSpec FR-208). Known gap: the FR-142 core vocabulary has no population shape, so the manifest carries no `population` construct until `agent-ix/filament-core-data#174` adds one.
-- `event`'s `construct:` SHALL declare `immutable: true`; no other of the ten kinds' `construct:` SHALL declare `immutable`, because absence already means `false` and `event` is the only kind whose instances filament-core-data renders read-only, frozen, with no setters.
+- The population construct SHALL name the kind carried by Semantic IR's population record. The authored Members table and the single extent continue to follow [FR-006](./FR-006-model-table-locators.md).
+- `event`'s `construct:` SHALL declare `immutable: true`. The other ten construct declarations omit `immutable`.
 - `entity`, `value_object`, `nested_entity` and `enumeration` SHALL carry the role `aggregate-member`; `entity`, `aggregate_root` and `nested_entity` SHALL carry the role `composite-owner`.
 - The manifest SHALL declare `aggregate-member` and `composite-owner` in its top-level `roles:` registry (FR-040 form: `<role>: { description: "..." }`), so that a registry loading this module beside spec-artifacts-iso reports no `UnknownRole` for either.
 - Every declaration SHALL use only FR-142 core vocabulary terms, and each rule's member presence SHALL be the presence the declaration states, or the member's default where it states none.
@@ -82,14 +82,14 @@ module data rather than a hard-coded kind list.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-008-AC-1 | Exactly the ten construct kinds declare a `construct:`; `population` declares none while `agent-ix/filament-core-data#174` is open, and `variant_set` and `graph` declare none because the FR-142 core vocabulary has no union or partial-order shape. | Test |
+| FR-008-AC-1 | The eleven kinds in the table declare a construct. Population declares its namespace shape, no identity, empty members and rules, and the Filament population meaning. Variant set and graph declare no construct. | Test |
 | FR-008-AC-3 | Each `references` entry of a declaration names only roles an object type of the manifest carries, never `*` or a type name. | Test |
 | FR-008-AC-5 | The manifest `roles:` registry declares exactly `aggregate-member` and `composite-owner`, each with a description, and each type carries the roles the Behavior table's references admit. | Test |
-| FR-008-AC-6 | `event`'s `construct:` declares `immutable: true`; none of the other nine declarations declares `immutable`. | Test |
+| FR-008-AC-6 | `event`'s `construct:` declares `immutable: true`. The other ten declarations omit `immutable`. | Test |
 | FR-008-AC-7 | `ValueObject.json` refuses a record with `operations`; `Repository.json` refuses a record with `clauses`, and refuses an `operations[]` entry whose `pre` or `post` is non-empty, while admitting one whose `pre` and `post` are absent or empty; `Domain.json` refuses a record with `fields`, `operations`, or `clauses`; `repository` and `domain` admit no `specializes` target in `allowed_links`. Each refusal also admits a positive record that omits the refused form. | Test |
 
 ## Dependencies
 
 - **Upstream**: filament-core-service FR-035 CR-004 (`agent-ix/filament-core-service#37` adds `immutable`); filament-core-data FR-142 (`agent-ix/filament-core-data#172`); QSpec FR-208; quire-rs FR-040 roles registry (`src/loader/mod.rs` load check); the spec-artifacts-iso `roles:` registry; [FR-003](./FR-003-semantic-manifest-contract.md)
-- **Downstream**: `agent-ix/quire-rs#445` carries each declaration on `CompiledArchetype::construct()`; filament-core-data pins this manifest version. Its extraction-frontend fixtures name object artifacts with hyphenated ids (`EN-001`, `VO-001`, `AR-001`, …), which FR-009 now admits as document ids; `agent-ix/filament-core-data#174` adds the population shape the `population` construct needs.
+- **Downstream**: Quire carries each declaration, and Filament Core Data's FR-141 lift gives the authored population its qualified kind. FSL resolves the kind through the IR construct inventory.
 - **Downstream**: filament-core-data reads the enumeration Values table under the old locator key `values_table` (`crates/extraction-frontend/src/enumeration.rs` `VALUES_TABLE`, plus its fixture manifests and goldens); this release keys it `values`, so pinning it moves filament-core-data to `values` (`agent-ix/filament-core-data#177`)
