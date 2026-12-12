@@ -39,6 +39,16 @@
       "items": {
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/ClauseRef.json"
       }
+    },
+    "audience": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
     }
   },
   "required": [

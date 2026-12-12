@@ -44,6 +44,9 @@ ALLOWED_KEYS = {
     "graph": {"clauses"},
 }
 
+# Optional vault document metadata every record schema accepts (FR-010-AC-7).
+METADATA = {"audience", "status", "updated"}
+
 # Keys quoin FR-123 leaves unmapped: no schema declares them.
 UNMAPPED = ("owner", "ubiquitous_language")
 
@@ -57,7 +60,8 @@ def declared_keys(name: str) -> set[str]:
 def test_every_declared_record_key_has_one_owner_and_the_unmapped_keys_are_absent():
     for name in OBJECT_TYPES:
         keys = declared_keys(name)
-        assert keys <= ALLOWED_KEYS[name], (name, keys - ALLOWED_KEYS[name])
+        allowed = ALLOWED_KEYS[name] | METADATA
+        assert keys <= allowed, (name, keys - allowed)
         assert not keys & set(UNMAPPED), (name, keys & set(UNMAPPED))
     assert "members" not in declared_keys("domain")
     assert "relations" in declared_keys("domain")
@@ -141,3 +145,23 @@ def test_domain_skeleton_validates_and_authors_contains_relationships(
     assert result["is_valid"], result["errors"]
     rows = table_rows(text, "Relationships")
     assert rows and {row[1] for row in rows} == {"contains"}
+
+
+@pytest.mark.trace("FR-010-AC-7")
+def test_every_record_schema_accepts_vault_metadata_and_nothing_else(
+    schema_registry,
+):
+    """A vault note keeps audience, status and updated; the seal still holds
+    for any other key (PLAT-2201)."""
+    metadata = {"audience": "internal", "status": "draft", "updated": "2026-12-01"}
+    for name in OBJECT_TYPES:
+        schema = json.loads((SCHEMAS_DIR / f"{MODEL_OF[name]}.json").read_text())
+        assert METADATA <= set(schema["properties"]), name
+        assert not METADATA & set(schema.get("required", [])), name
+        validator = schema_registry(MODEL_OF[name])
+        refused_before = {e.message for e in validator.iter_errors({})}
+        assert {
+            e.message for e in validator.iter_errors(metadata)
+        } == refused_before, name
+        assert not ok(validator, {**metadata, "colour": "blue"}), name
+

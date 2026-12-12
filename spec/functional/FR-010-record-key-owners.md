@@ -46,6 +46,7 @@ below) is stated as such and never filled by a second form.
 ## Behavior
 
 - Every top-level key of every record schema SHALL be, for its own object type, one of: `fields`, `clauses`, `operations`, `operationExpressions` (FR-071, FR-072), `relations` (FR-104), `emits`, `persists` (FR-076, from `## Relationships` rows), `source` (FR-121), `variants` of `variant_set` (FR-011, read from its `## Variants` table by FR-081), `values`, `states`, `transitions`, `steps`, `vocabulary` (FR-123), `members` of `aggregate_root` (FR-123), or one of the unmapped keys `members` and `extent` of `population` (FR-123-AC-8 lists population `members` as unmapped; `extent` is in no owned list). A key outside that list for its object type fails FR-010-AC-1.
+- Every record schema SHALL also accept the optional document metadata keys `audience` and `status` (strings) and `updated` (a date-formatted string), which a knowledge vault keeps on every note. Their one authored source is the document's frontmatter; the module does not interpret them, requires none of them, and keeps every other undeclared key refused (PLAT-2201).
 - `population` `members` and `extent` SHALL be unmapped: no extractor copies them into the record, so they are declared for hand-built records only. The `population` frontmatter `extent` is the only authored form of `extent`, and no skeleton SHALL author an `## Extent` section, which the module-wide `record-sections` token would otherwise read as a second authored form. Its `## Members` table stays a model table (FR-006).
 - No record schema SHALL declare `owner` or `ubiquitous_language`. The owner of a nested entity is the single inbound `aggregates` or `contains` edge the bundle declares for it, a bundle rule (`single_owner` in its construct, FR-008) that no per-artifact extraction carries; its `## Parent` section stays human-facing prose. The `ubiquitous_language` section prose stays a body-extraction string, not a record key; the structured key is `vocabulary`.
 - `Domain.json` SHALL declare `relations` and no `members`, and the `domain` object type SHALL declare the FR-007 `relationships` locator, because a domain has no member table and its `contains` edges are domain relationships.
@@ -70,6 +71,7 @@ below) is stated as such and never filled by a second form.
 | FR-010-AC-4 | `nested_entity` keeps `## Parent` as a required prose locator, and no skeleton authors an `## Owner`, `## Extent`, `## Emits` or `## Persists` section. | Test |
 | FR-010-AC-5 | The `aggregate_root` skeleton authors a non-empty `## Members` table and no `aggregates` or `contains` row in its `## Relationships` table. | Test |
 | FR-010-AC-6 | The `domain` skeleton validates under the module's bundle package with a `## Relationships` table of `contains` rows. | Test |
+| FR-010-AC-7 | Every object type's record schema accepts a record carrying `audience`, `status` and `updated` and still refuses any other undeclared key. | Test |
 
 ## Dependencies
 

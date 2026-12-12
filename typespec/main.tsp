@@ -159,6 +159,12 @@ model ProcessStep {
 model Domain {
   relations?: RelationDecl[];
   vocabulary?: Term[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -172,6 +178,12 @@ model Entity {
   clauses?: ClauseRef[];
   operations?: OperationDecl[];
   operationExpressions?: OperationExpression[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -191,6 +203,12 @@ model NestedEntity {
   clauses?: ClauseRef[];
   operations?: OperationDecl[];
   operationExpressions?: OperationExpression[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -208,6 +226,12 @@ model ValueObject {
   fields: FieldDecl[];
 
   clauses?: ClauseRef[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -224,6 +248,12 @@ model AggregateRoot {
   operationExpressions?: OperationExpression[];
   members?: RelationDecl[];
   emits?: SemanticId[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -258,6 +288,12 @@ model Repository {
   operations: OperationDecl[];
 
   persists?: SemanticId[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -283,6 +319,12 @@ model Event {
 
   clauses?: ClauseRef[];
   source?: SemanticId;
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -296,6 +338,12 @@ model StateMachine {
   states?: EnumValue[];
   transitions?: Transition[];
   clauses?: ClauseRef[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -314,6 +362,12 @@ model Process {
   operations?: OperationDecl[];
   operationExpressions?: OperationExpression[];
   emits?: SemanticId[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -326,6 +380,12 @@ model Population {
   extent?: PopulationExtent;
   members?: PopulationMember[];
   clauses?: ClauseRef[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -333,6 +393,12 @@ model Population {
 model Enumeration {
   values?: EnumValue[];
   clauses?: ClauseRef[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -358,6 +424,12 @@ model VariantDecl {
 model VariantSet {
   variants?: VariantDecl[];
   clauses?: ClauseRef[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }
 
@@ -370,5 +442,11 @@ model VariantSet {
  */
 model Graph {
   clauses?: ClauseRef[];
+
+  // Optional vault document metadata; never interpreted (PLAT-2201).
+  audience?: string;
+  status?: string;
+  @format("date")
+  updated?: string;
   ...Record<never>;
 }

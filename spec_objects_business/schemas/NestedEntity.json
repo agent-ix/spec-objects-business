@@ -30,6 +30,16 @@
       "items": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/OperationExpression.json"
       }
+    },
+    "audience": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
     }
   },
   "required": [
