@@ -20,7 +20,7 @@ because: "the Members section holds only the declared Member table; a bullet lis
 
 ### PlacedPaidShippedOrDeliveredOrderCarriesAtLeastOneLine
 
-```quire
+```filament
 (self.status = OrderManagement::OrderStatus::Placed or self.status = OrderManagement::OrderStatus::Paid or self.status = OrderManagement::OrderStatus::Shipped or self.status = OrderManagement::OrderStatus::Delivered) implies size(self.lines) >= 1
 ```
 

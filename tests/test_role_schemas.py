@@ -43,7 +43,7 @@ def field(name: str, target: str = "String", *, identity: bool = False) -> dict:
     return decl
 
 
-CLAUSE = {"language": "quire", "clauseId": "SomeInvariant"}
+CLAUSE = {"language": "filament", "clauseId": "SomeInvariant"}
 OPERATION = {"name": "get", "params": [field("order_id", "UUID")]}
 SPAN = {
     "sourceIdentity": "ix://local/spec/spec",

@@ -10,7 +10,7 @@ object: aggregate_root
        carrying `identity`.
      - "## Invariants" (H2, required by AggregateRoot.json's `clauses`): the
        root exists to enforce invariants, so it declares at least one.
-     - Each invariant owns one `quire` fence holding a Quire expression.
+     - Each invariant owns one `filament` fence holding a Filament expression.
      - "## Members" (H2, required): a `| Member | Multiplicity |` table naming
        every declaration inside the consistency boundary. Prose may follow
        the table; a list or diagram there is refused.
@@ -39,29 +39,29 @@ object: aggregate_root
 ## Invariants
 
 The clauses the Order declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### GrandTotalIsSubtotalPlusShippingFee
 
-```quire
+```filament
 self.grand_total.amount_minor = self.subtotal.amount_minor + self.shipping_fee.amount_minor
 ```
 
 ### TotalsShareOneCurrency
 
-```quire
+```filament
 self.subtotal.currency = self.grand_total.currency and self.shipping_fee.currency = self.grand_total.currency
 ```
 
 ### PlacedPaidShippedOrDeliveredOrderCarriesAtLeastOneLine
 
-```quire
+```filament
 (self.status = OrderManagement::OrderStatus::Placed or self.status = OrderManagement::OrderStatus::Paid or self.status = OrderManagement::OrderStatus::Shipped or self.status = OrderManagement::OrderStatus::Delivered) implies size(self.lines) >= 1
 ```
 
 ### DraftOrderHasNoPlacementTime
 
-```quire
+```filament
 self.status = OrderManagement::OrderStatus::Draft implies not present(self.placed_at)
 ```
 

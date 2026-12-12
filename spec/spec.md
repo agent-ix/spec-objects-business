@@ -74,10 +74,10 @@ module activates against `filament-core`.
   copied by quire-rs, `emits` and `persists` derive from FR-007
   `## Relationships` rows, event `source` is read from `## Source`, and the
   nested-entity `owner` and domain `ubiquitous_language` are not record keys.
-- Extraction of inline Quire expressions in a transition `Guard` or an
+- Extraction of inline Filament expressions in a transition `Guard` or an
   operation's `Pre:`/`Post:` lines (quire-rs FR-071, FR-075); the schemas admit
   the records it emits (`guardExpression`, `operationExpressions`).
-- Checking `quire` fence expressions mechanically: `agent-ix/quire-spec-language#133`.
+- Checking `filament` fence expressions mechanically: `agent-ix/quire-spec-language#133`.
   Clause validity is an Inspection (FR-006-AC-8) until that checker exists.
 - Naming what a module load refused: `agent-ix/quire-rs#221` (an unknown
   manifest key empties the model silently) and `agent-ix/quire-rs#394`.
