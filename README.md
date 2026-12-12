@@ -15,8 +15,8 @@ Use a Quire engine, CLI or Python wheel that supports the manifest's
 standalone JSON schemas describe closed declaration payloads. Quire combines
 them with the shared fields when validating documents.
 
-The [entity skeleton](spec_objects_business/skeletons/entity.md) shows three
-optional frontmatter fields.
+The [enumeration skeleton](spec_objects_business/skeletons/enumeration.md)
+shows three optional frontmatter fields.
 
 ```yaml
 classification: staff
@@ -29,6 +29,9 @@ Rename frontmatter `audience` to `classification` and choose `staff` or
 Use a string for `status` and a quoted calendar date for `updated`.
 Standalone documents still require a letter-led `id`, nonempty `type` and
 nonempty `title`. IDs may contain single hyphens between segments.
+
+The locked Quire 0.54.0 wheel predates this contract. Registry and document
+tests require an updated binding.
 
 ## Installing quire-cli
 

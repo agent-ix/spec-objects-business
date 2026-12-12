@@ -177,27 +177,28 @@ def test_business_roots_delegate_document_fields_to_the_enterprise_profile():
 
 @pytest.mark.trace("FR-010-AC-7", "FR-009-AC-3")
 def test_core_record_and_local_id_constraints_apply_together(quire_engine):
-    """Exercise shared and business-specific rules on a standalone entity.
+    """Exercise shared and business-specific rules on an enumeration.
 
     Assumptions:
-        The entity example includes optional metadata and a valid ID.
+        The enumeration example includes optional metadata and a valid ID.
 
     Criteria:
         A well-formed hyphenated ID works alongside enterprise metadata.
         Invalid metadata, a legacy audience or a repeated hyphen fails.
     """
-    entity = (SKELETONS_DIR / "entity.md").read_text().replace("entity_001", "ENT-001")
-    valid = quire_engine.validate_document("entity", str(PACKAGE_ROOT), entity)
+    text = (SKELETONS_DIR / "enumeration.md").read_text()
+    text = text.replace("enumeration_001", "ENUM-001")
+    valid = quire_engine.validate_document("enumeration", str(PACKAGE_ROOT), text)
     assert valid["is_valid"], valid["errors"]
     for source, bad in (
-        ("id: ENT-001", "id: ENT--001"),
+        ("id: ENUM-001", "id: ENUM--001"),
         ("classification: staff", "classification: internal"),
         ("classification: staff", "audience: staff"),
         ("status: draft", "status: false"),
         ('updated: "2026-12-01"', 'updated: "2026-09-31"'),
     ):
         result = quire_engine.validate_document(
-            "entity", str(PACKAGE_ROOT), entity.replace(source, bad, 1)
+            "enumeration", str(PACKAGE_ROOT), text.replace(source, bad, 1)
         )
         assert not result["is_valid"], bad
         messages = [e["message"] for e in result["errors"]]
