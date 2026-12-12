@@ -30,7 +30,7 @@ not admit.
 
 ## Inputs
 
-- quoin FR-104: the `relationships` mapping token
+- quoin FR-104: the `relationships` and `located-relationships` mapping tokens
   and the `Name | Verb | Target | Multiplicity | Source Multiplicity` table.
 - quire-rs FR-076: the row checks, their
   refusal reasons, and the Python `validate_document(..., bundle_package=...)`
@@ -41,7 +41,7 @@ not admit.
 
 ## Outputs
 
-- `relationships` in the manifest `semantic.mappings`.
+- `relationships` and `located-relationships` in the manifest `semantic.mappings`.
 - A `relationships` `table_row` locator on `domain`, `entity`, `aggregate_root`, `process`, and `repository`.
 - One `edge_types` entry per verb any `allowed_links` names.
 - A `## Relationships` table in the `aggregate_root` and `domain` skeletons.
@@ -51,7 +51,7 @@ not admit.
 
 ## Behavior
 
-- The manifest `semantic.mappings` SHALL include `relationships`.
+- The manifest `semantic.mappings` SHALL include `relationships` and `located-relationships`. Domain, Entity and AggregateRoot `relations` and AggregateRoot `members` SHALL use the exact [semantic-core 0.5.0 RelationDecl schema](https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json) for their items.
 - The `domain`, `entity`, `aggregate_root`, `process`, and `repository` object types SHALL each declare the locator `relationships: { from: table_row, under_section: Relationships, required: false, assert: { columns: [Name, Verb, Target, Multiplicity, Source Multiplicity], optional_columns: [Source Multiplicity] } }`, with no `min_rows`. A header-only table extracts `available` with empty `relations`.
 - No other object type SHALL declare a `relationships` locator.
 - Quire SHALL extract every accepted row into the typed `relations` stream with its name, target, both bounds and full span under Quoin FR-104.
@@ -76,7 +76,7 @@ not admit.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-007-AC-1 | `semantic.mappings` includes `relationships`; `domain`, `entity`, `aggregate_root`, `process`, and `repository` declare the `relationships` locator above, with no `min_rows`, and no other object type declares one; `edge_types` is `specializes` plus the fifteen domain verbs with the spec-artifacts-iso category and inverse, and every `allowed_links` verb is declared. | Test |
+| FR-007-AC-1 | `semantic.mappings` includes `relationships` and `located-relationships`; the Domain, Entity and AggregateRoot `relations` and AggregateRoot `members` items reference semantic-core 0.5.0 RelationDecl; `domain`, `entity`, `aggregate_root`, `process`, and `repository` declare the `relationships` locator above, with no `min_rows`, and no other object type declares one; `edge_types` is `specializes` plus the fifteen domain verbs with the spec-artifacts-iso category and inverse, and every `allowed_links` verb is declared. | Test |
 | FR-007-AC-2 | Each published skeleton with a `## Relationships` table validates in the module corpus and yields `availability.relations` `available`, with one typed declaration per row including `emits`. Every declaration carries the name, full span, verb, category, `composite`, qualified target and both bounds. Both aggregate forms retain the same composite rows. | Test |
 | FR-007-AC-3 | The entity positive fixture validates and lowers one relation per row covering every non-`specializes` verb `entity` admits, with `composite` true exactly for `contains`. | Test |
 | FR-007-AC-4 | The unknown-verb, inverse-verb, target-not-allowed, and bad-multiplicity negative fixtures each fail `validate_document` with exactly one error, `semantic.invalid-model-cell` at the row line; extract exactly one diagnostic, at that line with their reason; carry `availability.relations` `unavailable` with `entry-errors: lines <n>`; and lower no relation. The inverse-verb message names the forward verb `aggregates` and the target `aggregate_root_001`. | Test |
