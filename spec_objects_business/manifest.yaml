@@ -25,7 +25,7 @@ semantic:
     agent-ix/spec-artifacts-process:
     - RoleSpec
   targets: [json-schema, markdown]
-  mappings: [typed-table, sysml-fence, generalization, abstract-types, presence, subsetting, redefinition, effect-frames, relationships, record-sections]
+  mappings: [typed-table, sysml-fence, generalization, abstract-types, presence, subsetting, redefinition, effect-frames, relationships, located-relationships, record-sections]
   compatibility_posture: strict
   legacy_forms: warning
 nav:

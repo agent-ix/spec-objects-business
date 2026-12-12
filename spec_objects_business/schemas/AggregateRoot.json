@@ -22,7 +22,7 @@
     "relations": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/RelationDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json"
       }
     },
     "operations": {
@@ -40,7 +40,7 @@
     "members": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/RelationDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json"
       },
       "readOnly": true
     },
