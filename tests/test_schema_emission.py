@@ -219,14 +219,15 @@ def test_the_lockfile_resolves_public_packages_from_npmjs():
         resolved = entry.get("resolved")
         if not resolved:
             continue
-        if path.endswith("@agent-ix/semantic-core"):
-            # `@agent-ix/semantic-core` resolves from GitHub Packages
-            # (`npm.pkg.github.com`), FR-002-CON-4's one exception.
-            assert "npm.pkg.github.com" in resolved, resolved
-        else:
-            assert resolved.startswith(
-                "https://registry.npmjs.org/"
-            ), f"{path} -> {resolved}"
+        assert resolved.startswith(
+            "https://registry.npmjs.org/"
+        ), f"{path} -> {resolved}"
+    provider = lock["packages"]["node_modules/@agent-ix/semantic-core"]
+    pin = json.loads((REPO_ROOT / "package.json").read_text())["devDependencies"][
+        "@agent-ix/semantic-core"
+    ]
+    assert provider["version"] == pin
+    assert provider["integrity"].startswith("sha512-")
 
 
 @pytest.mark.trace("TC-071", "FR-002-AC-7")

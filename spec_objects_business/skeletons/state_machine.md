@@ -9,7 +9,7 @@ object: state_machine
      - "## Properties" (H2): the machine's context fields, in the same typed
        table form every other type uses.
      - "## Invariants" (H2): one `### <clauseId>` per clause, each owning one
-       `quire` fence that holds a Quire expression.
+       `filament` fence that holds a Filament expression.
      - "## Operations" (H2, required by StateMachine.json): one `### <name>`
        per transition command, with `Pre:`/`Post:` lines naming
        clause ids declared in this artifact.
@@ -38,17 +38,17 @@ allowed only from Draft and Placed: the Transitions table declares no
 ## Invariants
 
 The clauses the OrderLifecycle declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### DraftOrderHasNoPlacementTime
 
-```quire
+```filament
 self.current_state = OrderManagement::OrderStatus::Draft implies not present(self.placed_at)
 ```
 
 ### OrderPastPlacementRecordsItsPlacementTime
 
-```quire
+```filament
 (self.current_state = OrderManagement::OrderStatus::Placed or self.current_state = OrderManagement::OrderStatus::Paid or self.current_state = OrderManagement::OrderStatus::Shipped or self.current_state = OrderManagement::OrderStatus::Delivered) implies present(self.placed_at)
 ```
 

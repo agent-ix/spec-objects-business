@@ -42,15 +42,12 @@ by the extractor.
 ## Behavior
 
 Each model SHALL enforce its row of the following table. "Identity field"
-means a `FieldDecl` with `identity: true`; "occurrence field" a `FieldDecl`
-whose `type.target` is `Timestamp`. Both readings are semantic-core
-reader conventions (the flag is set only by a bare `identity` keyword in a
-Constraints cell and is absent, not `false`, otherwise; the kernel scalar is
-the bare token `Timestamp`), so a semantic-core release that renders
-`identity: false` or namespaces kernel scalars is a breaking change to these
-schemas and SHALL be handled by a manifest version bump, not by widening a
-rule. Where a row admits "≥ 1 identity field", two or more identity rows are
-admitted: a composite key is a legitimate declaration and no rule forbids it.
+means a `FieldDecl` with `identity: true`. Quire sets the flag when a
+Constraints cell carries the bare `identity` keyword. An "occurrence field"
+is a `FieldDecl` whose `type.target` is
+`{ kind: "KernelScalar", value: "Timestamp" }` under semantic-core 0.4.5.
+Where a row admits "≥ 1 identity field", it also admits multiple identity
+fields for a composite key.
 
 | Object type | Model | Required keys | Optional keys | Item rules |
 |---|---|---|---|---|
@@ -75,8 +72,8 @@ admitted: a composite key is a legitimate declaration and no rule forbids it.
 - `OperationExpression` SHALL be `{ operation: Identifier, slot: pre | post, expression: Expression }`, sealed. `Entity`, `NestedEntity`, `AggregateRoot`, `StateMachine`, and `Process` SHALL each admit an optional `operationExpressions: OperationExpression[]` beside `operations`, because `OperationDecl.pre` and `post` carry clause references only. `Repository` admits none: its operations carry no contract. `operation` names an `operations[].name` of the same record, a reader rule JSON Schema does not express.
 - `ProcessStep` SHALL be `{ name: Identifier, kind: StepKind, consumes?: SemanticId[], emits?: SemanticId[], receiver?: SemanticId, doc?: string }` with `StepKind` the closed set `command`, `event`, `decision`, `compensation`, `wait`. The optional receiver's target semantics are defined by [FR-013](./FR-013-step-receiver-role-reference.md).
 - Every `fields`, `params`, `clauses`, `operations`, `relations`, `members`, `values`, and `states` item SHALL be validated by `$ref` to the semantic-core model, never by a copied definition.
-- The TypeSpec source SHALL express the item rules through the official emitter's decorators over open marker models: `@contains(IdentityField)` for "≥ 1 identity field", `@contains(IdentityField) @minContains(0) @maxContains(0)` for "0 identity fields", and, because JSON Schema admits one `contains` per array, the event occurrence rule as an `@extension("allOf", …)` clause whose `contains` references `OccurrenceField.json` (a marker whose `type.target` is `Timestamp`); the generator normalizes that relative `$ref` per FR-002.
-- Every cross-reference a declaration makes (`type.target`, `RelationDecl.target`, `emits`, `persists`, `source`, `Transition.emits`, `ProcessStep.consumes`/`emits`/`receiver`) SHALL be a `SemanticId` or `KernelScalar` per semantic-core, so a bare token is rejected by the schema; resolution against the bundle, and the placeholder `ix://<org>/<repo>/unresolved/<Token>` with its `semantic.unresolved-type` finding, exist today for `type.target` only (quire-rs FR-070) and for the other keys once the extractor implements quoin FR-123.
+- The TypeSpec source SHALL express the item rules through the official emitter's decorators over open marker models. `@contains(IdentityField)` requires at least one identity field. `@contains(IdentityField) @minContains(0) @maxContains(0)` requires zero. The event's `@extension("allOf", …)` clause applies a second `contains` predicate using `OccurrenceField.json`, whose marker matches the tagged `Timestamp` scalar. The generator normalizes that relative reference under FR-002.
+- A `type.target` SHALL carry a semantic-core `TypeRefTarget` with kind `SemanticId` or `KernelScalar`. `RelationDecl.target`, `emits`, `persists`, `source`, `Transition.emits`, and each ProcessStep reference SHALL carry a `SemanticId`. For an unresolved type, Quire FR-070 emits a tagged `SemanticId` with value `ix://<org>/<repo>/unresolved/<Token>` and a `semantic.unresolved-type` finding.
 - Each schema SHALL describe the declared shape only, never a runtime occurrence (an entity row, an emitted event instance), which is why `Event` carries no identity field and no `eventId`: occurrence identity belongs to the runtime record, not the declaration.
 - Where a key is declared but the current extractor does not populate it (`members`, `vocabulary`, `emits`, `persists`, `source`, `states`, `transitions`, `steps`, `values`) — and likewise `relations` — the key SHALL be optional, so a record produced by today's extractor validates and a future extractor can fill it without a schema change.
 - The test suite SHALL verify every criterion over a key the extractor does not populate against a hand-built JSON record rather than an extracted one, naming that limitation in the test itself, so that no row claims extraction evidence it does not have; the extraction path for those keys is quoin FR-123 (mapping) and its quire-rs successor.
@@ -97,12 +94,12 @@ admitted: a composite key is a legitimate declaration and no rule forbids it.
 | FR-004-AC-2 | An entity record with one identity field validates against `Entity.json`; the same record with the identity flag removed fails; a record with no `fields` fails. | Test |
 | FR-004-AC-3 | A value-object record without identity fields validates against `ValueObject.json`; the same record with one identity field fails; a record carrying `relations` fails. | Test |
 | FR-004-AC-4 | An aggregate-root record with an identity field and one clause validates; the same record without `clauses` fails. | Test |
-| FR-004-AC-5 | An event record with a `Timestamp` field and no identity field validates against `Event.json`; a record whose only fields are non-`Timestamp` fails; a record with an identity field fails; a record with `operations` fails. | Test |
+| FR-004-AC-5 | The authored Event skeleton validates through Quire. An event schema accepts a field with the tagged `Timestamp` kernel scalar and no identity field. It refuses records whose fields carry no such target, records with an identity field, and records with `operations`. | Test |
 | FR-004-AC-6 | A repository record with one operation and no fields validates; a record with `fields` fails; a record with an empty `operations` array fails. | Test |
 | FR-004-AC-7 | A state-machine record with one operation validates, with `states` and `transitions` accepted when present; a transition missing `trigger` fails; a transition carrying a `guardExpression` expression record validates, and a transition carrying both `guard` and `guardExpression` fails; one whose expression lacks `text` or has a `kind` other than `expression` fails. | Test |
 | FR-004-AC-8 | A process record with an identity field validates, with `steps` and `emits` accepted when present; a step whose `kind` is outside `StepKind` fails. | Test |
 | FR-004-AC-9 | Empty records `{}` validate against `Domain.json`, `Enumeration.json`, `Population.json`, `VariantSet.json`, and `Graph.json` and fail against every other type; a domain, enumeration, or population record with `fields` fails; a population record with `extent` outside `closed`/`open` fails, and a `members` list of population members, each carrying only `type`, validates only against `Population.json`; a member carrying `extent` fails. | Test |
-| FR-004-AC-10 | A `type.target` of `ix://agent-ix/spec-objects-business/unresolved/Mystery` is accepted by the schema (it is a `SemanticId`) and reported by the extractor as `semantic.unresolved-type`; a bare `Mystery` string is rejected by the schema. | Test |
+| FR-004-AC-10 | A `type.target` with kind `SemanticId` and value `ix://agent-ix/spec-objects-business/unresolved/Mystery` is accepted by the schema. The extractor reports `semantic.unresolved-type` for the source token. The schema rejects a bare `Mystery` string. | Test |
 | FR-004-AC-11 | A nested-entity record with one identity field validates against `NestedEntity.json`; a record carrying `owner` or `relations` fails (the owner is a bundle fact, FR-010). | Test |
 | FR-004-AC-12 | An entity, nested-entity, aggregate-root, state-machine, or process record carrying `operationExpressions` entries `{ operation, slot, expression }` with `slot` `pre` or `post` validates against its own schema; an entry with `slot` outside `pre`/`post`, or one missing `expression`, fails; `Repository.json` refuses `operationExpressions`. | Test |
 

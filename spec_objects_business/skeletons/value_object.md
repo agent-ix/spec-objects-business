@@ -10,8 +10,8 @@ object: value_object
        header exactly `Field | Type | Multiplicity | Constraints`. A value
        object has no identity of its own, so NO row carries `identity`
        (ValueObject.json refuses one).
-     - "## Invariants" (H2): one `### <clauseId>` per clause with one ```quire```
-       fence holding a Quire expression. -->
+     - "## Invariants" (H2): one `### <clauseId>` per clause with one ```filament```
+       fence holding a Filament expression. -->
 # [value_object_001] Money
 
 ## Properties
@@ -24,10 +24,10 @@ object: value_object
 ## Invariants
 
 The clauses the Money declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### AmountMinorIsNonNegative
 
-```quire
+```filament
 self.amount_minor >= 0
 ```

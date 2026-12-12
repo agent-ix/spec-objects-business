@@ -9,7 +9,7 @@ object: process
      - "## Properties" (H2): the process's typed fields; at least one carries
        `identity` — the correlation key that ties every step to one run.
      - "## Invariants" (H2): one `### <clauseId>` per clause, each owning one
-       `quire` fence holding a Quire expression.
+       `filament` fence holding a Filament expression.
      - "## Workflow" (H2, required): the receiverless legacy
        `| Step | Kind | Consumes | Emits | Description |` table. For a handoff,
        use `## Steps` with an optional `Receiver` RoleSpec SemanticId column
@@ -40,17 +40,17 @@ and the warehouse.
 ## Invariants
 
 The clauses the OrderFulfilment declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### CompensationFollowsARefusedReservationOrAFailedCapture
 
-```quire
+```filament
 self.compensated implies (self.stock_refused or self.capture_failed)
 ```
 
 ### StockRefusalExcludesCaptureFailure
 
-```quire
+```filament
 self.stock_refused implies not self.capture_failed
 ```
 

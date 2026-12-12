@@ -20,7 +20,7 @@ because: "aggregate membership is authored in Relationships, so the obsolete Mem
 
 ### PlacedPaidShippedOrDeliveredOrderCarriesAtLeastOneLine
 
-```quire
+```filament
 (self.status = OrderManagement::OrderStatus::Placed or self.status = OrderManagement::OrderStatus::Paid or self.status = OrderManagement::OrderStatus::Shipped or self.status = OrderManagement::OrderStatus::Delivered) implies size(self.lines) >= 1
 ```
 

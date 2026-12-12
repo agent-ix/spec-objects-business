@@ -28,7 +28,7 @@ from tests.test_relationships import (
     extract_document,
     relationship_document,
 )
-from tests.test_role_schemas import RELATION, ok
+from tests.test_role_schemas import RELATION, field, ok
 
 COMMON = {"fields", "clauses", "operations", "operationExpressions"}
 
@@ -77,15 +77,7 @@ def test_process_states_and_domain_relations_validate_and_domain_members_do_not(
 ):
     process = schema_registry("Process")
     domain = schema_registry("Domain")
-    identity = {
-        "name": "case_id",
-        "identity": True,
-        "type": {
-            "target": "String",
-            "multiplicity": {"lower": 1, "upper": 1, "ordered": False, "unique": False},
-        },
-    }
-    base = {"fields": [identity]}
+    base = {"fields": [field("case_id", identity=True)]}
     assert ok(process, {**base, "states": [{"value": "open", "doc": "Being worked"}]})
     assert not ok(process, {**base, "states": [{"doc": "no value"}]})
     assert ok(domain, {"relations": [RELATION]})

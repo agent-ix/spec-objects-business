@@ -310,8 +310,7 @@ def schema_resources(relation_provider_schemas):
     if not SEMANTIC_CORE_DIR.is_dir():
         pytest.fail(
             "@agent-ix/semantic-core is not installed, so `$ref`s to the grammar "
-            "cannot resolve. Run `make semantic-install` (FR-002-CON-4: `@agent-ix` "
-            "resolves from GitHub Packages)."
+            "cannot resolve. Run `make semantic-install`."
         )
     resources = []
     for path in sorted(SCHEMAS_DIR.glob("*.json")):

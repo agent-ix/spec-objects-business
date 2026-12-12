@@ -341,10 +341,13 @@ def test_every_skeleton_extracts_its_model_tables_row_for_row(
             expected = [row[spec.index(KEY_COLUMN[feature])] for row in rows]
             if feature == "population":
                 entries = record["model"]["population"]["members"]
-                actual = [
-                    semantic_target_value(e["type"]["target"]).rsplit("/", 1)[-1]
-                    for e in entries
-                ]
+                identities = {
+                    name: f"ix://{bundle_index['package']}/type/{entry['id']}"
+                    for entry in bundle_index["objects"]
+                    for name in entry["names"]
+                }
+                expected = [identities[title] for title in expected]
+                actual = [semantic_target_value(e["type"]["target"]) for e in entries]
             else:
                 entries = record["model"][feature]
                 actual = [e[ENTRY_KEY[feature]] for e in entries]
@@ -465,7 +468,7 @@ def test_every_model_table_and_undeclared_form_has_a_refusing_fixture(quire_engi
 
 
 @pytest.mark.trace("TC-087", "FR-006-AC-5")
-def test_skeleton_clauses_are_quire_and_contract_lines_are_pre_post(
+def test_skeleton_clauses_are_filament_and_contract_lines_are_pre_post(
     quire_engine, semantic_module, bundle_index
 ):
     contract_lines = []
@@ -481,12 +484,19 @@ def test_skeleton_clauses_are_quire_and_contract_lines_are_pre_post(
             "graph.md",
         }, path.name
         record = extract(quire_engine, semantic_module, path, bundle_index)
-        for clause in record.get("clauses") or []:
-            assert clause["language"] == "quire", (path.name, clause)
+        clauses = record.get("clauses") or []
+        authored_fences = re.findall(r"^```filament$", text, re.M)
+        assert len(clauses) == len(authored_fences), path.name
+        for clause in clauses:
+            assert clause["language"] == "filament", (path.name, clause)
         assert not [
             d
             for d in record.get("diagnostics", [])
-            if d.get("code") == "semantic.clause-language-unchecked"
+            if d.get("code")
+            in {
+                "semantic.clause-language-invalid",
+                "semantic.clause-language-unchecked",
+            }
         ], path.name
     # The state_machine skeleton writes the `Post:` line of its operation.
     assert ("state_machine.md", "Post") in contract_lines, contract_lines

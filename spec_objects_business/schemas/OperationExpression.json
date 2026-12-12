@@ -4,7 +4,7 @@
   "type": "object",
   "properties": {
     "operation": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/Identifier.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
     },
     "slot": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/ExpressionSlot.json"

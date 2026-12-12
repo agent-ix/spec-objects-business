@@ -38,17 +38,17 @@ Payments (capture), and Notifications (order confirmation).
 ## Invariants
 
 The clauses the OrderPlaced declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### GrandTotalIsSubtotalPlusShippingFee
 
-```quire
+```filament
 self.grand_total.amount_minor = self.subtotal.amount_minor + self.shipping_fee.amount_minor
 ```
 
 ### TotalsShareOneCurrency
 
-```quire
+```filament
 self.subtotal.currency = self.grand_total.currency and self.shipping_fee.currency = self.grand_total.currency
 ```
 
