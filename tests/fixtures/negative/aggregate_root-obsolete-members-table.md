@@ -1,12 +1,12 @@
 ---
 id: negative_014
-title: "OrderWithMemberList"
+title: "OrderWithObsoleteMembersTable"
 type: aggregate_root
 object: aggregate_root
 expect: semantic.feature-not-extractable
-because: "the Members section holds only the declared Member table; a bullet list there is a form the manifest does not declare"
+because: "aggregate membership is authored in Relationships, so the obsolete Members table is refused at its header"
 ---
-# [negative_014] OrderWithMemberList
+# [negative_014] OrderWithObsoleteMembersTable
 
 ## Properties
 
@@ -24,7 +24,16 @@ because: "the Members section holds only the declared Member table; a bullet lis
 (self.status = OrderManagement::OrderStatus::Placed or self.status = OrderManagement::OrderStatus::Paid or self.status = OrderManagement::OrderStatus::Shipped or self.status = OrderManagement::OrderStatus::Delivered) implies size(self.lines) >= 1
 ```
 
+## Relationships
+
+| Name | Verb | Target | Multiplicity |
+|---|---|---|---|
+| lines | aggregates | nested_entity_001 | 0..* |
+| totals | contains | value_object_001 | 3..3 |
+
 ## Members
 
-- OrderLine 0..*
-- Money 3..3
+| Member | Multiplicity |
+|---|---|
+| OrderLine | 0..* |
+| Money | 3..3 |

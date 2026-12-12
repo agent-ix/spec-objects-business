@@ -222,6 +222,7 @@ model AggregateRoot {
   relations?: RelationDecl[];
   operations?: OperationDecl[];
   operationExpressions?: OperationExpression[];
+  @extension("readOnly", true)
   members?: RelationDecl[];
   emits?: SemanticId[];
   ...Record<never>;

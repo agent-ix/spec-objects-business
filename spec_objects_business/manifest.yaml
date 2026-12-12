@@ -132,7 +132,8 @@ object_types:
           under_section: Relationships
           required: false
           assert:
-            columns: [Name, Verb, Target, Multiplicity]
+            columns: [Name, Verb, Target, Multiplicity, Source Multiplicity]
+            optional_columns: [Source Multiplicity]
 - name: entity
   frontmatter_schema_ref: schemas/ObjectFrontmatter.json
   roles: [domain-object, persistable, aggregate-member, composite-owner]
@@ -168,7 +169,8 @@ object_types:
           under_section: Relationships
           required: false
           assert:
-            columns: [Name, Verb, Target, Multiplicity]
+            columns: [Name, Verb, Target, Multiplicity, Source Multiplicity]
+            optional_columns: [Source Multiplicity]
 - name: value_object
   frontmatter_schema_ref: schemas/ObjectFrontmatter.json
   roles: [domain-object, aggregate-member]
@@ -235,19 +237,13 @@ object_types:
           from: section_body
           after_heading: Invariants
           required: false
-        members:
-          from: table_row
-          under_section: Members
-          required: true
-          assert:
-            columns: [Member, Multiplicity]
-            min_rows: 1
         relationships:
           from: table_row
           under_section: Relationships
           required: false
           assert:
-            columns: [Name, Verb, Target, Multiplicity]
+            columns: [Name, Verb, Target, Multiplicity, Source Multiplicity]
+            optional_columns: [Source Multiplicity]
 - name: nested_entity
   frontmatter_schema_ref: schemas/ObjectFrontmatter.json
   roles: [domain-object, aggregate-member, composite-owner]
@@ -313,7 +309,8 @@ object_types:
           under_section: Relationships
           required: false
           assert:
-            columns: [Name, Verb, Target, Multiplicity]
+            columns: [Name, Verb, Target, Multiplicity, Source Multiplicity]
+            optional_columns: [Source Multiplicity]
 - name: event
   frontmatter_schema_ref: schemas/ObjectFrontmatter.json
   roles: [event-like]
@@ -473,7 +470,8 @@ object_types:
           under_section: Relationships
           required: false
           assert:
-            columns: [Name, Verb, Target, Multiplicity]
+            columns: [Name, Verb, Target, Multiplicity, Source Multiplicity]
+            optional_columns: [Source Multiplicity]
 - name: enumeration
   frontmatter_schema_ref: schemas/ObjectFrontmatter.json
   roles: [aggregate-member]

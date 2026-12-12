@@ -41,7 +41,8 @@
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/RelationDecl.json"
-      }
+      },
+      "readOnly": true
     },
     "emits": {
       "type": "array",
