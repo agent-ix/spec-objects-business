@@ -16,7 +16,7 @@ import pytest
 
 from tests.conftest import OBJECT_TYPES, load_manifest, object_type
 
-NO_CONSTRUCT = {"variant_set", "graph"}
+NO_CONSTRUCT = {"variant_set", "graph", "schedule"}
 CONSTRUCT_KINDS = tuple(name for name in OBJECT_TYPES if name not in NO_CONSTRUCT)
 
 # The roles each construct's references admit, carried by the named types.

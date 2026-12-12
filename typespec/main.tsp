@@ -318,6 +318,8 @@ model Process {
   fields: FieldDecl[];
 
   steps?: ProcessStep[];
+  /** BPMN timer definitions, one per `## Timers` row (PLAT-2209). */
+  timers?: TimerDefinition[];
   states?: EnumValue[];
   clauses?: ClauseRef[];
   operations?: OperationDecl[];
@@ -379,5 +381,129 @@ model VariantSet {
  */
 model Graph {
   clauses?: ClauseRef[];
+  ...Record<never>;
+}
+
+// ---------------------------------------------------------------------------
+// Schedules and process timers (PLAT-2209)
+// ---------------------------------------------------------------------------
+
+/** An ISO 8601 duration such as `PT4H` or `P1DT12H`, with no empty time part. */
+const isoDurationPattern = "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+M(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+(?:[.,][0-9]+)?S))?$";
+
+/** A relation of a schedule's `relations`, matched by its verb. */
+const schedulesProcessEdge = #{ properties: #{ verb: #{ `const`: "schedules_process" } }, required: #["verb"] };
+const ownedByRoleEdge = #{ properties: #{ verb: #{ `const`: "owned_by_role" } }, required: #["verb"] };
+const anchoredOnEdge = #{ properties: #{ verb: #{ `const`: "anchored_on" } }, required: #["verb"] };
+
+/** What a schedule's timing is measured from. */
+enum TimeBasis {
+  localRecurrence: "local-recurrence",
+  elapsedFromEvent: "elapsed-from-event",
+  businessDayRule: "business-day-rule",
+}
+
+/**
+ * An RFC 5545 RRULE value: the `FREQ` rule part first, then `;NAME=value`
+ * rule parts, with an optional `RRULE:` prefix.
+ */
+@pattern("^(?:RRULE:)?FREQ=(?:SECONDLY|MINUTELY|HOURLY|DAILY|WEEKLY|MONTHLY|YEARLY)(?:;[A-Z]+=[A-Za-z0-9,+-]+)*$")
+scalar RecurrenceRule extends string;
+
+/**
+ * An IANA time zone name such as `Europe/Paris` or `UTC`. The pattern checks
+ * the name's form; whether the tz database lists it is a reader rule.
+ */
+@pattern("^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*$")
+scalar TimeZoneName extends string;
+
+/** An ISO 8601 duration; `P` alone is not one. */
+@minLength(2)
+@pattern(isoDurationPattern)
+scalar IsoDuration extends string;
+
+/** A non-empty statement a schedule makes for the people who run it. */
+@minLength(1)
+scalar ScheduleStatement extends string;
+
+/**
+ * Timing intent for a process: when a run is expected, what it is expected to
+ * produce, and what to do when it runs late. Whether a run happened stays in
+ * the tool that ran it, so the record carries no run history.
+ *
+ * Its `relations` carry exactly one `schedules_process` edge (to a process),
+ * exactly one `owned_by_role` edge (to a `RoleSpec`) and at most one
+ * `anchored_on` edge (to an event). A `local-recurrence` schedule requires
+ * `rrule` and `time_zone`; an `elapsed-from-event` schedule requires an
+ * `anchored_on` edge and an `elapsed` duration greater than zero.
+ */
+@extension(
+  "allOf",
+  #[
+    #{ properties: #{ relations: #{ contains: schedulesProcessEdge, minContains: 1, maxContains: 1 } } },
+    #{ properties: #{ relations: #{ contains: ownedByRoleEdge, minContains: 1, maxContains: 1 } } },
+    #{ properties: #{ relations: #{ contains: anchoredOnEdge, minContains: 0, maxContains: 1 } } },
+    #{
+      `if`: #{ properties: #{ time_basis: #{ `const`: "local-recurrence" } }, required: #["time_basis"] },
+      `then`: #{ required: #["rrule", "time_zone"] }
+    },
+    #{
+      `if`: #{ properties: #{ time_basis: #{ `const`: "elapsed-from-event" } }, required: #["time_basis"] },
+      `then`: #{
+        required: #["elapsed", "relations"],
+        properties: #{
+          elapsed: #{ pattern: "[1-9]" },
+          relations: #{ contains: anchoredOnEdge, minContains: 1 }
+        }
+      }
+    }
+  ]
+)
+model Schedule {
+  time_basis: TimeBasis;
+  rrule?: RecurrenceRule;
+  time_zone?: TimeZoneName;
+  elapsed?: IsoDuration;
+  expected_output: ScheduleStatement;
+  on_delay: ScheduleStatement;
+  relations: RelationDecl[];
+  ...Record<never>;
+}
+
+/** The BPMN timer event definition kinds. */
+enum TimerKind {
+  timeDate,
+  timeDuration,
+  timeCycle,
+}
+
+/**
+ * One row of a process `## Timers` table: the step the timer belongs to, its
+ * BPMN definition kind, and its ISO 8601 value. A `timeDate` is a date-time, a
+ * `timeDuration` a duration, and a `timeCycle` a repeating interval
+ * (`R[n]/...`). `step` names a step of the same process, a reader rule JSON
+ * Schema does not express.
+ */
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{ properties: #{ kind: #{ `const`: "timeDate" } }, required: #["kind"] },
+      `then`: #{ properties: #{ value: #{ pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:[.][0-9]+)?)?(?:Z|[+-][0-9]{2}:[0-9]{2})?$" } } }
+    },
+    #{
+      `if`: #{ properties: #{ kind: #{ `const`: "timeDuration" } }, required: #["kind"] },
+      `then`: #{ properties: #{ value: #{ pattern: isoDurationPattern, minLength: 2 } } }
+    },
+    #{
+      `if`: #{ properties: #{ kind: #{ `const`: "timeCycle" } }, required: #["kind"] },
+      `then`: #{ properties: #{ value: #{ pattern: "^R[0-9]*/[^/]+(?:/[^/]+)?$" } } }
+    }
+  ]
+)
+model TimerDefinition {
+  step: Identifier;
+  kind: TimerKind;
+  @minLength(1) value: string;
   ...Record<never>;
 }

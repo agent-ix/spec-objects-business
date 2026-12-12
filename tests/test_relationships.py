@@ -26,7 +26,7 @@ from tests.conftest import (
 from tests.test_model_tables import table_rows
 
 # The object types whose record schema admits `relations` (FR-004).
-RELATION_BEARING = ("entity", "aggregate_root", "domain")
+RELATION_BEARING = ("entity", "aggregate_root", "domain", "schedule")
 
 # The object types that declare the Relationships table (FR-007): the
 # relation-bearing types, and the types whose rows lower into typed keys.
@@ -58,6 +58,9 @@ DOMAIN_VERBS = {
     "operates_on": ("realization", None),
     "references": ("traceability", None),
     "receiver": ("behavioral", None),
+    "schedules_process": ("behavioral", None),
+    "owned_by_role": ("governance", None),
+    "anchored_on": ("behavioral", None),
 }
 
 # Each relationships negative fixture and the FR-076 refusal reason it carries.
@@ -193,7 +196,12 @@ def test_every_skeleton_relationships_table_extracts_row_for_row(
         text = path.read_text()
         front = frontmatter(text)
         assert "relationships" not in front, path.name
-        if not re.search(r"^## Relationships\s*$", text, re.M):
+        # The schedule skeleton targets a RoleSpec of another package, which
+        # this bundle does not import; tests/test_schedule.py covers it.
+        if (
+            not re.search(r"^## Relationships\s*$", text, re.M)
+            or path.stem == "schedule"
+        ):
             continue
         authored.add(front["object"])
         result = quire_engine.validate_document(

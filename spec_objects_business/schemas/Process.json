@@ -19,6 +19,13 @@
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/ProcessStep.json"
       }
     },
+    "timers": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/TimerDefinition.json"
+      },
+      "description": "BPMN timer definitions, one per `## Timers` row (PLAT-2209)."
+    },
     "states": {
       "type": "array",
       "items": {

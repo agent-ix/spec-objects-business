@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/TimerKind.json",
+  "type": "string",
+  "enum": [
+    "timeDate",
+    "timeDuration",
+    "timeCycle"
+  ],
+  "description": "The BPMN timer event definition kinds."
+}

@@ -69,6 +69,7 @@ OBJECT_TYPES = (
     "population",
     "variant_set",
     "graph",
+    "schedule",
 )
 
 MODEL_OF = {
@@ -85,6 +86,7 @@ MODEL_OF = {
     "population": "Population",
     "variant_set": "VariantSet",
     "graph": "Graph",
+    "schedule": "Schedule",
 }
 
 # FR-006: the model tables quire-rs extracts (its TABLE_SPECS column sets),

@@ -59,6 +59,7 @@ below) is stated as such and never filled by a second form.
 | ID | Constraint | Type | Validation |
 |----|------------|------|------------|
 | FR-010-CON-1 | The module SHALL NOT copy a quire-rs or quoin fixture; the extraction of `values`, `states`, `transitions`, `steps`, `members`, `vocabulary` and `source` into the record is those repositories' to prove. | Boundary | Inspection |
+| FR-010-CON-2 | The owner list above SHALL also admit, per FR-014, the `process` key `timers` (a `## Timers` table read by FR-121 record-sections) and the `schedule` keys `time_basis`, `rrule`, `time_zone`, `elapsed`, `expected_output` and `on_delay` (one inline-code value per heading, read by FR-121 record-sections) and `relations` (FR-104). | Boundary | Test |
 
 ## Acceptance Criteria
 
