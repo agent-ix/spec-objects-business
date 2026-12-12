@@ -14,7 +14,6 @@ Two policies are enforced here and nowhere else:
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 import re
 import subprocess
@@ -51,7 +50,12 @@ SEMANTIC_CORE_BASE = (
 RELATION_CARRIER_REF = (
     "https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json"
 )
-RELATION_PROVIDER_REV = "58bee309d8087921d0401c8225c62ac95d794a2d"
+RELATION_PROVIDER_REV = json.loads(
+    (REPO_ROOT / "scripts" / "semantic-provider.json").read_text()
+)["revision"]
+RELATION_PROVIDER_CACHE = (
+    REPO_ROOT / "node_modules" / ".cache" / "semantic-relation-provider.git"
+)
 
 QUIRE_MISSING = (
     "the Quire wheel exposing `extract_semantic` is not installed in this "
@@ -267,11 +271,8 @@ def bundle_index(semantic_block: dict[str, Any]) -> dict[str, Any]:
 @pytest.fixture(scope="session")
 def relation_provider_schemas():
     """Read the embedded carrier's resources and shared grammar at its pin."""
-    repository = os.environ.get("BUSINESS_SCHEMA_PROVIDER_REPO")
-    if not repository:
-        pytest.fail(
-            "Set BUSINESS_SCHEMA_PROVIDER_REPO to a filament-core-data repository."
-        )
+    if not RELATION_PROVIDER_CACHE.is_dir():
+        pytest.fail("Missing relationship schema cache. Run `make semantic-install`.")
     directories = {
         "relation-carrier/generated/json-schema": (
             "RelationDecl.json",
@@ -292,7 +293,8 @@ def relation_provider_schemas():
             )
             try:
                 content = subprocess.check_output(
-                    ["git", "-C", repository, "show", source], stderr=subprocess.PIPE
+                    ["git", "-C", str(RELATION_PROVIDER_CACHE), "show", source],
+                    stderr=subprocess.PIPE,
                 )
             except subprocess.CalledProcessError as error:
                 pytest.fail(f"Could not read {source}: {error.stderr.decode().strip()}")
