@@ -45,7 +45,10 @@ model IdentityField {
 
 /** Open marker: a `TypeRef` whose target is the kernel `Timestamp` scalar. */
 model OccurrenceTypeRef {
-  target: KernelScalar.Timestamp;
+  target: {
+    kind: "KernelScalar";
+    value: KernelScalar.Timestamp;
+  };
 }
 
 /**

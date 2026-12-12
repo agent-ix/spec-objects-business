@@ -344,10 +344,13 @@ def test_every_skeleton_extracts_its_model_tables_row_for_row(
             expected = [row[spec.index(KEY_COLUMN[feature])] for row in rows]
             if feature == "population":
                 entries = record["model"]["population"]["members"]
-                actual = [
-                    semantic_target_value(e["type"]["target"]).rsplit("/", 1)[-1]
-                    for e in entries
-                ]
+                identities = {
+                    name: f"ix://{bundle_index['package']}/type/{entry['id']}"
+                    for entry in bundle_index["objects"]
+                    for name in entry["names"]
+                }
+                expected = [identities[title] for title in expected]
+                actual = [semantic_target_value(e["type"]["target"]) for e in entries]
             else:
                 entries = record["model"][feature]
                 actual = [e[ENTRY_KEY[feature]] for e in entries]
