@@ -10,7 +10,9 @@ import re
 import pytest
 
 from tests.conftest import (
+    BUNDLE_PACKAGE,
     MODEL_OF,
+    NEGATIVE_DIR,
     OBJECT_TYPES,
     PACKAGE_ROOT,
     SCHEMAS_DIR,
@@ -21,6 +23,11 @@ from tests.conftest import (
     object_type,
 )
 from tests.test_model_tables import table_rows
+from tests.test_relationships import (
+    assert_located_rows,
+    extract_document,
+    relationship_document,
+)
 from tests.test_role_schemas import RELATION, ok
 
 COMMON = {"fields", "clauses", "operations", "operationExpressions"}
@@ -120,11 +127,52 @@ def test_nested_entity_parent_is_prose_and_no_skeleton_authors_an_owner_section(
 
 
 @pytest.mark.trace("TC-115", "FR-010-AC-5")
-def test_aggregate_membership_is_authored_once_in_the_members_table():
-    text = (SKELETONS_DIR / "aggregate_root.md").read_text()
-    assert len(table_rows(text, "Members")) >= 1
-    verbs = {row[1] for row in table_rows(text, "Relationships")}
-    assert not verbs & {"aggregates", "contains"}
+def test_aggregate_membership_is_derived_from_the_same_rows_in_both_skeletons(
+    quire_engine, semantic_module
+):
+    assert "members" not in locators(object_type("aggregate_root"))
+    schema = json.loads((SCHEMAS_DIR / "AggregateRoot.json").read_text())
+    assert schema["properties"]["members"]["readOnly"] is True
+    assert "members" not in schema["required"]
+
+    authored_members = []
+    for name in ("aggregate_root.md", "aggregate_root.sysml.md"):
+        text = (SKELETONS_DIR / name).read_text()
+        assert "## Members" not in text.splitlines()
+        authored_members.append(
+            [
+                row
+                for row in table_rows(text, "Relationships")
+                if row[1] in {"aggregates", "contains"}
+            ]
+        )
+        text = relationship_document(text)
+        record = extract_document(
+            quire_engine, semantic_module, "aggregate_root", text, name
+        )
+        assert not [
+            d for d in record["diagnostics"] if d["severity"] == "error"
+        ], record
+        rows = assert_located_rows(record, text, name)
+        assert record["record"]["members"] == [r for r in rows if r["composite"]]
+        assert [r["name"] for r in record["record"]["members"]] == ["lines", "totals"]
+    assert authored_members[0] == authored_members[1]
+
+    path = NEGATIVE_DIR / "aggregate_root-obsolete-members-table.md"
+    text = relationship_document(path.read_text())
+    header = text.splitlines().index("| Member | Multiplicity |") + 1
+    expectation = frontmatter(text)["expect"]
+    validation = quire_engine.validate_document(
+        "aggregate_root", str(PACKAGE_ROOT), text, bundle_package=BUNDLE_PACKAGE
+    )
+    (error,) = validation["errors"]
+    assert error["message"].startswith(expectation + ":")
+    assert error["line"] == header
+    record = extract_document(quire_engine, semantic_module, "aggregate_root", text)
+    (diagnostic,) = [d for d in record["diagnostics"] if d["severity"] == "error"]
+    assert diagnostic["code"] == expectation
+    assert diagnostic["reason"] == "aggregate-members-table"
+    assert diagnostic["sourceSpan"]["startLine"] == header
 
 
 @pytest.mark.trace("TC-116", "FR-010-AC-6")

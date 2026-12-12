@@ -36,7 +36,10 @@ RELATIONSHIPS_LOCATOR = {
     "from": "table_row",
     "under_section": "Relationships",
     "required": False,
-    "assert": {"columns": ["Name", "Verb", "Target", "Multiplicity"]},
+    "assert": {
+        "columns": ["Name", "Verb", "Target", "Multiplicity", "Source Multiplicity"],
+        "optional_columns": ["Source Multiplicity"],
+    },
 }
 
 # The domain verbs of the manifest `edge_types`, as agent-ix/spec-artifacts-iso
@@ -110,35 +113,36 @@ def data_schema(name: str) -> dict:
     return json.loads(path.read_text())
 
 
-def extract_relations(quire_engine, semantic_module, path, bundle):
+def extract_relations(quire_engine, semantic_module, path):
     text = path.read_text()
-    front = frontmatter(text)
-    return quire_engine.extract_semantic(
-        {
-            "markdown": text,
-            "module": semantic_module,
-            "path": str(path),
-            "sourceIdentity": f"ix://{BUNDLE_PACKAGE}/{front['id']}",
-            "bodyExtraction": object_type(front["object"])["body_extraction"],
-            "dataSchema": data_schema(front["object"]),
-            "bundle": bundle,
-            "relationVocabulary": relation_vocabulary(front["object"]),
-        }
+    return extract_document(
+        quire_engine, semantic_module, frontmatter(text)["object"], text, path.name
     )
+
+
+def relationship_document(text: str) -> str:
+    """Isolate relationships from bare clause fence admission (Business #64)."""
+    return re.sub(r"^```quire$", "```agent-ix:quire", text, flags=re.M)
+
+
+def expected_multiplicity(text: str) -> dict:
+    bounds, *flags = text.split()
+    lower, separator, upper = bounds.partition("..")
+    bound = {
+        "lower": int(lower),
+        "ordered": "ordered" in flags,
+        "unique": "unique" in flags,
+    }
+    if upper != "*":
+        bound["upper"] = int(upper if separator else lower)
+    return bound
 
 
 def expected_relations(text: str) -> list[dict]:
     manifest = load_manifest()
     relations = []
-    for name, verb, target, multiplicity in table_rows(text, "Relationships"):
+    for name, verb, target, multiplicity, *source in table_rows(text, "Relationships"):
         entry = manifest["edge_types"][verb]
-        bounds, *flags = multiplicity.split()
-        lower, _, upper = bounds.partition("..")
-        bound = {"lower": int(lower)}
-        if upper != "*":
-            bound["upper"] = int(upper)
-        bound["ordered"] = "ordered" in flags
-        bound["unique"] = "unique" in flags
         relations.append(
             {
                 "name": name,
@@ -146,27 +150,52 @@ def expected_relations(text: str) -> list[dict]:
                 "category": entry["category"],
                 "composite": entry.get("composite", False),
                 "target": f"ix://{BUNDLE_PACKAGE}/{target}",
-                "multiplicity": bound,
+                "multiplicity": expected_multiplicity(multiplicity),
+                "sourceMultiplicity": expected_multiplicity(
+                    next(iter(source), "") or "0..*"
+                ),
             }
         )
     return relations
 
 
-# Rows whose verb is a typed record key lower into that key, not `relations`.
+# The typed record keys have their own projections from the full row stream.
 TYPED_VERBS = {"emits", "persists"}
 
 
-def actual_relations(record: dict) -> list[dict]:
-    return [
-        {"name": source["name"], **relation}
-        for relation, source in zip(record["relations"], record["relationSources"])
-    ]
+def assert_located_rows(record: dict, text: str, path: str) -> list[dict]:
+    assert record["formatVersion"] == 2
+    assert "relationSources" not in record
+    rows = record["relations"]
+    assert [{k: v for k, v in row.items() if k != "sourceSpan"} for row in rows] == (
+        expected_relations(text)
+    )
+    prefix, _, body = text.partition("\n## Relationships\n")
+    section = body.split("\n## ", 1)[0]
+    first_line = prefix.count("\n") + 3
+    for row in rows:
+        line, source = next(
+            (line, source)
+            for line, source in enumerate(section.splitlines(), first_line)
+            if re.match(rf"^\|\s*{re.escape(row['name'])}\s*\|", source)
+        )
+        assert row["sourceSpan"] == {
+            "sourceIdentity": f"ix://{BUNDLE_PACKAGE}/{frontmatter(text)['id']}",
+            "path": path,
+            "startLine": line,
+            "startColumn": 1,
+            "endLine": line,
+            "endColumn": len(source.encode()) + 1,
+        }
+    return rows
 
 
 @pytest.mark.trace("TC-089", "FR-007-AC-1")
 def test_every_object_type_declares_the_relationships_table_and_every_verb_it_admits():
     manifest = load_manifest()
-    assert "relationships" in manifest["semantic"]["mappings"]
+    assert {"relationships", "located-relationships"} <= set(
+        manifest["semantic"]["mappings"]
+    )
     for ot in object_types():
         if ot["name"] in TABLE_BEARING:
             assert locators(ot)["relationships"] == RELATIONSHIPS_LOCATOR, ot["name"]
@@ -187,7 +216,6 @@ def test_every_object_type_declares_the_relationships_table_and_every_verb_it_ad
 def test_every_skeleton_relationships_table_extracts_row_for_row(
     quire_engine, semantic_module
 ):
-    bundle = relationship_bundle(semantic_module)
     authored = set()
     for path in sorted(SKELETONS_DIR.glob("*.md")):
         text = path.read_text()
@@ -196,11 +224,14 @@ def test_every_skeleton_relationships_table_extracts_row_for_row(
         if not re.search(r"^## Relationships\s*$", text, re.M):
             continue
         authored.add(front["object"])
+        text = relationship_document(text)
         result = quire_engine.validate_document(
             front["object"], str(PACKAGE_ROOT), text, bundle_package=BUNDLE_PACKAGE
         )
         assert result["is_valid"], (path.name, result["errors"])
-        record = extract_relations(quire_engine, semantic_module, path, bundle)
+        record = extract_document(
+            quire_engine, semantic_module, front["object"], text, path.name
+        )
         assert record["availability"]["relations"]["state"] == "available", (
             path.name,
             record["availability"]["relations"],
@@ -212,14 +243,14 @@ def test_every_skeleton_relationships_table_extracts_row_for_row(
             if d.get("code") in ("semantic.unresolved-target",)
             or d.get("severity") == "error"
         ], (path.name, record.get("diagnostics"))
-        rows = expected_relations(text)
-        assert actual_relations(record) == [
-            r for r in rows if r["verb"] not in TYPED_VERBS
+        rows = assert_located_rows(record, text, path.name)
+        assert record["record"]["relations"] == [
+            row for row in rows if row["verb"] not in TYPED_VERBS
         ], path.name
-        assert len(record["relationSources"]) == len(record["relations"]), path.name
         if front["object"] == "aggregate_root":
-            assert record["emits"] == [f"ix://{BUNDLE_PACKAGE}/event_001"], record
-            assert "emits" not in {r["verb"] for r in record["relations"]}, record
+            assert record["record"]["emits"] == [
+                f"ix://{BUNDLE_PACKAGE}/event_001"
+            ], record
         verbs = [row[1] for row in table_rows(text, "Relationships")]
         assert "specializes" not in verbs, path.name
     assert authored == {"aggregate_root", "domain"}
@@ -235,12 +266,9 @@ def test_the_relationships_fixture_lowers_every_entity_verb(
         "entity", str(PACKAGE_ROOT), text, bundle_package=BUNDLE_PACKAGE
     )
     assert result["is_valid"], result["errors"]
-    record = extract_relations(
-        quire_engine, semantic_module, path, relationship_bundle(semantic_module)
-    )
+    record = extract_relations(quire_engine, semantic_module, path)
     assert record["availability"]["relations"]["state"] == "available"
-    relations = actual_relations(record)
-    assert relations == expected_relations(text)
+    relations = assert_located_rows(record, text, path.name)
     assert {r["verb"] for r in relations} == set(
         object_type("entity")["allowed_links"]
     ) - {"specializes"}
@@ -255,7 +283,6 @@ REFUSED_ROW_LINE = 21
 def test_every_relationships_negative_fails_for_its_own_reason(
     quire_engine, semantic_module
 ):
-    bundle = relationship_bundle(semantic_module)
     for name, reason in RELATIONSHIP_NEGATIVES.items():
         path = NEGATIVE_DIR / name
         text = path.read_text()
@@ -268,7 +295,7 @@ def test_every_relationships_negative_fails_for_its_own_reason(
         assert [
             (e["line"], e["message"].split(":", 1)[0]) for e in result["errors"]
         ] == [(REFUSED_ROW_LINE, front["expect"])], (name, result["errors"])
-        record = extract_relations(quire_engine, semantic_module, path, bundle)
+        record = extract_relations(quire_engine, semantic_module, path)
         (diagnostic,) = record["diagnostics"]
         assert diagnostic["code"] == front["expect"], name
         assert diagnostic["reason"] == reason, name
@@ -295,9 +322,7 @@ def test_a_header_only_relationships_table_is_available_with_no_relations(
     )
     assert result["is_valid"], result["errors"]
     assert "min_rows" not in locators(object_type("entity"))["relationships"]["assert"]
-    record = extract_relations(
-        quire_engine, semantic_module, path, relationship_bundle(semantic_module)
-    )
+    record = extract_relations(quire_engine, semantic_module, path)
     assert record["availability"]["relations"]["state"] == "available"
     assert record.get("relations", []) == []
     assert not [
@@ -308,6 +333,7 @@ def test_a_header_only_relationships_table_is_available_with_no_relations(
 @pytest.mark.trace("TC-094", "FR-007-AC-6")
 def test_a_relationships_table_on_a_type_without_relations_fails_its_record_schema(
     quire_engine,
+    semantic_module,
 ):
     for ot in object_types():
         if ot["name"] in RELATION_BEARING:
@@ -318,7 +344,9 @@ def test_a_relationships_table_on_a_type_without_relations_fails_its_record_sche
     text = path.read_text()
     front = frontmatter(text)
     assert front["expect"] == "semantic.record-invalid"
+    text = re.sub(r"^(?:expect|because):.*\n", "", text, flags=re.M, count=2)
     header_only = text.split("| currency_code |")[0]
+    header = text.splitlines().index("| Name | Verb | Target | Multiplicity |") + 1
     for document in (text, header_only):
         result = quire_engine.validate_document(
             "value_object", str(PACKAGE_ROOT), document, bundle_package=BUNDLE_PACKAGE
@@ -326,11 +354,23 @@ def test_a_relationships_table_on_a_type_without_relations_fails_its_record_sche
         assert not result["is_valid"]
         (error,) = result["errors"]
         assert error["message"].startswith("semantic.record-invalid:"), error
-        assert "'relations' was unexpected" in error["message"], error
-        # agent-ix/quire-rs#440: the finding falls back to the first line;
-        # it will name the Relationships table line. Only that a line is
-        # reported is stable.
-        assert isinstance(error["line"], int) and error["line"] >= 1, error
+        assert "`relations`" in error["message"], error
+        assert error["line"] == header, error
+        record = extract_document(
+            quire_engine, semantic_module, "value_object", document
+        )
+        (finding,) = record["diagnostics"]
+        assert finding["code"] == front["expect"]
+        assert finding["reason"] == "unowned-relationships-table"
+        assert finding["sourceSpan"]["startLine"] == header
+        assert record["availability"]["relations"]["state"] == "unavailable"
+        assert "relations" not in record
+
+    without_table = text.split("\n## Relationships", 1)[0]
+    result = quire_engine.validate_document(
+        "value_object", str(PACKAGE_ROOT), without_table, bundle_package=BUNDLE_PACKAGE
+    )
+    assert result["is_valid"], result["errors"]
 
 
 @pytest.mark.trace("TC-095", "FR-007-AC-7")
@@ -395,11 +435,6 @@ TYPED_KEY_ROWS = (
     ("aggregate_root", "| placed | emits | event_001 | 0..1 |", "emits", "event_001"),
 )
 
-# Types whose records admit both `relations` and the typed key: the typed row
-# lowers into the key alone and leaves relationSources aligned with relations.
-RELATIONS_ALONGSIDE_KEY = {"aggregate_root"}
-
-
 RELATIONSHIPS_HEADER = (
     "\n## Relationships\n\n| Name | Verb | Target | Multiplicity |\n|---|---|---|---|\n"
 )
@@ -410,15 +445,18 @@ def typed_key_document(name: str, row: str) -> str:
     # The skeleton may already author a table (last section); replace it, since
     # a second `## Relationships` heading is refused.
     base = skeleton.split("\n## Relationships", 1)[0].rstrip("\n") + "\n"
-    return base + RELATIONSHIPS_HEADER + row
+    return relationship_document(base) + RELATIONSHIPS_HEADER + row
 
 
-def extract_document(quire_engine, semantic_module, name: str, text: str) -> dict:
+def extract_document(
+    quire_engine, semantic_module, name: str, text: str, path=None
+) -> dict:
     return quire_engine.extract_semantic(
         {
             "markdown": text,
             "module": semantic_module,
-            "path": f"{name}.md",
+            "path": path or f"{name}.md",
+            "objectType": name,
             "sourceIdentity": f"ix://{BUNDLE_PACKAGE}/{frontmatter(text)['id']}",
             "bodyExtraction": object_type(name)["body_extraction"],
             "dataSchema": data_schema(name),
@@ -442,20 +480,9 @@ def test_typed_verb_rows_lower_into_typed_keys(
     )
     assert result["is_valid"], result["errors"]
     record = extract_document(quire_engine, semantic_module, name, text)
-    assert record[key] == [f"ix://{BUNDLE_PACKAGE}/{target}"], record
-    assert not record.get("relations"), record
-    if name in RELATIONS_ALONGSIDE_KEY:
-        assert not record.get("relationSources"), record
-    else:
-        row_name, verb, cell_target, multiplicity = table_rows(text, "Relationships")[0]
-        (source,) = record["relationSources"]
-        assert {k: source[k] for k in ("name", "verb", "target", "multiplicity")} == {
-            "name": row_name,
-            "verb": verb,
-            "target": cell_target,
-            "multiplicity": multiplicity,
-        }, source
-        assert source["sourceSpan"]["startLine"] == text.splitlines().index(row) + 1
+    assert record["record"][key] == [f"ix://{BUNDLE_PACKAGE}/{target}"], record
+    assert_located_rows(record, text, f"{name}.md")
+    assert record["record"].get("relations", []) == [], record
     availability = record["availability"]["relations"]
     assert availability["state"] == "available", availability
     assert not availability.get("lossy"), availability
@@ -467,6 +494,5 @@ def test_typed_verb_rows_lower_into_typed_keys(
     assert result["is_valid"], result["errors"]
     record = extract_document(quire_engine, semantic_module, name, header_only)
     assert record["availability"]["relations"]["state"] == "available"
-    assert record[key] == [], record
-    assert record.get("relationSources", []) == []
-    assert not record.get("relations"), record
+    assert record["record"][key] == [], record
+    assert_located_rows(record, header_only, f"{name}.md")

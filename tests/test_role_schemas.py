@@ -55,9 +55,13 @@ SPAN = {
 }
 EXPRESSION = {"kind": "expression", "text": "total > 0 and open()", "sourceSpan": SPAN}
 RELATION = {
+    "name": "order_line",
     "verb": "contains",
     "category": "structural",
     "target": "ix://agent-ix/spec-objects-business/type/OrderLine",
+    "sourceMultiplicity": {"lower": 0, "ordered": False, "unique": False},
+    "multiplicity": {"lower": 1, "upper": 1, "ordered": False, "unique": False},
+    "sourceSpan": SPAN,
 }
 
 

@@ -29,7 +29,6 @@ from tests.conftest import (
 
 REQUIRED = {
     ("domain", "vocabulary"): False,
-    ("aggregate_root", "members"): True,
     ("state_machine", "states"): True,
     ("state_machine", "transitions"): True,
     ("process", "steps"): True,
@@ -73,7 +72,6 @@ MODEL_NEGATIVE_LOCATOR = {
     "state_machine-transition-dangling-guard.md": "transitions",
     "process-step-unknown-kind.md": "steps",
     "process-states-as-list.md": "states",
-    "aggregate_root-members-as-list.md": "members",
     "domain-vocabulary-duplicate-term.md": "vocabulary",
     "population-members-duplicate-type.md": "population",
 }
@@ -87,7 +85,6 @@ MODEL_NEGATIVES = {
     "state_machine-transition-unknown-trigger.md": "semantic.unknown-trigger",
     "state_machine-transition-dangling-guard.md": "semantic.dangling-clause-ref",
     "process-step-unknown-kind.md": "semantic.invalid-model-cell",
-    "aggregate_root-members-as-list.md": "semantic.feature-not-extractable",
     "domain-vocabulary-duplicate-term.md": "semantic.duplicate-model-entry",
     "entity-table-under-undeclared-section.md": "semantic.feature-not-extractable",
     "entity-presence-not-a-presence.md": "semantic.invalid-model-cell",
@@ -507,9 +504,14 @@ def test_the_population_fixture_extracts_one_member_per_row(
     assert record["availability"]["model"]["state"] == "available"
     members = record["model"]["population"]["members"]
     rows = table_rows(text, "Members")
-    assert [
-        semantic_target_value(m["type"]["target"]).rsplit("/", 1)[-1] for m in members
-    ] == [row[0] for row in rows]
+    identities = {
+        name: f"ix://{bundle_index['package']}/type/{entry['id']}"
+        for entry in bundle_index["objects"]
+        for name in entry["names"]
+    }
+    assert [semantic_target_value(m["type"]["target"]) for m in members] == [
+        identities[name] for (name,) in rows
+    ]
     assert record["model"]["population"]["extent"] == "open"
     assert all("extent" not in m for m in members)
 
