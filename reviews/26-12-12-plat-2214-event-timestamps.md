@@ -48,14 +48,14 @@ jsonschema, ruff and black. The `quire` Python wheel is not installed, so
 every engine-backed pytest row errors at setup (`quire_engine`), on
 `origin/main` as well as on this branch.
 
-| Check | origin/main | PR head 84c534f |
-|---|---|---|
-| `ruff check .` | 0 | 0 |
-| `black --check .` | 0 | 0 |
-| `node scripts/generate-schemas.mjs --check` | 0 (27 match) | 0 (27 match) |
-| `pytest --continue-on-collection-errors` | 1: 15 failed, 204 passed, 22 errors | 1: 15 failed, 206 passed, 23 errors |
-| `quire matrix --strict --scope .` (quire 0.53.4) | 1: 13 design gaps | 1: 13 design gaps; FR-004-AC-13 `tagged` |
-| strict corpus, fixture installed via `quoin module install path:` | n/a | 0 |
+| Check | origin/main | PR head 84c534f | After fixes |
+|---|---|---|---|
+| `ruff check .` | 0 | 0 | 0 |
+| `black --check .` | 0 | 0 | 0 |
+| `node scripts/generate-schemas.mjs --check` | 0 (27 match) | 0 (27 match) | 0 (27 match) |
+| `pytest --continue-on-collection-errors` | 1: 15 failed, 204 passed, 22 errors | 1: 15 failed, 206 passed, 23 errors | 1: 15 failed, 206 passed, 23 errors |
+| `quire matrix --strict --scope .` (quire 0.53.4) | 1: 13 design gaps | 1: 13 design gaps; FR-004-AC-13 `tagged` | 1: same |
+| strict corpus, fixture installed via `quoin module install path:` | n/a | 0 | 0 |
 
 The failures and errors on the branch are the same set as on `origin/main`:
 the 15 `test_role_schemas` failures come from the placeholder semantic-core,
@@ -86,3 +86,14 @@ Measured against the PLAT-2214 ticket: the mismatch was located in this
 module's event schema, and a timestamped fixture passes strict validation.
 Both are done. Unavailable evidence: TC-126 has not run under pytest,
 because the quire wheel is not installable here.
+
+## Dispositions
+
+Round 1, fix commit on this branch. Verdict after fixes: **FAIL**. FND-002 and
+FND-003 are fixed, and FND-001 (high) stays open and blocks merge.
+
+| FND | outcome | reason |
+|---|---|---|
+| FND-001 | deferred: blocked | The fix is the semantic-core 0.4.x pin move. That needs the `@agent-ix/semantic-core` 0.4.x TypeSpec package to regenerate all 27 schemas, and GitHub Packages returns 401 from this environment, so it cannot be done or verified here. A reviewer cannot grant an exception for the dual-form marker; that takes the repository owner's explicit approval with an expiry and a tracking ticket. Until one of the two happens, this finding blocks merge. |
+| FND-002 | fixed | `occurrence_field` and `occurrence()` are removed. TC-125 now validates through `schema_registry("OccurrenceField")` and builds records with `field("occurred_at", target)` from `test_role_schemas`, whose `target` annotation now admits the tagged dict. TC-125 passes. |
+| FND-003 | fixed | The `semantic_target_value` docstring now describes both tagged kinds (`SemanticId` URI and `KernelScalar` name). |

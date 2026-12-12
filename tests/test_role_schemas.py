@@ -30,7 +30,9 @@ from tests.conftest import (
 # producer clamps both `false` on a singular multiplicity (`upper` at most
 # one — meaningless there, no functionality lost). Every field this helper
 # builds is singular (1..1), so both are `false`.
-def field(name: str, target: str = "String", *, identity: bool = False) -> dict:
+def field(
+    name: str, target: str | dict[str, str] = "String", *, identity: bool = False
+) -> dict:
     decl = {
         "name": name,
         "type": {
