@@ -1,9 +1,9 @@
 """Construct declaration tests (FR-008).
 
-Each of the ten construct kinds declares its semantic IR `construct:` once, as
+Each of the eleven construct kinds declares its semantic IR `construct:` once, as
 filament-core-data#172 reads it (FR-142, its `business` module table), in the
 shape filament-core-service's module-manifest schema admits under
-`ObjectTypeEntry.construct`. `population` declares none.
+`ObjectTypeEntry.construct`.
 
 Refusal of a malformed declaration is filament-core-service's obligation,
 verified where that schema is applied: at activation, or in a consumer that
@@ -16,7 +16,7 @@ import pytest
 
 from tests.conftest import OBJECT_TYPES, load_manifest, object_type
 
-NO_CONSTRUCT = {"population", "variant_set", "graph"}
+NO_CONSTRUCT = {"variant_set", "graph"}
 CONSTRUCT_KINDS = tuple(name for name in OBJECT_TYPES if name not in NO_CONSTRUCT)
 
 # The roles each construct's references admit, carried by the named types.
@@ -30,12 +30,19 @@ ADDED_ROLES = {
 
 
 @pytest.mark.trace("TC-099", "FR-008-AC-1")
-def test_exactly_the_ten_construct_kinds_declare_a_construct():
+def test_the_eleven_construct_kinds_declare_a_construct():
     declared = {
         ot["name"] for ot in load_manifest()["object_types"] if "construct" in ot
     }
     assert declared == set(CONSTRUCT_KINDS)
-    assert len(CONSTRUCT_KINDS) == 10
+    assert len(CONSTRUCT_KINDS) == 11
+    assert object_type("population")["construct"] == {
+        "identity": "none",
+        "shape": "namespace",
+        "members": {},
+        "rules": [],
+        "meaning": "filament.meaning.model.population/v1",
+    }
     for name in NO_CONSTRUCT:
         assert "construct" not in object_type(name)
 
