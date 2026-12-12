@@ -3,6 +3,9 @@ id: entity_001
 title: "Customer"
 type: entity
 object: entity
+classification: staff
+status: draft
+updated: "2026-12-01"
 ---
 <!-- entity authoring skeleton (spec-objects-business). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):

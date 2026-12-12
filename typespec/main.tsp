@@ -13,6 +13,8 @@ using AgentIx.Semantic.Core;
  * forbidden keys, and item rules (FR-004). Every grammar item is a `$ref` to
  * `@agent-ix/semantic-core` and is never redeclared here (FR-004-CON-1);
  * this namespace contributes archetype shapes only.
+ * The manifest pins CoreRecord for every declaration. ObjectFrontmatter adds
+ * the standalone business constraints (FR-009) to those shared fields.
  */
 @jsonSchema("https://schemas.agent-ix.org/agent-ix/spec-objects-business/")
 namespace AgentIx.SpecObjects.Business;

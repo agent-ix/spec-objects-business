@@ -6,6 +6,30 @@
 
 Agent-IX Filament module loaded by [`quire-cli`](https://github.com/agent-ix/quire-cli) and [`quoin`](https://github.com/agent-ix/quoin).
 
+## Document metadata
+
+Use a Quire engine, CLI or Python wheel that supports the manifest's
+`core_record` key. Earlier engines reject this manifest. Quire applies
+`@agent-ix/quire-record` 1.0.0 and the enterprise classification profile
+1.0.0 from `agent-ix/spec-objects-enterprise` to every object type. The
+standalone JSON schemas describe closed declaration payloads. Quire combines
+them with the shared fields when validating documents.
+
+The [entity skeleton](spec_objects_business/skeletons/entity.md) shows three
+optional frontmatter fields.
+
+```yaml
+classification: staff
+status: draft
+updated: "2026-12-01"
+```
+
+Rename frontmatter `audience` to `classification` and choose `staff` or
+`leadership`. Quire rejects the old key and leaves the file unchanged.
+Use a string for `status` and a quoted calendar date for `updated`.
+Standalone documents still require a letter-led `id`, nonempty `type` and
+nonempty `title`. IDs may contain single hyphens between segments.
+
 ## Installing quire-cli
 
 `@agent-ix` packages are published to public npm. Install the CLI globally:
