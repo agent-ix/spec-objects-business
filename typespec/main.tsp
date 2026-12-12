@@ -388,8 +388,18 @@ model Graph {
 // Schedules and process timers (PLAT-2209)
 // ---------------------------------------------------------------------------
 
-/** An ISO 8601 duration such as `PT4H` or `P1DT12H`, with no empty time part. */
-const isoDurationPattern = "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+M(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+(?:[.,][0-9]+)?S))?$";
+/**
+ * The body of an ISO 8601 duration such as `PT4H` or `P1DT12H`: at least one
+ * component, and no empty time part. `IsoDuration`, the `timeDuration` timer
+ * value and the `timeCycle` interval all read it from here.
+ */
+const isoDurationBody = "P(?:(?:[0-9]+Y(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?|[0-9]+M(?:[0-9]+W)?(?:[0-9]+D)?|[0-9]+W(?:[0-9]+D)?|[0-9]+D)(?:T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+M(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+(?:[.,][0-9]+)?S))?|T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+M(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+(?:[.,][0-9]+)?S))";
+
+/**
+ * The body of an ISO 8601 date-time such as `2026-01-05T09:00:00Z`, read by
+ * the `timeDate` timer value and the `timeCycle` interval.
+ */
+const isoDateTimeBody = "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:[.][0-9]+)?)?(?:Z|[+-][0-9]{2}:[0-9]{2})?";
 
 /** A relation of a schedule's `relations`, matched by its verb. */
 const schedulesProcessEdge = #{ properties: #{ verb: #{ `const`: "schedules_process" } }, required: #["verb"] };
@@ -418,8 +428,7 @@ scalar RecurrenceRule extends string;
 scalar TimeZoneName extends string;
 
 /** An ISO 8601 duration; `P` alone is not one. */
-@minLength(2)
-@pattern(isoDurationPattern)
+@pattern("^${isoDurationBody}$")
 scalar IsoDuration extends string;
 
 /** A non-empty statement a schedule makes for the people who run it. */
@@ -481,23 +490,30 @@ enum TimerKind {
  * One row of a process `## Timers` table: the step the timer belongs to, its
  * BPMN definition kind, and its ISO 8601 value. A `timeDate` is a date-time, a
  * `timeDuration` a duration, and a `timeCycle` a repeating interval
- * (`R[n]/...`). `step` names a step of the same process, a reader rule JSON
- * Schema does not express.
+ * `R[n]/<interval>`, whose interval is start/end, start/duration,
+ * duration/end or a duration alone. `step` names a step of the same process,
+ * a reader rule JSON Schema does not express.
  */
 @extension(
   "allOf",
   #[
     #{
       `if`: #{ properties: #{ kind: #{ `const`: "timeDate" } }, required: #["kind"] },
-      `then`: #{ properties: #{ value: #{ pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:[.][0-9]+)?)?(?:Z|[+-][0-9]{2}:[0-9]{2})?$" } } }
+      `then`: #{ properties: #{ value: #{ pattern: "^${isoDateTimeBody}$" } } }
     },
     #{
       `if`: #{ properties: #{ kind: #{ `const`: "timeDuration" } }, required: #["kind"] },
-      `then`: #{ properties: #{ value: #{ pattern: isoDurationPattern, minLength: 2 } } }
+      `then`: #{ properties: #{ value: #{ `$ref`: "IsoDuration.json" } } }
     },
     #{
       `if`: #{ properties: #{ kind: #{ `const`: "timeCycle" } }, required: #["kind"] },
-      `then`: #{ properties: #{ value: #{ pattern: "^R[0-9]*/[^/]+(?:/[^/]+)?$" } } }
+      `then`: #{
+        properties: #{
+          value: #{
+            pattern: "^R[0-9]*/(?:${isoDateTimeBody}/(?:${isoDateTimeBody}|${isoDurationBody})|${isoDurationBody}(?:/${isoDateTimeBody})?)$"
+          }
+        }
+      }
     }
   ]
 )

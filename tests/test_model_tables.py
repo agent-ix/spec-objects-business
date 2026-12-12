@@ -189,7 +189,7 @@ def test_every_model_table_locator_declares_the_engine_column_set():
     reason="typed model-table references require the unreleased Quire 0.63.2 engine",
 )
 def test_process_step_receiver_is_optional_typed_and_resolves_in_the_bundle(
-    quire_engine, semantic_module, bundle_index
+    quire_engine, semantic_module, role_import_bundle
 ):
     manifest = load_manifest()
     process_schema = json.loads((SCHEMAS_DIR / "Process.json").read_text())
@@ -208,17 +208,6 @@ def test_process_step_receiver_is_optional_typed_and_resolves_in_the_bundle(
         "roles": {ot["name"]: ot.get("roles", []) for ot in object_types()},
         "allowedLinks": {ot["name"]: ot["allowed_links"] for ot in object_types()},
     }
-    receiver_bundle = {
-        **bundle_index,
-        "imports": {"agent-ix/spec-artifacts-process": ["RoleSpec"]},
-        "importedArtifacts": [
-            {
-                "package": "agent-ix/spec-artifacts-process",
-                "id": "ROLE",
-                "object": "RoleSpec",
-            }
-        ],
-    }
     path = POSITIVE_DIR / "process-step-receiver.md"
 
     def extract(text):
@@ -235,7 +224,7 @@ def test_process_step_receiver_is_optional_typed_and_resolves_in_the_bundle(
                     step_kind_schema["$id"]: step_kind_schema,
                 },
                 "objectType": "process",
-                "bundle": receiver_bundle,
+                "bundle": role_import_bundle,
                 "relationVocabulary": relation_vocabulary,
             }
         )

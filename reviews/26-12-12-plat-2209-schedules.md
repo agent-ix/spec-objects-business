@@ -72,15 +72,15 @@ The environment is the same as SR-027's: a placeholder semantic-core,
 no quire wheel, and an `npm ci` / `poetry install` that fail on private
 registries.
 
-| Check | PR #68 head 84c534f | PR #69 head 6b9d28e |
-|---|---|---|
-| `ruff check .` | 0 | 0 |
-| `black --check .` | 0 | 0 |
-| `node scripts/generate-schemas.mjs --check` | 0 (27 match) | 0 (35 match) |
-| `pytest --continue-on-collection-errors` | 1: 15 failed, 206 passed, 23 errors | 1: 16 failed, 224 passed, 24 errors |
-| `quire matrix --strict --scope .` (quire 0.53.4) | 1: 0 untagged, 13 design gaps | 1: 3 untagged, 14 design gaps |
-| strict corpus: skeleton + 2 positives | n/a | 0 each |
-| strict corpus: 5 negatives | n/a | 3 each, `semantic.record-invalid` at the fixture's own key |
+| Check | PR #68 head 84c534f | PR #69 head 6b9d28e | After fixes |
+|---|---|---|---|
+| `ruff check .` | 0 | 0 | 0 |
+| `black --check .` | 0 | 0 | 0 |
+| `node scripts/generate-schemas.mjs --check` | 0 (27 match) | 0 (35 match) | 0 (35 match) |
+| `pytest --continue-on-collection-errors` | 1: 15 failed, 206 passed, 23 errors | 1: 16 failed, 224 passed, 24 errors | 1: 16 failed, 224 passed, 24 errors (same set) |
+| `quire matrix --strict --scope .` (quire 0.53.4) | 1: 0 untagged, 13 design gaps | 1: 3 untagged, 14 design gaps | 1: 0 untagged, 14 design gaps |
+| strict corpus: skeleton + 2 positives | n/a | 0 each | 0 each |
+| strict corpus: 5 negatives | n/a | 3 each, `semantic.record-invalid` at the fixture's own key | 3 each, same keys |
 
 On pytest, the new failure is TC-129 and the new error is TC-130. TC-129
 fails only because the placeholder semantic-core's `TypeRefTarget` refuses
@@ -109,3 +109,24 @@ table are all present. The ticket's "business-day rule" basis exists in
 name only (FND-007). Against the matrix: see FND-003. Unavailable evidence:
 TC-130 and the TC-054 sweep over the new negatives have not run under
 pytest (no quire wheel). The CLI strict corpus stands in for them.
+
+## Dispositions
+
+Round 1, fix commit on this branch, after merging PR #68's fix commits into
+it. Verdict after fixes: **CONDITIONAL**. Both high findings and the four
+fixable medium findings are fixed. FND-007 (medium), FND-008 and FND-010
+(low) are deferred. PR #68's FND-001 (high) still applies to this branch,
+because it carries that commit.
+
+| FND | outcome | reason |
+|---|---|---|
+| FND-001 | fixed | A session fixture `role_import_bundle` in `tests/conftest.py` is now the one definition of the bundle that imports `RoleSpec` `ROLE`. TC-124's receiver test and TC-130 both use it, and the inline `receiver_bundle` is gone. TC-130 extracts through `extract_relations` from `test_relationships`, and `extract_document` and `schedule_bundle` are removed. Wiring checked with a stub `quire` (the wheel is unavailable): both tests reach `extract_semantic` with the RoleSpec import, and TC-130's payload has the same eight keys as before. |
+| FND-002 | fixed | The `timeDuration` branch is now `$ref: "IsoDuration.json"`. `isoDurationBody` is the one TypeSpec statement of the duration grammar. It now requires at least one component, so `IsoDuration` drops `@minLength(2)`; `P`, `PT` and `P1DT` are still refused. `IsoDuration` and the `timeCycle` pattern both read it. The cycle's emitted regex embeds it because JSON Schema cannot `$ref` part of a pattern; that is generated from the one const and covered by the schema drift gate. |
+| FND-003 | fixed | TC-128 now tags FR-014-CON-1 and TC-129 tags FR-014-CON-2, and FR-010-CON-2 is removed (see FND-006). `quire matrix --strict` reports 0 untagged criteria. Its remaining exit 1 comes from the `requirement-without-design` gaps that every FR has on `origin/main`. |
+| FND-004 | fixed | The `timeCycle` value must be `R[n]/` followed by an ISO 8601 interval: start/end, start/duration, duration/end or a duration alone, built from `isoDateTimeBody` and `isoDurationBody` (`timeDate` reads `isoDateTimeBody` too). TC-129 admits all four interval forms and refuses `R/whenever`, `R/P` and a bare `P` duration. Under strict validation the timers fixture with `R/whenever` now exits 3 at `timers[2].value`, and `R/P1D/<date-time>` with a `P2D` duration exits 0. |
+| FND-005 | fixed | FR-008-AC-1 now reads "Variant set, graph and schedule declare no construct." |
+| FND-006 | fixed | The `process` `timers` key and the six `schedule` keys are now in FR-010's owner-list bullet, and FR-010-CON-2 is removed. |
+| FND-007 | deferred: needs a product decision | How a business-day rule is written down (an RRULE with `BYDAY`/`BYSETPOS` plus a zone, a holiday calendar reference, or a new key) is a design choice that neither the PLAT-2209 ticket nor decision 9 makes. Choosing one in a review fix would invent the requirement. Needs a follow-up ticket. |
+| FND-008 | deferred: engine rule | Checking that a timer names a step of its own process is a cross-key rule over `steps` and `timers` that JSON Schema cannot express. It needs a Quire engine reader rule, or an FR-014 statement of where that check lives. Neither belongs to this module's schema change. |
+| FND-009 | fixed | `edges()` reads `record["relations"]`, the shape the existing relationship tests and `extract_relations` use, with no fallback. |
+| FND-010 | deferred: unverifiable here | Bringing the schedule skeleton into TC-090 means adding the `RoleSpec` import to `relationship_bundle` and keeping qualified targets in `expected_relations`, which changes the bundle and expectations of every engine-backed relationships test. Those tests cannot run without the quire wheel, so the change would be unverified. TC-130 asserts the schedule skeleton's relation rows in order. |

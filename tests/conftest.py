@@ -263,6 +263,24 @@ def bundle_index(semantic_block: dict[str, Any]) -> dict[str, Any]:
 
 
 @pytest.fixture(scope="session")
+def role_import_bundle(bundle_index: dict[str, Any]) -> dict[str, Any]:
+    """The skeleton bundle index plus the imported `RoleSpec` `ROLE` of
+    `agent-ix/spec-artifacts-process` that a process step receiver (FR-013)
+    and a schedule owner (FR-014) name."""
+    return {
+        **bundle_index,
+        "imports": {"agent-ix/spec-artifacts-process": ["RoleSpec"]},
+        "importedArtifacts": [
+            {
+                "package": "agent-ix/spec-artifacts-process",
+                "id": "ROLE",
+                "object": "RoleSpec",
+            }
+        ],
+    }
+
+
+@pytest.fixture(scope="session")
 def schema_registry():
     """A 2020-12 validator factory over the shipped schemas plus semantic-core.
 
