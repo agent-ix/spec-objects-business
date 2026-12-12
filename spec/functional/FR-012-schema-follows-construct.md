@@ -45,7 +45,7 @@ member, because the downstream lowering to IR enforces the construct.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-012-AC-1 | Every key a record schema requires is a member its construct requires, and each of these keys stays required: `fields` in `NestedEntity`, `AggregateRoot`, `Event` and `Process`, `clauses` in `AggregateRoot`, and `operations` in `StateMachine`. | Test |
-| FR-012-AC-2 | The `nested_entity`, `aggregate_root` and `event` skeletons without `## Properties`, and the `aggregate_root` skeleton without `## Invariants`, are refused with a `semantic.record-invalid` message naming the required property. | Test |
+| FR-012-AC-2 | The `nested_entity`, `aggregate_root` and `event` skeletons without `## Properties`, and the `aggregate_root` skeleton without `## Invariants`, are refused with a `semantic.record-invalid` message naming the required property. The aggregate cases use strict indexed validation of the authored skeleton bundle so its member references resolve. The intact bundle validates. | Test |
 | FR-012-AC-3 | A `state_machine` whose `## Operations` section holds only `###` subsections, with no prose under the heading, validates. | Test |
 
 ## Dependencies

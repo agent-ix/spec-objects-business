@@ -94,6 +94,9 @@ See [quire-cli usage instructions](https://github.com/agent-ix/quire-cli#usage-i
 
 Python 3.13+, [Poetry](https://python-poetry.org/) managed, flat layout (package `spec_objects_business` at root). Versioning is dynamic from the Git tag; CI (GitHub Actions on `push`/`pull_request`/`tag v*.*.*`) runs tests + lint and publishes the wheel/sdist to Google Artifact Registry (PyPI-compatible) via `twine`.
 
+The aggregate schema tests use strict indexed validation through Quire CLI.
+Install `@agent-ix/quire-cli@0.56.0` on `PATH` to match the CI toolchain.
+
 ```bash
 make install                  # install deps into the Poetry venv
 make test                     # run pytest

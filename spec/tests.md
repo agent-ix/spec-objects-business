@@ -170,7 +170,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-120 | The `graph` locator is a required mermaid block; the skeleton and fixture validate and prose alone is refused | Integration | P0 | FR-011-AC-3 | ✅ |
 | TC-121 | `VariantSet.json` and `Graph.json` accept the empty record, `clauses`, and (VariantSet) `variants`; both refuse `fields`, `operations`, `states` and `transitions` | Unit | P1 | FR-011-AC-4 | ✅ |
 | TC-122 | Every required schema key is a member its construct requires, and the five constructs' keys stay required | Unit | P0 | FR-012-AC-1, FR-012-CON-1 | ✅ |
-| TC-123 | A skeleton without its required member is refused as `semantic.record-invalid` naming the required property; a state machine whose Operations holds only subsections validates | Integration | P0 | FR-012-AC-2, FR-012-AC-3 | ✅ |
+| TC-123 | A skeleton missing a required member is refused as `semantic.record-invalid` naming that property. The strict indexed bundle validates intact and refuses each aggregate mutation. A state machine whose Operations holds only subsections validates. | Integration | P0 | FR-012-AC-2, FR-012-AC-3 | ✅ |
 | TC-124 | A process receiver resolves to an imported `RoleSpec`; absent and empty receiver values remain valid, and wrong-kind or missing targets are refused | Integration | P0 | FR-013-AC-2..5 | ✅ local Quire 0.63.2 wheel built from the tree of merged engine commit 1d83811 (PR head 99c2c9e); released 0.63.1 is an expected failure until PLAT-1934 |
 | TC-075 | Every object type ships a typed schema a fixture reader can consume; an entity and an enumeration record are distinguishable by schema alone | Demonstration | P2 | StR-001-VC-3 | ✅ |
 
