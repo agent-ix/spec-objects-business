@@ -9,51 +9,22 @@ both forms and nothing else.
 
 from __future__ import annotations
 
-import json
-
 import pytest
 
 from tests.conftest import (
     PACKAGE_ROOT,
     POSITIVE_DIR,
-    SCHEMAS_DIR,
     frontmatter,
     object_type,
     semantic_target_value,
 )
+from tests.test_role_schemas import field
 
 OCCURRENCE_FIXTURE = POSITIVE_DIR / "event-timestamp-occurrence.md"
-MARKERS = ("OccurrenceField", "OccurrenceTypeRef")
-
-
-@pytest.fixture(scope="module")
-def occurrence_field():
-    """A validator for `OccurrenceField.json` that resolves its marker `$ref`
-    from the committed schemas alone (the markers reference no grammar file)."""
-    from jsonschema import Draft202012Validator
-    from referencing import Registry, Resource
-
-    schemas = {
-        name: json.loads((SCHEMAS_DIR / f"{name}.json").read_text()) for name in MARKERS
-    }
-    registry = Registry().with_resources(
-        (schema["$id"], Resource.from_contents(schema)) for schema in schemas.values()
-    )
-    return Draft202012Validator(schemas["OccurrenceField"], registry=registry)
-
-
-def occurrence(target) -> dict:
-    return {
-        "name": "occurred_at",
-        "type": {
-            "target": target,
-            "multiplicity": {"lower": 1, "upper": 1, "ordered": False, "unique": False},
-        },
-    }
 
 
 @pytest.mark.trace("TC-125", "FR-004-AC-13")
-def test_the_occurrence_marker_admits_both_timestamp_target_forms(occurrence_field):
+def test_the_occurrence_marker_admits_both_timestamp_target_forms(schema_registry):
     """
     The occurrence marker accepts a `Timestamp` target in the bare and the
     tagged form, and refuses every other target.
@@ -69,16 +40,17 @@ def test_the_occurrence_marker_admits_both_timestamp_target_forms(occurrence_fie
         `Timestamp`, a tagged target missing `kind`, and a bare `Duration`
         each fail.
     """
+    occurrence_field = schema_registry("OccurrenceField")
     tagged = {"kind": "KernelScalar", "value": "Timestamp"}
-    assert occurrence_field.is_valid(occurrence("Timestamp"))
-    assert occurrence_field.is_valid(occurrence(tagged))
+    assert occurrence_field.is_valid(field("occurred_at", "Timestamp"))
+    assert occurrence_field.is_valid(field("occurred_at", tagged))
     for wrong in (
         {"kind": "KernelScalar", "value": "Duration"},
         {"kind": "SemanticId", "value": "Timestamp"},
         {"value": "Timestamp"},
         "Duration",
     ):
-        assert not occurrence_field.is_valid(occurrence(wrong)), wrong
+        assert not occurrence_field.is_valid(field("occurred_at", wrong)), wrong
 
 
 @pytest.mark.trace("TC-126", "FR-004-AC-13")

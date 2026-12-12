@@ -165,7 +165,8 @@ def frontmatter(markdown: str) -> dict[str, Any]:
 
 
 def semantic_target_value(target: str | dict[str, Any]) -> str:
-    """Return the URI from either the legacy string or typed SemanticId shape."""
+    """Return the value from a bare-string target or a tagged `{kind, value}` one
+    (a `SemanticId` URI or a `KernelScalar` name)."""
     return target.get("value", "") if isinstance(target, dict) else target
 
 
