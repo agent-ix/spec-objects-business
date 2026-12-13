@@ -74,7 +74,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-009 | FR-009-AC-1..3 | TC-103..TC-105 | ✅ |
 | FR-011 | FR-011-AC-1, FR-011-AC-2, FR-011-AC-3, FR-011-AC-4 | TC-118, TC-119, TC-120, TC-121 | ✅ |
 | FR-012 | FR-012-AC-1..3, FR-012-CON-1 | TC-122, TC-123 | ✅ |
-| FR-013 | FR-013-AC-1..6, FR-013-CON-1..3 | TC-080, TC-124 | 🚧 TC-124 passes on a local 0.63.2 build; the released 0.63.1 CLI limitation remains for PLAT-1934; AC-6 is covered by the authoring note |
+| FR-013 | FR-013-AC-1..6, FR-013-CON-1..3 | TC-080, TC-124 | ✅ TC-124 passes on released Quire 0.67.1; AC-6 is covered by the authoring note |
 
 ### Integration Test Coverage
 
@@ -93,13 +93,13 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-005 | Module activation registers the declared contents | Demonstration | P2 | StR-001-VC-1 | 🚧 needs a running filament-core |
 | TC-006 | Generators produce valid artifacts from the shipped skeletons and schemas | Manual | P2 | StR-001-VC-2 | 🚧 |
 | TC-011 | Every shipped schema declares the 2020-12 `$schema` and the `$id` matching its file name | Unit | P0 | FR-002-AC-2 | ✅ |
-| TC-012 | Every `$ref` resolves to a shipped sibling or the declared semantic-core bundle | Unit | P0 | FR-002-AC-3 | ✅ |
+| TC-012 | Shipped siblings, the npm-pinned grammar, and the four exact located-carrier references resolve offline, including the carrier's shared grammar references | Unit | P0 | FR-002-AC-3 | ✅ |
 | TC-013 | `make schemas-check` exits zero on the committed tree and non-zero naming a mutated schema | Integration | P1 | FR-002-AC-4 | ✅ |
 | TC-015 | The built wheel contains every exported schema file | Integration | P1 | FR-002-AC-6 | ✅ |
 | TC-016 | Two generator runs over one source are byte-identical | Integration | P1 | FR-002-CON-3 | ✅ |
 | TC-017 | The build uses the official `@typespec/json-schema` emitter only and no emitted file is hand-edited | Inspection | P2 | FR-002-CON-1 | ✅ |
 | TC-018 | No `.npmrc`, no `file:`/`link:` dependency | Inspection | P2 | FR-002-CON-2 | ✅ |
-| TC-019 | `package-lock.json` resolves every package from npmjs except `@agent-ix/semantic-core` (GitHub Packages) | Unit | P2 | FR-002-CON-4 | ✅ |
+| TC-019 | `package-lock.json` resolves every package from public npm and records the exact semantic-core version and SHA-512 integrity | Unit | P2 | FR-002-CON-4 | ✅ |
 | TC-020 | The `semantic` block equals the nine admitted keys and `exports` equals every object type | Unit | P0 | FR-003-AC-1, FR-003-CON-1 | ✅ |
 | TC-021 | Every exported type's `data_schema` is the reference form | Unit | P0 | FR-003-AC-2 | ✅ |
 | TC-024 | `quire.Registry.load_from` lists every archetype | Integration | P0 | FR-003-AC-4 | ✅ |
@@ -110,7 +110,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-031 | Entity: identity record validates; identity flag removed fails; no `fields` fails | Integration | P0 | FR-004-AC-2 | ✅ |
 | TC-032 | Value object: no-identity record validates; one identity fails; `relations` fails | Integration | P0 | FR-004-AC-3 | ✅ |
 | TC-033 | Aggregate root: identity plus one clause validates; no `clauses` fails | Integration | P0 | FR-004-AC-4 | ✅ |
-| TC-034 | Event: `Timestamp` field and no identity validates; no `Timestamp` fails; identity fails; `operations` fails | Integration | P0 | FR-004-AC-5 | ✅ |
+| TC-034 | The authored Event validates. The schema requires the tagged `Timestamp` kernel scalar and refuses a named type in its place, an identity field, or `operations` | Integration | P0 | FR-004-AC-5 | ✅ |
 | TC-035 | Repository: one operation validates; `fields` fails; empty `operations` fails | Integration | P0 | FR-004-AC-6 | ✅ |
 | TC-036 | State machine: one operation validates with `states` and `transitions`; a transition without `trigger` fails; a transition `guardExpression` validates, a malformed one fails, and `guard` with `guardExpression` fails | Integration | P1 | FR-004-AC-7 | ✅ |
 | TC-037 | Process: identity record validates with `steps` and `emits`; a step outside `StepKind` fails | Integration | P1 | FR-004-AC-8 | ✅ |
@@ -120,7 +120,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-041 | Nested entity: local identity validates; `relations` and `owner` fail | Integration | P1 | FR-004-AC-11 | ✅ |
 | TC-042 | Each of the five operation-bearing role schemas validates `operationExpressions` entries; a bad `slot` or a missing `expression` fails; `Repository` refuses the key | Integration | P1 | FR-004-AC-12 | ✅ |
 | TC-050 | Every skeleton (every type plus three alternates) validates with no error | Integration | P0 | FR-005-AC-1 | ✅ |
-| TC-051 | Table and `sysml` skeletons extract to identical normalized fields with the recorded forms | Integration | P0 | FR-005-AC-2, FR-005-CON-2 | ✅ |
+| TC-051 | Table and `sysml` skeletons extract to identical normalized fields. Both Order forms carry optional `lines` with multiplicity `0..*`. | Integration | P0 | FR-005-AC-2, FR-005-CON-2 | ✅ |
 | TC-052 | Under the skeleton bundle index every skeleton extracts with zero errors and zero unresolved tokens | Integration | P0 | FR-005-AC-3 | ✅ |
 | TC-053 | Availability states per skeleton (fields, clauses, operations) match the type's declared set | Integration | P1 | FR-005-AC-4 | ✅ |
 | TC-054 | Every negative fixture fails with its `expect:` code under the module's bundle package and the twenty-six named cases, including the six FR-007 relationship negatives by name, exist | Integration | P0 | FR-005-AC-5 | ✅ |
@@ -132,24 +132,24 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-070 | Quoin install roundtrip with state restore | Manual | P1 | IT-002-SC-01..IT-002-SC-06, FR-003-AC-5 | 🚧 needs a Quoin with the semantic installer |
 | TC-071 | The packed npm tarball contains `manifest.yaml` and a sibling `schemas/<Model>.json` per export | Integration | P1 | FR-002-AC-7 | ✅ |
 | TC-073 | `make schemas-check` names a stale committed schema with no emitted counterpart and writes nothing | Integration | P1 | FR-002-AC-9 | ✅ |
-| TC-080 | The `table_row` locators whose first column is a model-table key are exactly the eight FR-006 declares, with their sections, columns within the table's set, `required` flags, and `min_rows: 1` | Unit | P0 | FR-006-AC-1 | ✅ |
+| TC-080 | The `table_row` locators whose first column is a model-table key are exactly the seven FR-006 declares, with their sections, columns within the table's set, `required` flags, and `min_rows: 1` | Unit | P0 | FR-006-AC-1 | 🚧 update executable evidence for business #62 |
 | TC-088 | Every model-table locator declares `assert.optional_columns` — an explicit expected failure while `agent-ix/filament-core-service#31` is open | Unit | P1 | FR-006-CON-1 | 🚧 blocked on filament-core-service#31 |
-| TC-081 | Each model-table skeleton extracts one model entry per table row, in row order, with no error or refusal | Integration | P0 | FR-006-AC-2 | ✅ |
+| TC-081 | Each model-table skeleton extracts one entry per row in order without errors. The OrderLifecycle `place` transition carries the qualified OrderPlaced target. | Integration | P0 | FR-006-AC-2 | ✅ Quire 0.67.1 |
 | TC-082 | The declared-model fixture extracts supertypes, `abstract`, field presence, subsets, redefines, one operation frame with its `Modifies:`, `Creates:` and `Deletes:` lines, its `pre`/`post` lines, and the transition guard and emits | Integration | P0 | FR-006-AC-3 | ✅ |
 | TC-083 | Each model-table negative fixture fails with its `expect:` code and every declared model-table locator has one | Integration | P0 | FR-006-AC-4 | ✅ |
-| TC-084 | Every skeleton and fixture `quire` fence is valid Quire (qualified enum values, `present()` on `0..1` fields only, declared fields, names that state the check, invariants that hold in every state) and every `Emits`/`Consumes`/`Creates:`/`Deletes:` name resolves; mechanical check is `agent-ix/quire-spec-language#133` | Inspection | P1 | FR-006-AC-8 | ✅ |
+| TC-084 | Every skeleton and fixture `filament` fence is valid Filament (qualified enum values, `present()` on `0..1` fields only, declared fields, names that state the check, invariants that hold in every state) and every `Emits`/`Consumes`/`Creates:`/`Deletes:` name resolves; mechanical check is `agent-ix/quire-spec-language#133` | Inspection | P1 | FR-006-AC-8 | ✅ |
 | TC-085 | The population fixture validates and extracts one member per `## Members` row with its type, plus the population's frontmatter `extent`; a repeated `Type` and a retired `Type | Extent` table are refused | Integration | P0 | FR-006-AC-6 | ✅ |
 | TC-086 | The manifest declares `specializes` as a structural edge with inverse `generalizes`, admitted by every field-bearing type | Unit | P1 | FR-006-AC-7 | ✅ |
-| TC-087 | Skeleton clauses are `quire` with no advisory; no skeleton carries `ocl` or a model-section diagram, and its operation contract lines are `Pre:`/`Post:` (the `state_machine` skeleton writes a `Post:` line) | Integration | P1 | FR-006-AC-5 | ✅ |
-| TC-089 | `semantic.mappings` includes `relationships`; only `domain`, `entity`, `aggregate_root`, `process` and `repository` declare the `relationships` locator, with no `min_rows`; `edge_types` declares `specializes` and the fifteen domain verbs with their spec-artifacts-iso category and inverse, covering every `allowed_links` verb | Unit | P0 | FR-007-AC-1 | ✅ |
-| TC-090 | Each skeleton `## Relationships` table validates under the bundle package and lowers one relation per non-typed row, in row order, with verb, category, `composite`, `ix://` target and multiplicity; no frontmatter domain relationship and no `specializes` row; the `aggregate_root` skeleton's `emits` row lowers into `emits` (qualified `event_001`), has no `relations` entry, and `relationSources` pairs one-to-one with `relations` | Integration | P0 | FR-007-AC-2, FR-007-AC-9 | ✅ |
+| TC-087 | Skeleton clauses are `filament` with no advisory; no skeleton carries `ocl` or a model-section diagram, and its operation contract lines are `Pre:`/`Post:` (the `state_machine` skeleton writes a `Post:` line) | Integration | P1 | FR-006-AC-5 | ✅ |
+| TC-089 | `semantic.mappings` includes both relationship tokens. Only `domain`, `entity`, `aggregate_root`, `process` and `repository` declare the locator, admitting optional trailing `Source Multiplicity` with no `min_rows`. The registry covers every allowed verb with the declared category and inverse. | Unit | P0 | FR-007-AC-1 | ✅ |
+| TC-090 | Each skeleton table yields complete located rows. Both Order forms retain the `placed` row at `0..1` and its qualified target in `record.emits`. An explicit OrderLine source bound `1..1` survives alongside target `0..*` at the full row span. | Integration | P0 | FR-007-AC-2, FR-007-AC-9 | ✅ Quire 0.67.1 |
 | TC-091 | The entity relationships fixture validates and lowers every non-`specializes` entity verb, `composite` only for `contains` | Integration | P0 | FR-007-AC-3 | ✅ |
-| TC-092 | The unknown-verb, inverse-verb, target-not-allowed and bad-multiplicity fixtures each fail with exactly one `semantic.invalid-model-cell` at line 21 on both surfaces, their reason, `availability.relations` `unavailable` with `entry-errors: lines 21`, and no relation; the inverse-verb message names `aggregates` and `aggregate_root_001` | Integration | P0 | FR-007-AC-4 | ✅ |
+| TC-092 | All five invalid row cases yield one `semantic.invalid-model-cell` at their row on both surfaces, the specific reason, unavailable relations, and no lowered relation. The malformed OrderLine source bound has reason `source-multiplicity` and the full source row span. The inverse-verb message names `aggregates` and `aggregate_root_001`. | Integration | P0 | FR-007-AC-4 | ✅ |
 | TC-093 | A header-only Relationships table validates and extracts `available` with empty `relations` | Integration | P0 | FR-007-AC-5 | ✅ |
-| TC-094 | Only `Entity`, `AggregateRoot` and `Domain` declare `relations`; a Relationships table on `value_object`, populated or header-only, fails with one `semantic.record-invalid` naming `relations` as unexpected (a line is reported; the table line is `agent-ix/quire-rs#440`) | Integration | P0 | FR-007-AC-6 | ✅ |
+| TC-094 | Only `Entity`, `AggregateRoot` and `Domain` declare generic `relations`. Both populated and header-only tables on a `value_object` fail with one `semantic.record-invalid` naming `relations` at the header and reason `unowned-relationships-table`. The artifact without the table validates. | Integration | P0 | FR-007-AC-6 | ✅ |
 | TC-095 | A list-form Relationships section fails with `semantic.feature-not-extractable` at the list line; a prose-only section warns `semantic.relationships-no-block` at the heading | Integration | P0 | FR-007-AC-7 | ✅ |
 | TC-096 | Through `validate_document`, a row targeting another artifact (`aggregate_root_999`) validates with one `semantic.unresolved-target` advisory at the row (`agent-ix/quoin#557`) | Integration | P1 | FR-007-AC-8 | ✅ |
-| TC-097 | Per type, a process `emits` row and a repository `persists` row validate and lower into `emits` and `persists` with the qualified target, not `relations`, with every row in `relationSources` and non-lossy availability; header-only extracts the typed key empty, with the object type's data schema on the extraction request | Integration | P1 | FR-007-AC-9 | ✅ |
+| TC-097 | Typed `emits` and `persists` rows retain their full declarations while record projections hold the qualified targets. Header-only tables yield empty typed and projected arrays | Integration | P1 | FR-007-AC-9 | ✅ |
 | TC-099 | The eleven declared kinds include the identity-free Population namespace with its Filament meaning and no construct member obligations | Unit | P0 | FR-008-AC-1 | ✅ |
 | TC-101 | Per kind, `references` name only roles an object type of the manifest carries, never `*` or a type name | Unit | P0 | FR-008-AC-3 | ✅ |
 | TC-103 | `ObjectFrontmatter.json` carries the segmented document id pattern; every object type references that frontmatter schema and has a required id locator without a second regex | Unit | P0 | FR-009-AC-1 | ✅ |
@@ -157,10 +157,10 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-105 | Every skeleton validates with its current id and a well-formed hyphenated id, while a repeated hyphen is refused by its frontmatter schema | Integration | P0 | FR-009-AC-3 | ✅ |
 | TC-111 | Every top-level key of every record schema is allowed for its own object type (`members` only on `aggregate_root` and `population`), none declares `owner` or `ubiquitous_language`, `Domain` declares `relations` and no `members`, `Process` declares `states` | Unit | P0 | FR-010-AC-1 | ✅ |
 | TC-112 | `Process` `states` validate and a value-less entry fails; `Domain` `relations` validate and `members` or `ubiquitous_language` fail | Unit | P0 | FR-010-AC-2 | ✅ |
-| TC-113 | The manifest names `record-sections`, `event` declares the optional `source` locator, and the event skeleton `## Source` holds exactly one inline-code id of an `aggregate_root` skeleton | Unit | P0 | FR-010-AC-3 | ✅ |
+| TC-113 | The manifest names `record-sections`, `event` declares the optional `source` locator, and the event skeleton's inline aggregate artifact ID extracts as the qualified `record.source`. | Integration | P0 | FR-010-AC-3 | ✅ |
 | TC-114 | `nested_entity` `## Parent` stays a required prose locator and no skeleton authors `## Owner`, `## Extent`, `## Emits` or `## Persists` | Unit | P0 | FR-010-AC-4 | ✅ |
-| TC-115 | The `aggregate_root` skeleton has a `## Members` table and no `aggregates` or `contains` Relationships row | Unit | P0 | FR-010-AC-5 | ✅ |
-| TC-116 | The `domain` skeleton validates under the bundle package and authors `contains` Relationships rows | Integration | P0 | FR-010-AC-6 | ✅ |
+| TC-115 | Both aggregate skeletons project the same `lines` membership row and carry required singleton OrderStatus and Money fields. The obsolete aggregate Members table is refused at its header. | Integration | P0 | FR-010-AC-5 | ✅ |
+| TC-116 | The `domain` skeleton validates and authors default-bound membership rows for Order, Customer, and OrderLifecycle. | Integration | P0 | FR-010-AC-6 | ✅ |
 | TC-106 | The manifest `roles:` registry declares `aggregate-member` and `composite-owner`, each with a description, and each type carries the roles its references admit | Unit | P0 | FR-008-AC-5 | ✅ |
 | TC-108 | `event`'s `construct:` declares `immutable: true`; every other of the ten kinds' `construct:` lacks the key | Unit | P0 | FR-008-AC-6 | ✅ |
 | TC-109 | Each QSpec FR-208 refusal this module's record schema can express fails validation, and the same record without the refused form passes: an operation on `ValueObject`/`Event`; a `clauses` key or a non-empty operation `pre`/`post` on `Repository`; a `fields`, `operations` or `clauses` key on `Domain`; and no `repository` or `domain` `allowed_links` admits `specializes` | Unit | P0 | FR-008-AC-7 | ✅ |
@@ -170,8 +170,8 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-120 | The `graph` locator is a required mermaid block; the skeleton and fixture validate and prose alone is refused | Integration | P0 | FR-011-AC-3 | ✅ |
 | TC-121 | `VariantSet.json` and `Graph.json` accept the empty record, `clauses`, and (VariantSet) `variants`; both refuse `fields`, `operations`, `states` and `transitions` | Unit | P1 | FR-011-AC-4 | ✅ |
 | TC-122 | Every required schema key is a member its construct requires, and the five constructs' keys stay required | Unit | P0 | FR-012-AC-1, FR-012-CON-1 | ✅ |
-| TC-123 | A skeleton without its required member is refused as `semantic.record-invalid` naming the required property; a state machine whose Operations holds only subsections validates | Integration | P0 | FR-012-AC-2, FR-012-AC-3 | ✅ |
-| TC-124 | A process receiver resolves to an imported `RoleSpec`; absent and empty receiver values remain valid, and wrong-kind or missing targets are refused | Integration | P0 | FR-013-AC-2..5 | ✅ local Quire 0.63.2 wheel built from the tree of merged engine commit 1d83811 (PR head 99c2c9e); released 0.63.1 is an expected failure until PLAT-1934 |
+| TC-123 | A skeleton missing a required member is refused as `semantic.record-invalid` naming that property. The strict indexed bundle validates intact and refuses each aggregate mutation. A state machine whose Operations holds only subsections validates. | Integration | P0 | FR-012-AC-2, FR-012-AC-3 | ✅ |
+| TC-124 | A process receiver resolves to an imported `RoleSpec`; absent and empty receiver values remain valid, and wrong-kind or missing targets are refused | Integration | P0 | FR-013-AC-2..FR-013-AC-5 | ✅ Quire 0.67.1 |
 | TC-075 | Every object type ships a typed schema a fixture reader can consume; an entity and an enumeration record are distinguishable by schema alone | Demonstration | P2 | StR-001-VC-3 | ✅ |
 
 ## Test Environment

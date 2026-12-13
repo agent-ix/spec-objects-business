@@ -12,7 +12,7 @@
       "minLength": 1
     },
     "sourceSpan": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/SourceLocus.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SourceLocus.json"
     }
   },
   "required": [

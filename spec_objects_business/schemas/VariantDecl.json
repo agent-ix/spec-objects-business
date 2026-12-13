@@ -4,10 +4,10 @@
   "type": "object",
   "properties": {
     "name": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/Identifier.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
     },
     "payload": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/SemanticId.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
     },
     "description": {
       "type": "string"

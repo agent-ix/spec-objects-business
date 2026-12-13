@@ -19,7 +19,7 @@ because: "a transition Trigger names an operation of the same artifact; archive 
 
 ### DraftOrderHasNoPlacementTime
 
-```quire
+```filament
 self.current_state = OrderManagement::OrderStatus::Draft implies not present(self.placed_at)
 ```
 

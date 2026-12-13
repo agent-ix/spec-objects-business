@@ -6,10 +6,12 @@ object: aggregate_root
 ---
 <!-- aggregate_root authoring skeleton, alternate Properties form: exactly the
      fields of aggregate_root.md as one ```sysml``` fence (FR-005-AC-2).
-     - "## Relationships" (H2, optional): a `| Name | Verb | Target | Multiplicity |`
-       table, one row per domain relationship. Verb is an `edge_types` verb
-       this type's allowed_links admit, never an inverse label or
-       `specializes`; Target is an artifact id; Multiplicity is required. -->
+     - "## Relationships" (H2): author one row per domain relationship.
+       Use `aggregates` or `contains` for each member of the consistency
+       boundary. Name the target by artifact id and give its required
+       Multiplicity. The optional trailing Source Multiplicity column
+       defaults to `0..*` when absent or blank. Quire derives the record's
+       `members` projection from composite rows. -->
 # [aggregate_root_001] Order
 
 ## Properties
@@ -28,44 +30,35 @@ attribute placed_at : Timestamp[0..1]
 ## Invariants
 
 The clauses the Order declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### GrandTotalIsSubtotalPlusShippingFee
 
-```quire
+```filament
 self.grand_total.amount_minor = self.subtotal.amount_minor + self.shipping_fee.amount_minor
 ```
 
 ### TotalsShareOneCurrency
 
-```quire
+```filament
 self.subtotal.currency = self.grand_total.currency and self.shipping_fee.currency = self.grand_total.currency
 ```
 
 ### PlacedPaidShippedOrDeliveredOrderCarriesAtLeastOneLine
 
-```quire
-(self.status = OrderManagement::OrderStatus::Placed or self.status = OrderManagement::OrderStatus::Paid or self.status = OrderManagement::OrderStatus::Shipped or self.status = OrderManagement::OrderStatus::Delivered) implies size(self.lines) >= 1
+```filament
+(self.status = domain_001::enumeration_001::Placed or self.status = domain_001::enumeration_001::Paid or self.status = domain_001::enumeration_001::Shipped or self.status = domain_001::enumeration_001::Delivered) implies (present(self.lines) and size(value(self.lines)) >= 1)
 ```
 
 ### DraftOrderHasNoPlacementTime
 
-```quire
-self.status = OrderManagement::OrderStatus::Draft implies not present(self.placed_at)
+```filament
+self.status = domain_001::enumeration_001::Draft implies not present(self.placed_at)
 ```
-
-## Members
-
-| Member | Multiplicity |
-|---|---|
-| OrderLine | 0..* |
-| Money | 3..3 |
 
 ## Relationships
 
 | Name | Verb | Target | Multiplicity |
 |---|---|---|---|
-| lines | aggregates | nested_entity_001 | 0..* unique |
-| totals | contains | value_object_001 | 3..3 |
-| status | references | enumeration_001 | 1..1 |
+| lines | aggregates | nested_entity_001 | 0..* |
 | placed | emits | event_001 | 0..1 |

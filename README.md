@@ -30,8 +30,8 @@ Use a string for `status` and a quoted calendar date for `updated`.
 Standalone documents still require a letter-led `id`, nonempty `type` and
 nonempty `title`. IDs may contain single hyphens between segments.
 
-The locked Quire 0.54.0 wheel predates this contract. Registry and document
-tests require an updated binding.
+Use Quire CLI 0.56.1 or later to load this module. The registry and document
+tests use the Quire 0.67.1 Python wheel pinned in `poetry.lock`.
 
 ## Installing quire-cli
 
@@ -119,10 +119,15 @@ See [quire-cli usage instructions](https://github.com/agent-ix/quire-cli#usage-i
 
 ## Development
 
-Python 3.13+, [Poetry](https://python-poetry.org/) managed, flat layout (package `spec_objects_business` at root). Versioning is dynamic from the Git tag; CI (GitHub Actions on `push`/`pull_request`/`tag v*.*.*`) runs tests + lint and publishes the wheel/sdist to Google Artifact Registry (PyPI-compatible) via `twine`.
+This project uses Python 3.13+ and [Poetry](https://python-poetry.org/), with `spec_objects_business` at the repository root. Git tags determine the package version dynamically. Dispatch the GitHub Actions CI workflow manually to run tests and lint. Set the `publish` input to publish the wheel and source distribution to the PyPI-compatible Google Artifact Registry after the checks pass.
+
+The aggregate schema tests use strict indexed validation through Quire CLI.
+Install `@agent-ix/quire-cli@0.56.1` on `PATH` to match the CI toolchain and
+the Quire 0.67.1 engine pinned in the Poetry lock.
 
 ```bash
 make install                  # install deps into the Poetry venv
+make semantic-install         # install pinned TypeSpec and semantic-core packages
 make test                     # run pytest
 make lint                     # ruff + black check
 make format                   # ruff + black format
@@ -132,5 +137,10 @@ make use-local p=<name>       # switch a dep to local pypi.ix
 make use-upstream p=<name>    # switch a dep back to upstream
 make local-publish            # build + publish to local pypi.ix
 ```
+
+Run `make semantic-install` to install the pinned TypeSpec toolchain and fetch
+the pinned filament-core-data provider into `node_modules/.cache`. The schema
+tests resolve those resources offline. Quire 0.67.1 supplies the located
+relationship rows and typed record projections the integration tests verify.
 
 Required CI secrets/vars: `GCP_SERVICE_ACCOUNT_KEY`, `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.

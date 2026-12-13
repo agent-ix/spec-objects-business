@@ -29,13 +29,13 @@ lines with a new order, which publishes OrderPlaced.
 
 ### ReturnedItemsAreAtMostTheItems
 
-```quire
+```filament
 size(self.returned_items) <= size(self.items)
 ```
 
 ### ExchangedReturnHasReturnedItems
 
-```quire
+```filament
 self.exchanged implies size(self.returned_items) >= 1
 ```
 

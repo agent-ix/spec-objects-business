@@ -18,10 +18,10 @@ attribute currency : String[1..1] { minLength: 3, maxLength: 3 }
 ## Invariants
 
 The clauses the Money declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### AmountMinorIsNonNegative
 
-```quire
+```filament
 self.amount_minor >= 0
 ```

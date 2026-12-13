@@ -4,22 +4,22 @@
   "type": "object",
   "properties": {
     "from": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/Identifier.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
     },
     "to": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/Identifier.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
     },
     "trigger": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/Identifier.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
     },
     "guard": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/ClauseRef.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/ClauseRef.json"
     },
     "guardExpression": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/Expression.json"
     },
     "emits": {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/SemanticId.json"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
     }
   },
   "required": [
