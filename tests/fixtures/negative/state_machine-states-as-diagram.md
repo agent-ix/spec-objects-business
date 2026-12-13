@@ -19,7 +19,7 @@ because: "the States section holds only the declared State table; a mermaid diag
 
 ### DraftOrderHasNoPlacementTime
 
-```quire
+```filament
 self.current_state = OrderManagement::OrderStatus::Draft implies not present(self.placed_at)
 ```
 

@@ -19,7 +19,7 @@ because: "a transition Guard names an invariant clause of the same artifact; NoS
 
 ### DraftOrderHasNoPlacementTime
 
-```quire
+```filament
 self.current_state = OrderManagement::OrderStatus::Draft implies not present(self.placed_at)
 ```
 

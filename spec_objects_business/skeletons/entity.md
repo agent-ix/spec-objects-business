@@ -11,7 +11,7 @@ object: entity
        exactly `Field | Type | Multiplicity | Constraints`. At least one row
        carries the `identity` constraint.
      - "## Invariants" (H2): one `### <clauseId>` per clause, each owning
-       exactly one ```quire``` fence holding a Quire expression. -->
+       exactly one ```filament``` fence holding a Filament expression. -->
 # [entity_001] Customer
 
 ## Properties
@@ -30,16 +30,16 @@ object: entity
 ## Invariants
 
 The clauses the Customer declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### CustomerWithAPlacedOrderHasAVerifiedEmail
 
-```quire
+```filament
 present(self.first_order_placed_at) implies self.email_verified
 ```
 
 ### SuspensionTimeIsRecordedExactlyWhenSuspended
 
-```quire
+```filament
 self.suspended = present(self.suspended_at)
 ```

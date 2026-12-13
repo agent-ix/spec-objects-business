@@ -41,7 +41,8 @@ below) is stated as such and never filled by a second form.
 - `record-sections` in the manifest `semantic.mappings`, an event `source`
   locator, and a `## Source` section in the `event` skeleton.
 - A `relationships` locator and a `## Relationships` table on `domain`.
-- An `aggregate_root` skeleton that authors membership once.
+- Matching composite relationship rows in both `aggregate_root` skeletons.
+- An optional read-only `members` projection in `AggregateRoot.json`.
 
 ## Behavior
 
@@ -52,7 +53,8 @@ below) is stated as such and never filled by a second form.
 - `Process.json` SHALL declare `states` as `EnumValue[]`, matching the `process` `States` locator FR-006 declares, so a process with a `## States` table yields a record its schema accepts.
 - The manifest `semantic.mappings` SHALL name `record-sections`, and the `event` object type SHALL declare an optional `source` locator (`section_body` after `Source`), whose section holds exactly one inline-code artifact id (`` `aggregate_root_001` ``, backticks and nothing else, the form FR-121 reads a scalar key from), the aggregate root that publishes the event.
 - No skeleton SHALL author an `## Owner`, `## Extent`, `## Emits` or `## Persists` section; `emits` and `persists` are `## Relationships` rows.
-- The `aggregate_root` skeleton SHALL author membership once, in `## Members`, and its `## Relationships` table SHALL carry no `aggregates` or `contains` row, because Quire derives that edge from the member table (quoin FR-123).
+- Both `aggregate_root` skeletons SHALL author OrderLine membership in `## Relationships` with the composite `lines` row. Quire SHALL derive the optional read-only record `members` from composite rows under Quoin FR-123. The module SHALL declare no aggregate `members` locator. The required singleton OrderStatus field and the required singleton Money fields `subtotal`, `shipping_fee`, and `grand_total` own the status and totals facts.
+- If an aggregate artifact has a table under `## Members`, then Quire SHALL emit `semantic.feature-not-extractable` at the header with reason `aggregate-members-table` and direct the author to `## Relationships`. The independent population `## Members` table follows FR-006.
 
 ## Constraints
 
@@ -66,12 +68,12 @@ below) is stated as such and never filled by a second form.
 |----|----------|--------------|
 | FR-010-AC-1 | Every top-level key of every shipped record schema is in the owner list above, none declares `owner` or `ubiquitous_language`, `Domain.json` declares `relations` and no `members`, and `Process.json` declares `states`. | Test |
 | FR-010-AC-2 | A `Process` record with `states` entries validates and one whose entry lacks `value` fails; a `Domain` record with `relations` validates while one with `members` or `ubiquitous_language` fails. | Test |
-| FR-010-AC-3 | The manifest `semantic.mappings` names `record-sections`; `event` declares the optional `source` locator; the `event` skeleton's `## Source` holds exactly one inline-code id, in backticks, naming an `aggregate_root` skeleton. | Test |
+| FR-010-AC-3 | The manifest `semantic.mappings` names `record-sections`; `event` declares the optional `source` locator; the `event` skeleton's `## Source` holds exactly one inline-code id, in backticks, naming an `aggregate_root` skeleton. The extracted `record.source` holds that aggregate's qualified artifact ID. | Test |
 | FR-010-AC-4 | `nested_entity` keeps `## Parent` as a required prose locator, and no skeleton authors an `## Owner`, `## Extent`, `## Emits` or `## Persists` section. | Test |
-| FR-010-AC-5 | The `aggregate_root` skeleton authors a non-empty `## Members` table and no `aggregates` or `contains` row in its `## Relationships` table. | Test |
-| FR-010-AC-6 | The `domain` skeleton validates under the module's bundle package with a `## Relationships` table of `contains` rows. | Test |
+| FR-010-AC-5 | Each `aggregate_root` skeleton authors the same composite `lines` row and extracts it as the sole aggregate `members` entry. Both preserve the same required singleton OrderStatus and three named Money fields. The aggregate manifest has no `members` locator and `AggregateRoot.json` declares `members` optional and read-only. An obsolete aggregate `## Members` table emits `semantic.feature-not-extractable` with reason `aggregate-members-table` at its table header. | Test |
+| FR-010-AC-6 | The `domain` skeleton validates under the module's bundle package and authors three `contains` rows for Order, Customer, and OrderLifecycle with default bounds on both ends. | Test |
 
 ## Dependencies
 
 - **Upstream**: [FR-004](./FR-004-role-schemas.md), [FR-006](./FR-006-model-table-locators.md), [FR-007](./FR-007-relationships-table.md); quoin FR-123 and FR-121; quire-rs FR-075 and FR-076
-- **Downstream**: quire-rs FR-081 (record-sections extraction, PLAT-1370, merged on quire-rs main) copies model entries to record keys and reads `## Source`, but the installed 0.54.0 wheel predates it; until a release carries it, `values`, `states`, `transitions`, `steps`, `members`, `vocabulary` and `source` are verified here as schema evidence and as `model` entries (FR-006-AC-2), not as extracted record keys.
+- Aggregate projection and obsolete-table refusal use [quire-rs #823](https://github.com/agent-ix/quire-rs/issues/823) and the coordinated semantic-core carrier. Quire FR-081 owns record-section extraction.

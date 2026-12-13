@@ -129,7 +129,7 @@ def test_every_object_type_ships_a_typed_contract_a_fixture_reader_can_consume(
             {
                 "name": "customer_id",
                 "type": {
-                    "target": "UUID",
+                    "target": {"kind": "KernelScalar", "value": "UUID"},
                     "multiplicity": {
                         "lower": 1,
                         "upper": 1,

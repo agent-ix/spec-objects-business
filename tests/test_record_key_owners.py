@@ -10,7 +10,9 @@ import re
 import pytest
 
 from tests.conftest import (
+    BUNDLE_PACKAGE,
     MODEL_OF,
+    NEGATIVE_DIR,
     OBJECT_TYPES,
     PACKAGE_ROOT,
     SCHEMAS_DIR,
@@ -19,9 +21,16 @@ from tests.conftest import (
     load_manifest,
     locators,
     object_type,
+    semantic_target_value,
 )
 from tests.test_model_tables import table_rows
-from tests.test_role_schemas import RELATION, ok
+from tests.test_relationships import (
+    assert_located_rows,
+    extract_document,
+    relationship_document,
+)
+from tests.test_role_schemas import RELATION, field, ok
+from tests.test_skeletons_semantic import extract as extract_skeleton
 
 COMMON = {"fields", "clauses", "operations", "operationExpressions"}
 
@@ -70,15 +79,7 @@ def test_process_states_and_domain_relations_validate_and_domain_members_do_not(
 ):
     process = schema_registry("Process")
     domain = schema_registry("Domain")
-    identity = {
-        "name": "case_id",
-        "identity": True,
-        "type": {
-            "target": "String",
-            "multiplicity": {"lower": 1, "upper": 1, "ordered": False, "unique": False},
-        },
-    }
-    base = {"fields": [identity]}
+    base = {"fields": [field("case_id", identity=True)]}
     assert ok(process, {**base, "states": [{"value": "open", "doc": "Being worked"}]})
     assert not ok(process, {**base, "states": [{"doc": "no value"}]})
     assert ok(domain, {"relations": [RELATION]})
@@ -87,7 +88,9 @@ def test_process_states_and_domain_relations_validate_and_domain_members_do_not(
 
 
 @pytest.mark.trace("TC-113", "FR-010-AC-3")
-def test_record_sections_is_named_and_event_source_is_one_inline_id_section():
+def test_record_sections_is_named_and_event_source_is_one_inline_id_section(
+    quire_engine, semantic_module
+):
     manifest = load_manifest()
     assert "record-sections" in manifest["semantic"]["mappings"]
     assert locators(object_type("event"))["source"] == {
@@ -103,6 +106,8 @@ def test_record_sections_is_named_and_event_source_is_one_inline_id_section():
         for p in SKELETONS_DIR.glob("*.md")
     }
     assert published_by[inline_id] == "aggregate_root"
+    record = extract_document(quire_engine, semantic_module, "event", text)
+    assert record["record"]["source"] == f"ix://{BUNDLE_PACKAGE}/{inline_id}"
 
 
 @pytest.mark.trace("TC-114", "FR-010-AC-4")
@@ -120,11 +125,67 @@ def test_nested_entity_parent_is_prose_and_no_skeleton_authors_an_owner_section(
 
 
 @pytest.mark.trace("TC-115", "FR-010-AC-5")
-def test_aggregate_membership_is_authored_once_in_the_members_table():
-    text = (SKELETONS_DIR / "aggregate_root.md").read_text()
-    assert len(table_rows(text, "Members")) >= 1
-    verbs = {row[1] for row in table_rows(text, "Relationships")}
-    assert not verbs & {"aggregates", "contains"}
+def test_aggregate_membership_is_derived_from_the_same_rows_in_both_skeletons(
+    quire_engine, semantic_module, bundle_index
+):
+    assert "members" not in locators(object_type("aggregate_root"))
+    schema = json.loads((SCHEMAS_DIR / "AggregateRoot.json").read_text())
+    assert schema["properties"]["members"]["readOnly"] is True
+    assert "members" not in schema["required"]
+
+    for name in ("aggregate_root.md", "aggregate_root.sysml.md"):
+        path = SKELETONS_DIR / name
+        text = path.read_text()
+        assert "## Members" not in text.splitlines()
+        assert table_rows(text, "Relationships") == [
+            ["lines", "aggregates", "nested_entity_001", "0..*"],
+            ["placed", "emits", "event_001", "0..1"],
+        ]
+        skeleton = extract_skeleton(quire_engine, semantic_module, bundle_index, path)
+        fields = {decl["name"]: decl["type"] for decl in skeleton["fields"]}
+        targets = {
+            "status": "enumeration_001",
+            "subtotal": "value_object_001",
+            "shipping_fee": "value_object_001",
+            "grand_total": "value_object_001",
+        }
+        for field_name, target in targets.items():
+            type_decl = fields[field_name]
+            assert semantic_target_value(type_decl["target"]) == (
+                f"ix://{BUNDLE_PACKAGE}/type/{target}"
+            )
+            assert type_decl["multiplicity"] == {
+                "lower": 1,
+                "upper": 1,
+                "ordered": False,
+                "unique": False,
+            }
+        text = relationship_document(text)
+        record = extract_document(
+            quire_engine, semantic_module, "aggregate_root", text, name
+        )
+        assert not [
+            d for d in record["diagnostics"] if d["severity"] == "error"
+        ], record
+        rows = assert_located_rows(record, text, name)
+        assert record["record"]["members"] == [r for r in rows if r["composite"]]
+        assert [r["name"] for r in record["record"]["members"]] == ["lines"]
+
+    path = NEGATIVE_DIR / "aggregate_root-obsolete-members-table.md"
+    text = relationship_document(path.read_text())
+    header = text.splitlines().index("| Member | Multiplicity |") + 1
+    expectation = frontmatter(text)["expect"]
+    validation = quire_engine.validate_document(
+        "aggregate_root", str(PACKAGE_ROOT), text, bundle_package=BUNDLE_PACKAGE
+    )
+    (error,) = validation["errors"]
+    assert error["message"].startswith(expectation + ":")
+    assert error["line"] == header
+    record = extract_document(quire_engine, semantic_module, "aggregate_root", text)
+    (diagnostic,) = [d for d in record["diagnostics"] if d["severity"] == "error"]
+    assert diagnostic["code"] == expectation
+    assert diagnostic["reason"] == "aggregate-members-table"
+    assert diagnostic["sourceSpan"]["startLine"] == header
 
 
 @pytest.mark.trace("TC-116", "FR-010-AC-6")
@@ -140,4 +201,8 @@ def test_domain_skeleton_validates_and_authors_contains_relationships(
     )
     assert result["is_valid"], result["errors"]
     rows = table_rows(text, "Relationships")
-    assert rows and {row[1] for row in rows} == {"contains"}
+    assert rows == [
+        ["orders", "contains", "aggregate_root_001", "0..*"],
+        ["customers", "contains", "entity_001", "0..*"],
+        ["order_lifecycle", "contains", "state_machine_001", "0..*"],
+    ]

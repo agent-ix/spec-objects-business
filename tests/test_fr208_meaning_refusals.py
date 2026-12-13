@@ -45,7 +45,7 @@ def test_event_refuses_an_operation(schema_registry):
 
 @pytest.mark.trace("TC-109", "FR-008-AC-7")
 def test_repository_refuses_a_clause(schema_registry):
-    """FR-208 `persistence-interface/v1`: a `quire` clause refuses the form
+    """FR-208 `persistence-interface/v1`: a `filament` clause refuses the form
     FR-208 refuses as `unsupported_construct`."""
     repository = schema_registry("Repository")
     record = {"operations": [OPERATION]}
@@ -67,7 +67,7 @@ def test_repository_refuses_an_operation_contract(schema_registry):
 @pytest.mark.trace("TC-109", "FR-008-AC-7")
 def test_domain_refuses_a_field_an_operation_and_a_clause(schema_registry):
     """FR-208 `namespace/v1`: a field or an operation refuses the form FR-208
-    refuses as `invalid_model_binding`; a `quire` clause refuses the form
+    refuses as `invalid_model_binding`; a `filament` clause refuses the form
     FR-208 refuses as `unsupported_construct`."""
     domain = schema_registry("Domain")
     record = {"relations": [RELATION], "vocabulary": [{"term": "Order", "doc": "…"}]}

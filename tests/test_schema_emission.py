@@ -17,6 +17,7 @@ from tests.conftest import (
     MANIFEST_PATH,
     MODEL_OF,
     OBJECT_TYPES,
+    RELATION_CARRIER_REF,
     REPO_ROOT,
     SCHEMAS_DIR,
     SEMANTIC_CORE_BASE,
@@ -75,7 +76,9 @@ def test_every_schema_declares_2020_12_and_an_id_matching_its_file_name():
 
 
 @pytest.mark.trace("TC-012", "FR-002-AC-3")
-def test_every_ref_resolves_to_a_shipped_sibling_or_semantic_core():
+def test_every_ref_resolves_to_a_shipped_sibling_or_semantic_core(
+    schema_resources, relation_provider_schemas
+):
     base = module_base()
     shipped = shipped_schemas()
     refs: list[tuple[str, str]] = []
@@ -94,13 +97,37 @@ def test_every_ref_resolves_to_a_shipped_sibling_or_semantic_core():
     for name, schema in shipped.items():
         walk(name, schema)
     assert refs, "the emitted schemas make no cross-reference at all"
+    resolver = schema_resources.resolver()
+    carrier_owners = []
     for owner, ref in refs:
         if ref.startswith(base):
             assert (
                 ref[len(base) :] in shipped
             ), f"{owner} references an unshipped sibling {ref}"
+        elif ref == RELATION_CARRIER_REF:
+            carrier_owners.append(owner)
         else:
             assert ref.startswith(SEMANTIC_CORE_BASE), f"{owner} references {ref}"
+        resolver.lookup(ref)
+    assert sorted(carrier_owners) == [
+        "AggregateRoot.json",
+        "AggregateRoot.json",
+        "Domain.json",
+        "Entity.json",
+    ]
+    for name, key in (
+        ("AggregateRoot.json", "relations"),
+        ("AggregateRoot.json", "members"),
+        ("Domain.json", "relations"),
+        ("Entity.json", "relations"),
+    ):
+        assert shipped[name]["properties"][key]["items"]["$ref"] == RELATION_CARRIER_REF
+
+    refs.clear()
+    for schema in relation_provider_schemas:
+        walk(schema["$id"], schema)
+    for owner, ref in refs:
+        schema_resources.resolver(owner).lookup(ref)
 
 
 @pytest.mark.trace("TC-013", "FR-002-AC-4")
@@ -192,14 +219,15 @@ def test_the_lockfile_resolves_public_packages_from_npmjs():
         resolved = entry.get("resolved")
         if not resolved:
             continue
-        if path.endswith("@agent-ix/semantic-core"):
-            # `@agent-ix/semantic-core` resolves from GitHub Packages
-            # (`npm.pkg.github.com`), FR-002-CON-4's one exception.
-            assert "npm.pkg.github.com" in resolved, resolved
-        else:
-            assert resolved.startswith(
-                "https://registry.npmjs.org/"
-            ), f"{path} -> {resolved}"
+        assert resolved.startswith(
+            "https://registry.npmjs.org/"
+        ), f"{path} -> {resolved}"
+    provider = lock["packages"]["node_modules/@agent-ix/semantic-core"]
+    pin = json.loads((REPO_ROOT / "package.json").read_text())["devDependencies"][
+        "@agent-ix/semantic-core"
+    ]
+    assert provider["version"] == pin
+    assert provider["integrity"].startswith("sha512-")
 
 
 @pytest.mark.trace("TC-071", "FR-002-AC-7")
