@@ -47,13 +47,13 @@ self.subtotal.currency = self.grand_total.currency and self.shipping_fee.currenc
 ### PlacedPaidShippedOrDeliveredOrderCarriesAtLeastOneLine
 
 ```filament
-(self.status = OrderManagement::OrderStatus::Placed or self.status = OrderManagement::OrderStatus::Paid or self.status = OrderManagement::OrderStatus::Shipped or self.status = OrderManagement::OrderStatus::Delivered) implies size(self.lines) >= 1
+(self.status = domain_001::enumeration_001::Placed or self.status = domain_001::enumeration_001::Paid or self.status = domain_001::enumeration_001::Shipped or self.status = domain_001::enumeration_001::Delivered) implies (present(self.lines) and size(value(self.lines)) >= 1)
 ```
 
 ### DraftOrderHasNoPlacementTime
 
 ```filament
-self.status = OrderManagement::OrderStatus::Draft implies not present(self.placed_at)
+self.status = domain_001::enumeration_001::Draft implies not present(self.placed_at)
 ```
 
 ## Relationships
@@ -61,6 +61,4 @@ self.status = OrderManagement::OrderStatus::Draft implies not present(self.place
 | Name | Verb | Target | Multiplicity |
 |---|---|---|---|
 | lines | aggregates | nested_entity_001 | 0..* |
-| totals | contains | value_object_001 | 3..3 |
-| status | references | enumeration_001 | 1..1 |
 | placed | emits | event_001 | 0..1 |

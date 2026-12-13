@@ -248,9 +248,11 @@ def test_every_skeleton_relationships_table_extracts_row_for_row(
             row for row in rows if row["verb"] not in TYPED_VERBS
         ], path.name
         if front["object"] == "aggregate_root":
-            assert record["record"]["emits"] == [
-                f"ix://{BUNDLE_PACKAGE}/event_001"
-            ], record
+            (placed,) = (row for row in rows if row["verb"] == "emits")
+            assert placed["name"] == "placed"
+            assert placed["target"] == f"ix://{BUNDLE_PACKAGE}/event_001"
+            assert placed["multiplicity"] == expected_multiplicity("0..1")
+            assert record["record"]["emits"] == [placed["target"]], record
         verbs = [row[1] for row in table_rows(text, "Relationships")]
         assert "specializes" not in verbs, path.name
     assert authored == {"aggregate_root", "domain"}

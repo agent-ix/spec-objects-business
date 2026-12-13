@@ -43,13 +43,13 @@ The clauses the OrderLifecycle declaration enforces. Each clause owns one
 ### DraftOrderHasNoPlacementTime
 
 ```filament
-self.current_state = OrderManagement::OrderStatus::Draft implies not present(self.placed_at)
+self.current_state = domain_001::enumeration_001::Draft implies not present(self.placed_at)
 ```
 
 ### OrderPastPlacementRecordsItsPlacementTime
 
 ```filament
-(self.current_state = OrderManagement::OrderStatus::Placed or self.current_state = OrderManagement::OrderStatus::Paid or self.current_state = OrderManagement::OrderStatus::Shipped or self.current_state = OrderManagement::OrderStatus::Delivered) implies present(self.placed_at)
+(self.current_state = domain_001::enumeration_001::Placed or self.current_state = domain_001::enumeration_001::Paid or self.current_state = domain_001::enumeration_001::Shipped or self.current_state = domain_001::enumeration_001::Delivered) implies present(self.placed_at)
 ```
 
 ## Operations

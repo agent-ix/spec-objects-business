@@ -34,7 +34,7 @@ refuse.
 - Negative fixtures `tests/fixtures/negative/<type>-<case>.md`, each with
   frontmatter `expect:` naming the diagnostic code or reason the fixture must
   produce.
-- The Quire wheel, exposing `extract_semantic`,
+- The Quire 0.67.1 wheel, exposing `extract_semantic`,
   `validate_document`, and `Registry`, declared as a dev dependency resolved
   from `internal-pypi` (see Behavior).
 
@@ -53,6 +53,7 @@ refuse.
 - Exactly seven skeletons (`entity`, `nested_entity`, `value_object`, `aggregate_root`, `event`, `state_machine`, `process`) SHALL author `## Invariants` with one `### <clauseId>` per clause, each owning exactly one ```` ```filament ```` fence whose body is a Filament expression over `self`.
 - The `domain`, `repository`, `enumeration`, `population`, `variant_set`, and `graph` skeletons SHALL carry no `## Invariants` section.
 - Every skeleton clause SHALL be a valid Filament expression by the FR-006 clause rules.
+- Both Order skeletons SHALL declare `lines` with optional presence and multiplicity `0..*`. Their placed-order invariant SHALL require a present, non-empty collection in the Placed, Paid, Shipped, and Delivered states. Draft permits absent and empty lines.
 - Each skeleton's frontmatter SHALL carry `object: <type name>` beside `type: <type name>`, because Quire runs the semantic layer (extraction and record validation) on the `object:` archetype of a document; a skeleton without it validates its headings only.
 - The manifest SHALL gain a `required: false` `section_body` locator for every `## Properties`, `## Invariants`, and `## Operations` section a skeleton introduces, so the section is asserted by the manifest and remains optional for existing artifacts.
 - Each skeleton whose type requires `operations` (`repository`, `state_machine`) SHALL author `## Operations` with one `### <name>` per operation, an optional `| Param | Type | Multiplicity | Constraints |` table, a `Returns:` line where the operation returns a value, and optional `Pre:`/`Post:` lines that, when present, name clause ids declared in the same artifact (the `repository` skeleton declares no clauses and so writes none).
@@ -81,7 +82,7 @@ refuse.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-005-AC-1 | Every skeleton file (every type plus three alternates) passes `validate_document` against this module with `is_valid` true and no `semantic.record-invalid` error. | Test |
-| FR-005-AC-2 | For `entity`, `aggregate_root`, and `value_object`, the table and `sysml` skeletons extract to identical normalized `fields` with `fieldsForm` `table` and `fence` respectively. | Test |
+| FR-005-AC-2 | For `entity`, `aggregate_root`, and `value_object`, the table and `sysml` skeletons extract to identical normalized `fields` with `fieldsForm` `table` and `fence` respectively. Both aggregate forms extract `lines` with multiplicity `0..*` and optional presence. | Test |
 | FR-005-AC-3 | Under a bundle index built from the skeleton frontmatter, every skeleton extracts with zero `error` diagnostics and zero `semantic.unresolved-type` findings, and every non-kernel `type.target` starts with `ix://agent-ix/spec-objects-business/type/`. | Test |
 | FR-005-AC-8 | Every skeleton `title` matches the `Identifier` pattern, is unique across the skeletons, and is not a `KernelScalar` name; every skeleton frontmatter carries `object` equal to `type`. | Test |
 | FR-005-AC-4 | Each skeleton's `availability` states match its type: `fields` `available` for `entity`, `nested_entity`, `value_object`, `aggregate_root`, `event`, `process`, and `state_machine`; `operations` `available` for `repository` and `state_machine`; `clauses` `available` for the seven Invariants-bearing types; `not_applicable` for every other kind. | Test |

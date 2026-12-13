@@ -95,7 +95,8 @@ See [quire-cli usage instructions](https://github.com/agent-ix/quire-cli#usage-i
 This project uses Python 3.13+ and [Poetry](https://python-poetry.org/), with `spec_objects_business` at the repository root. Git tags determine the package version dynamically. Dispatch the GitHub Actions CI workflow manually to run tests and lint. Set the `publish` input to publish the wheel and source distribution to the PyPI-compatible Google Artifact Registry after the checks pass.
 
 The aggregate schema tests use strict indexed validation through Quire CLI.
-Install `@agent-ix/quire-cli@0.56.0` on `PATH` to match the CI toolchain.
+Install `@agent-ix/quire-cli@0.56.1` on `PATH` to match the CI toolchain and
+the Quire 0.67.1 engine pinned in the Poetry lock.
 
 ```bash
 make install                  # install deps into the Poetry venv
@@ -112,9 +113,7 @@ make local-publish            # build + publish to local pypi.ix
 
 Run `make semantic-install` to install the pinned TypeSpec toolchain and fetch
 the pinned filament-core-data provider into `node_modules/.cache`. The schema
-tests resolve those resources offline. The relationship integration tests
-require a Quire build containing
-both [#824](https://github.com/agent-ix/quire-rs/pull/824) and
-[#826](https://github.com/agent-ix/quire-rs/pull/826).
+tests resolve those resources offline. Quire 0.67.1 supplies the located
+relationship rows and typed record projections the integration tests verify.
 
 Required CI secrets/vars: `GCP_SERVICE_ACCOUNT_KEY`, `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.

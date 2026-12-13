@@ -111,6 +111,19 @@ def test_table_and_sysml_skeletons_extract_to_identical_fields(
         assert table["fieldsForm"] == "table", name
         assert fence["fieldsForm"] == "fence", name
         assert table["fields"] == fence["fields"], name
+        if name == "aggregate_root":
+            (lines,) = (field for field in table["fields"] if field["name"] == "lines")
+            assert lines["type"]["multiplicity"] == {
+                "lower": 0,
+                "ordered": False,
+                "unique": False,
+            }
+            for skeleton in (table, fence):
+                features = (skeleton.get("model") or {}).get("fieldFeatures", [])
+                assert all(
+                    feature["field"] != "lines" or feature.get("presence") != "required"
+                    for feature in features
+                )
 
 
 @pytest.mark.trace("TC-052", "FR-005-AC-3")
@@ -355,7 +368,7 @@ def test_a_skeleton_without_a_required_member_is_refused_as_record_invalid(
 )
 def test_indexed_aggregate_requires_its_fields_and_clauses(tmp_path, heading, member):
     executable = shutil.which("quire")
-    assert executable, "Install @agent-ix/quire-cli@0.56.0 on PATH."
+    assert executable, "Install @agent-ix/quire-cli@0.56.1 on PATH."
 
     spec = tmp_path / "spec"
     spec.mkdir()

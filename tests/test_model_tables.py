@@ -352,6 +352,15 @@ def test_every_skeleton_extracts_its_model_tables_row_for_row(
                 entries = record["model"][feature]
                 actual = [e[ENTRY_KEY[feature]] for e in entries]
             assert actual == expected, (name, feature)
+        if name == "state_machine":
+            (placement,) = (
+                transition
+                for transition in record["model"]["transitions"]
+                if transition["trigger"] == "place"
+            )
+            assert placement["from"] == "Draft"
+            assert placement["to"] == "Placed"
+            assert placement["emits"] == f"ix://{bundle_index['package']}/event_001"
 
 
 @pytest.mark.trace("TC-081", "FR-006-AC-2")

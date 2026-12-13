@@ -29,7 +29,7 @@ jobs:
   ci:
     uses: agent-ix/python-service-actions/.github/workflows/semantic-module-ci.yml@main
     with:
-      quire-cli-version: "0.56.0"
+      quire-cli-version: "0.56.1"
       extra_index_url: https://${{ vars.GCP_REGION }}-python.pkg.dev/${{ vars.GCP_PROJECT_NAME }}/${{ vars.GCP_PYPI }}/simple/
     secrets:
       GCP_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}

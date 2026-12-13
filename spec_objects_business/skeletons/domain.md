@@ -79,3 +79,4 @@ erDiagram
 |---|---|---|---|
 | orders | contains | aggregate_root_001 | 0..* |
 | customers | contains | entity_001 | 0..* |
+| order_lifecycle | contains | state_machine_001 | 0..* |
