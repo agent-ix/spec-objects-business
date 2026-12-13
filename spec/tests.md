@@ -74,7 +74,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-009 | FR-009-AC-1..3 | TC-103..TC-105 | ✅ |
 | FR-011 | FR-011-AC-1, FR-011-AC-2, FR-011-AC-3, FR-011-AC-4 | TC-118, TC-119, TC-120, TC-121 | ✅ |
 | FR-012 | FR-012-AC-1..3, FR-012-CON-1 | TC-122, TC-123 | ✅ |
-| FR-013 | FR-013-AC-1..6, FR-013-CON-1..3 | TC-080, TC-124 | 🚧 TC-124 passes on a local 0.63.2 build; the released 0.63.1 CLI limitation remains for PLAT-1934; AC-6 is covered by the authoring note |
+| FR-013 | FR-013-AC-1..6, FR-013-CON-1..3 | TC-080, TC-124 | ✅ TC-124 passes on released Quire 0.67.1; AC-6 is covered by the authoring note |
 
 ### Integration Test Coverage
 
