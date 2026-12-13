@@ -143,4 +143,4 @@ the pinned filament-core-data provider into `node_modules/.cache`. The schema
 tests resolve those resources offline. Quire 0.67.1 supplies the located
 relationship rows and typed record projections the integration tests verify.
 
-Required CI secrets/vars: `GCP_SERVICE_ACCOUNT_KEY`, `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.
+Required CI secrets/vars: `GCP_PYPI_KEY`, `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.
