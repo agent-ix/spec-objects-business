@@ -46,7 +46,7 @@ not admit.
 - One `edge_types` entry per verb any `allowed_links` names.
 - A `## Relationships` table in the `aggregate_root` and `domain` skeletons.
 - Positive fixtures for a populated table, a header-only table, a prose-only
-  section, and a target in another artifact; negative fixtures for the four
+  section, and a target in another artifact. Negative cases cover the five
   row refusals, a list-form section, and a table on a type without `relations`.
 
 ## Behavior
@@ -78,9 +78,9 @@ not admit.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-007-AC-1 | `semantic.mappings` includes `relationships` and `located-relationships`. The Domain, Entity and AggregateRoot `relations` and AggregateRoot `members` items reference semantic-core 0.5.0 RelationDecl. Only `domain`, `entity`, `aggregate_root`, `process`, and `repository` declare the locator above, with no `min_rows`. The registry declares `specializes` and every `allowed_links` verb with its spec-artifacts-iso category and inverse. | Test |
-| FR-007-AC-2 | Each published skeleton with a `## Relationships` table validates in the module corpus and yields `availability.relations` `available`, with one typed declaration per row including `emits`. Every declaration carries the name, full span, verb, category, `composite`, qualified target and both bounds. Both aggregate forms retain the same composite rows. | Test |
+| FR-007-AC-2 | Each published skeleton with a `## Relationships` table validates in the module corpus and yields `availability.relations` `available`, with one typed declaration per row including `emits`. Every declaration carries the name, full span, verb, category, `composite`, qualified target and both bounds. Both aggregate forms retain the same composite rows. A test using the Order relationships locator with an explicit source bound on its `lines` row retains source `1..1` and target `0..*` at the full authored row span. | Test |
 | FR-007-AC-3 | The entity positive fixture validates and lowers one relation per row covering every non-`specializes` verb `entity` admits, with `composite` true exactly for `contains`. | Test |
-| FR-007-AC-4 | The unknown-verb, inverse-verb, target-not-allowed, and bad-multiplicity negative fixtures each fail `validate_document` with exactly one error, `semantic.invalid-model-cell` at the row line; extract exactly one diagnostic, at that line with their reason; carry `availability.relations` `unavailable` with `entry-errors: lines <n>`; and lower no relation. The inverse-verb message names the forward verb `aggregates` and the target `aggregate_root_001`. | Test |
+| FR-007-AC-4 | The unknown-verb, inverse-verb, target-not-allowed, bad-target-multiplicity, and bad-source-multiplicity cases each fail `validate_document` with exactly one `semantic.invalid-model-cell` at the row line, extract exactly one diagnostic with their reason, carry `availability.relations` `unavailable` with `entry-errors: lines <n>`, and lower no relation. The invalid source bound on the Order `lines` row reports reason `source-multiplicity` and the full authored row span. The inverse-verb message names the forward verb `aggregates` and the target `aggregate_root_001`. | Test |
 | FR-007-AC-5 | The header-only entity fixture validates and extracts `availability.relations` `available` with empty `relations` and no Relationships diagnostic. | Test |
 | FR-007-AC-6 | Only `Entity`, `AggregateRoot` and `Domain` declare the generic `relations` key. The `value_object` fixture fails `validate_document` with exactly one `semantic.record-invalid` naming `relations` at the authored header for both populated and header-only tables, and extraction reports `unowned-relationships-table` there. Removing the table yields a valid record. | Test |
 | FR-007-AC-7 | The list-form entity fixture fails with `semantic.feature-not-extractable` at the list line, and the prose-only entity fixture validates with one `semantic.relationships-no-block` warning at the heading line. | Test |

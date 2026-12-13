@@ -277,6 +277,85 @@ def test_the_relationships_fixture_lowers_every_entity_verb(
     assert [r["composite"] for r in relations] == [True, False, False, False, False]
 
 
+def order_with_source_multiplicity(source: str) -> tuple[str, str]:
+    order = (SKELETONS_DIR / "aggregate_root.md").read_text()
+    old_table = (
+        "| Name | Verb | Target | Multiplicity |\n"
+        "|---|---|---|---|\n"
+        "| lines | aggregates | nested_entity_001 | 0..* |\n"
+        "| placed | emits | event_001 | 0..1 |"
+    )
+    line = f"| lines | aggregates | nested_entity_001 | 0..* | {source} |"
+    table = (
+        "| Name | Verb | Target | Multiplicity | Source Multiplicity |\n"
+        "|---|---|---|---|---|\n"
+        f"{line}\n"
+        "| placed | emits | event_001 | 0..1 | |"
+    )
+    assert old_table in order
+    return order.replace(old_table, table), line
+
+
+@pytest.mark.trace("TC-090", "FR-007-AC-2")
+def test_orderline_navigation_accepts_a_distinct_source_multiplicity(
+    quire_engine, semantic_module, bundle_index
+):
+    text, _ = order_with_source_multiplicity("1..1")
+    path = "aggregate_root.md"
+    result = quire_engine.validate_document(
+        "aggregate_root", str(PACKAGE_ROOT), text, bundle_package=BUNDLE_PACKAGE
+    )
+    assert result["is_valid"], result["errors"]
+    record = extract_document(
+        quire_engine, semantic_module, "aggregate_root", text, path, bundle=bundle_index
+    )
+    assert not record["diagnostics"]
+    lines, placed = assert_located_rows(record, text, path)
+    assert lines["sourceMultiplicity"] == expected_multiplicity("1..1")
+    assert lines["multiplicity"] == expected_multiplicity("0..*")
+    assert record["record"]["members"] == [lines]
+    assert record["record"]["relations"] == [lines]
+    assert placed["sourceMultiplicity"] == expected_multiplicity("0..*")
+    assert record["record"]["emits"] == [placed["target"]]
+
+
+@pytest.mark.trace("TC-092", "FR-007-AC-4")
+def test_orderline_navigation_refuses_an_invalid_source_multiplicity(
+    quire_engine, semantic_module, bundle_index
+):
+    text, line = order_with_source_multiplicity("many")
+    path = "aggregate_root.md"
+    row = text.splitlines().index(line) + 1
+    result = quire_engine.validate_document(
+        "aggregate_root", str(PACKAGE_ROOT), text, bundle_package=BUNDLE_PACKAGE
+    )
+    assert not result["is_valid"]
+    (error,) = result["errors"]
+    assert error["line"] == row
+    assert error["message"].startswith("semantic.invalid-model-cell:")
+    record = extract_document(
+        quire_engine, semantic_module, "aggregate_root", text, path, bundle=bundle_index
+    )
+    (diagnostic,) = record["diagnostics"]
+    assert diagnostic["code"] == "semantic.invalid-model-cell"
+    assert diagnostic["reason"] == "source-multiplicity"
+    assert diagnostic["line"] == row
+    assert diagnostic["sourceSpan"] == {
+        "sourceIdentity": f"ix://{BUNDLE_PACKAGE}/aggregate_root_001",
+        "path": path,
+        "startLine": row,
+        "startColumn": 1,
+        "endLine": row,
+        "endColumn": len(line.encode()) + 1,
+    }
+    assert record["availability"]["relations"] == {
+        "state": "unavailable",
+        "reason": f"entry-errors: lines {row}",
+        "lossy": False,
+    }
+    assert not record.get("relations")
+
+
 # The line of the one row every relationships negative refuses.
 REFUSED_ROW_LINE = 21
 
@@ -451,7 +530,7 @@ def typed_key_document(name: str, row: str) -> str:
 
 
 def extract_document(
-    quire_engine, semantic_module, name: str, text: str, path=None
+    quire_engine, semantic_module, name: str, text: str, path=None, *, bundle=None
 ) -> dict:
     return quire_engine.extract_semantic(
         {
@@ -462,7 +541,9 @@ def extract_document(
             "sourceIdentity": f"ix://{BUNDLE_PACKAGE}/{frontmatter(text)['id']}",
             "bodyExtraction": object_type(name)["body_extraction"],
             "dataSchema": data_schema(name),
-            "bundle": relationship_bundle(semantic_module),
+            "bundle": (
+                relationship_bundle(semantic_module) if bundle is None else bundle
+            ),
             "relationVocabulary": relation_vocabulary(name),
         }
     )
