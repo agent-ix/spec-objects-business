@@ -206,3 +206,67 @@ def test_domain_skeleton_validates_and_authors_contains_relationships(
         ["customers", "contains", "entity_001", "0..*"],
         ["order_lifecycle", "contains", "state_machine_001", "0..*"],
     ]
+
+
+@pytest.mark.trace("FR-010-AC-7")
+def test_business_roots_delegate_document_fields_to_the_enterprise_profile():
+    """Check the manifest and all thirteen declaration payloads together.
+
+    Assumptions:
+        The manifest maps each type to one emitted schema.
+
+    Criteria:
+        Every schema stays closed with only domain keys. No document metadata
+        enters the payload or displaces the stricter standalone frontmatter.
+    """
+    manifest = load_manifest()
+    assert manifest.get("core_record") == {
+        "version": "1.0.0",
+        "profile": {
+            "owner": "agent-ix/spec-objects-enterprise",
+            "id": "enterprise",
+            "version": "1.0.0",
+        },
+    }
+    types = {entry["name"]: entry for entry in manifest["object_types"]}
+    assert set(types) == set(ALLOWED_KEYS)
+    for name, entry in types.items():
+        assert entry["frontmatter_schema_ref"] == "schemas/ObjectFrontmatter.json"
+        path = entry["data_schema"]["schema"]
+        assert path == f"schemas/{MODEL_OF[name]}.json"
+        schema = json.loads((PACKAGE_ROOT / path).read_text())
+        assert schema["unevaluatedProperties"] == {"not": {}}, name
+        assert set(schema["properties"]) <= ALLOWED_KEYS[name], name
+        assert set(schema.get("required", [])) <= ALLOWED_KEYS[name], name
+
+
+@pytest.mark.trace("FR-010-AC-7", "FR-009-AC-3")
+def test_core_record_and_local_id_constraints_apply_together(quire_engine):
+    """Exercise shared and business-specific rules on an enumeration.
+
+    Assumptions:
+        The enumeration example includes optional metadata and a valid ID.
+
+    Criteria:
+        A well-formed hyphenated ID works alongside enterprise metadata.
+        Invalid metadata, a legacy audience or a repeated hyphen fails.
+    """
+    text = (SKELETONS_DIR / "enumeration.md").read_text()
+    text = text.replace("enumeration_001", "ENUM-001")
+    valid = quire_engine.validate_document("enumeration", str(PACKAGE_ROOT), text)
+    assert valid["is_valid"], valid["errors"]
+    for source, bad in (
+        ("id: ENUM-001", "id: ENUM--001"),
+        ("classification: staff", "classification: internal"),
+        ("classification: staff", "audience: staff"),
+        ("status: draft", "status: false"),
+        ('updated: "2026-12-01"', 'updated: "2026-09-31"'),
+    ):
+        result = quire_engine.validate_document(
+            "enumeration", str(PACKAGE_ROOT), text.replace(source, bad, 1)
+        )
+        assert not result["is_valid"], bad
+        messages = [e["message"] for e in result["errors"]]
+        assert any(bad.split(":")[0] in message for message in messages), messages
+        if bad.startswith("audience:"):
+            assert any("classification" in message for message in messages), messages

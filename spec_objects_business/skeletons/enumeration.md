@@ -3,6 +3,9 @@ id: enumeration_001
 title: "OrderStatus"
 type: enumeration
 object: enumeration
+classification: staff
+status: draft
+updated: "2026-12-01"
 ---
 <!-- enumeration authoring skeleton (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: enumeration, object: enumeration.

@@ -1,6 +1,12 @@
 manifest_version: 1.0.0
 name: spec-objects-business
 version: 0.10.0
+core_record:
+  version: 1.0.0
+  profile:
+    owner: agent-ix/spec-objects-enterprise
+    id: enterprise
+    version: 1.0.0
 description: 'Filament Module: tier-2 business ObjectTypes (DDD: domain, entity, value_object, aggregate_root, nested_entity, repository, event, state_machine, process, enumeration, population, variant_set, graph)'
 semantic:
   contract_version: 1.0.0
