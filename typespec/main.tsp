@@ -308,6 +308,8 @@ model StateMachine {
 
   operationExpressions?: OperationExpression[];
   fields?: FieldDecl[];
+  /** The property holding the current state, named in the State Field section. */
+  stateField?: Identifier;
   states?: EnumValue[];
   transitions?: Transition[];
   clauses?: ClauseRef[];

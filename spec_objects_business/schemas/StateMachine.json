@@ -22,6 +22,10 @@
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/FieldDecl.json"
       }
     },
+    "stateField": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json",
+      "description": "The property holding the current state, named in the State Field section."
+    },
     "states": {
       "type": "array",
       "items": {

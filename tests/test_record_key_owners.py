@@ -29,7 +29,7 @@ from tests.test_relationships import (
     extract_document,
     relationship_document,
 )
-from tests.test_role_schemas import RELATION, field, ok
+from tests.test_role_schemas import OPERATION, RELATION, field, ok
 from tests.test_skeletons_semantic import extract as extract_skeleton
 
 COMMON = {"fields", "clauses", "operations", "operationExpressions"}
@@ -45,7 +45,7 @@ ALLOWED_KEYS = {
     "nested_entity": {"fields", "clauses", "operations", "operationExpressions"},
     "repository": {"operations", "persists"},
     "event": {"fields", "clauses", "source"},
-    "state_machine": COMMON | {"states", "transitions"},
+    "state_machine": COMMON | {"stateField", "states", "transitions"},
     "process": COMMON | {"steps", "states", "emits"},
     "enumeration": {"values", "clauses"},
     "population": {"extent", "members", "clauses"},
@@ -55,6 +55,73 @@ ALLOWED_KEYS = {
 
 # Keys quoin FR-123 leaves unmapped: no schema declares them.
 UNMAPPED = ("owner", "ubiquitous_language")
+
+
+class TestStateMachineRecordKey:
+    """The state-machine binding has a single optional authored source."""
+
+    @pytest.mark.trace("TC-125", "FR-010-AC-8")
+    def test_state_field_is_an_optional_identifier(self, schema_registry):
+        """Validate a state-machine record with and without a binding.
+
+        Assumptions:
+            The operations list otherwise satisfies the sealed record schema.
+
+        Criteria:
+            An identifier or absence admits. A malformed identifier fails.
+        """
+        machine = schema_registry("StateMachine")
+        record = {"operations": [OPERATION]}
+        assert ok(machine, record)
+        assert ok(machine, {**record, "stateField": "current_state"})
+        for invalid in (None, "current state", "ix://example.com/current_state"):
+            assert not ok(machine, {**record, "stateField": invalid})
+
+    @pytest.mark.trace("TC-125", "FR-010-AC-8")
+    def test_state_field_section_produces_a_located_record_key(
+        self, quire_engine, semantic_module, bundle_index
+    ):
+        """Read the authored binding and compare to the unbound skeleton.
+
+        Assumptions:
+            The skeleton advertises the section and declares `current_state`.
+
+        Criteria:
+            Only the authored section emits the property name and its locus.
+        """
+        path = SKELETONS_DIR / "state_machine.md"
+        unbound = path.read_text()
+        assert 'Optional "## State Field"' in unbound
+        bound = unbound.replace(
+            "\n## Invariants\n",
+            "\n## State Field\n\n`current_state`\n\n## Invariants\n",
+            1,
+        )
+        for text, name in ((unbound, None), (bound, "current_state")):
+            result = extract_document(
+                quire_engine,
+                semantic_module,
+                "state_machine",
+                text,
+                path.name,
+                bundle=bundle_index,
+            )
+            assert result["record"].get("stateField") == name
+            spans = [
+                entry["sourceSpan"]
+                for entry in result.get("recordSources", [])
+                if entry["key"] == "stateField"
+            ]
+            if name is None:
+                assert "stateField" not in result["record"]
+                assert not spans
+            else:
+                (span,) = spans
+                assert span["path"] == path.name
+                assert (
+                    span["startLine"] == text.splitlines().index("## State Field") + 1
+                )
+                assert span["endLine"] == text.splitlines().index("`current_state`") + 1
 
 
 def declared_keys(name: str) -> set[str]:

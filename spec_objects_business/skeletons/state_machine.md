@@ -8,6 +8,8 @@ object: state_machine
      - Frontmatter MUST carry id, title, type: state_machine, object: state_machine.
      - "## Properties" (H2): the machine's context fields, in the same typed
        table form every other type uses.
+     - Optional "## State Field" (H2): one inline-code name from Properties,
+       for example `current_state`, to bind the machine's current state.
      - "## Invariants" (H2): one `### <clauseId>` per clause, each owning one
        `filament` fence that holds a Filament expression.
      - "## Operations" (H2, required by StateMachine.json): one `### <name>`
