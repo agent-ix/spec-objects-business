@@ -72,6 +72,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-007 | FR-007-AC-1..9, AC-11 | TC-089..TC-097, TC-110 | ✅ AC-6 asserts that a line is reported; the table line is `agent-ix/quire-rs#440` |
 | FR-008 | FR-008-AC-1, AC-3, AC-5..7 | TC-099, TC-101, TC-106, TC-108, TC-109 | ✅ AC-1 holds `population` without a construct while filament-core-data#174 is open |
 | FR-009 | FR-009-AC-1..3 | TC-103..TC-105 | ✅ |
+| FR-010 | FR-010-AC-8 | TC-125 | ✅ |
 | FR-011 | FR-011-AC-1, FR-011-AC-2, FR-011-AC-3, FR-011-AC-4 | TC-118, TC-119, TC-120, TC-121 | ✅ |
 | FR-012 | FR-012-AC-1..3, FR-012-CON-1 | TC-122, TC-123 | ✅ |
 | FR-013 | FR-013-AC-1..6, FR-013-CON-1..3 | TC-080, TC-124 | ✅ TC-124 passes on released Quire 0.67.1; AC-6 is covered by the authoring note |
@@ -161,6 +162,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-114 | `nested_entity` `## Parent` stays a required prose locator and no skeleton authors `## Owner`, `## Extent`, `## Emits` or `## Persists` | Unit | P0 | FR-010-AC-4 | ✅ |
 | TC-115 | Both aggregate skeletons project the same `lines` membership row and carry required singleton OrderStatus and Money fields. The obsolete aggregate Members table is refused at its header. | Integration | P0 | FR-010-AC-5 | ✅ |
 | TC-116 | The `domain` skeleton validates and authors default-bound membership rows for Order, Customer, and OrderLifecycle. | Integration | P0 | FR-010-AC-6 | ✅ |
+| TC-125 | StateMachine validates an optional Identifier key. Quire extracts a documented `## State Field` value with its authored span and omits the key and span without the section. | Integration | P0 | FR-010-AC-8 | ✅ |
 | TC-106 | The manifest `roles:` registry declares `aggregate-member` and `composite-owner`, each with a description, and each type carries the roles its references admit | Unit | P0 | FR-008-AC-5 | ✅ |
 | TC-108 | `event`'s `construct:` declares `immutable: true`; every other of the ten kinds' `construct:` lacks the key | Unit | P0 | FR-008-AC-6 | ✅ |
 | TC-109 | Each QSpec FR-208 refusal this module's record schema can express fails validation, and the same record without the refused form passes: an operation on `ValueObject`/`Event`; a `clauses` key or a non-empty operation `pre`/`post` on `Repository`; a `fields`, `operations` or `clauses` key on `Domain`; and no `repository` or `domain` `allowed_links` admits `specializes` | Unit | P0 | FR-008-AC-7 | ✅ |
