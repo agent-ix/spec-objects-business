@@ -79,9 +79,10 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-busines
 ### State machine binding
 
 To bind a state machine to the property that holds its current state, add a
-`## State Field` section. Put the property name from `## Properties` on its
-own line in backticks. For the OrderLifecycle skeleton, use `` `current_state` ``.
-Omit the section for an unbound machine.
+`## State Field` section. Put one property name on its own line in backticks.
+Name a field the machine declares in `## Properties` or an effective inherited
+field. For the OrderLifecycle skeleton, use `` `current_state` ``. Omit the
+section for an unbound machine.
 
 ### Process handoff receivers
 
