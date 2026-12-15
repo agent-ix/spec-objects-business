@@ -72,9 +72,17 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-busines
 | Nested entity | `nested_entity` | An entity owned by an aggregate root, with parent-local identity whose every mutation is mediated by the parent. |
 | Repository | `repository` | The collection-like access point that loads and saves whole aggregates, with each operation's signature, behaviour, and failure semantics. |
 | Event | `event` | A domain/integration event whose payload contract is given as a JSON Schema. |
-| State machine | `state_machine` | An object lifecycle expressed as a mermaid `stateDiagram-v2` of states and transitions. |
+| State machine | `state_machine` | An object lifecycle declared through the States and Transitions tables, with an optional State Field binding. |
 | Process | `process` | A workflow/saga with optional state diagrams, specification, and algorithm. With Quire engine 0.63.2 or later, a process step may include an optional `Receiver` SemanticId naming the receiving `RoleSpec` in a `Steps` table. |
 | Enumeration | `enumeration` | A controlled label vocabulary (state names, kinds, codes) as a `Value | Description` table referenced by exact string. |
+
+### State machine binding
+
+To bind a state machine to the property that holds its current state, add a
+`## State Field` section. Put one property name on its own line in backticks.
+Name a field the machine declares in `## Properties` or an effective inherited
+field. For the OrderLifecycle skeleton, use `` `current_state` ``. Omit the
+section for an unbound machine.
 
 ### Process handoff receivers
 
