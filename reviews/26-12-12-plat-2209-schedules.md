@@ -156,4 +156,17 @@ the FR-014 row.
 | pytest without the Quire wheel, skipping the three files that import it | 238 passed, 21 skipped, 1 xfailed |
 | Not run here | `test_record_key_owners.py`, `test_model_tables.py`, `test_relationships.py` and 19 more tests import the Quire wheel from internal-pypi, which this environment can't reach. The three `test_indexed_aggregate_requires_its_fields_and_clauses` cases fail with `semantic.import-unresolved` and `UnknownRole` because the sibling modules are not installed here. |
 
-Verdict: **CONDITIONAL** until a CI run with the Quire wheel passes.
+The first CI run with the Quire wheel (publish off) failed five tests, all
+from main moving relation-bearing types to the semantic-core 0.5.0 located
+`RelationDecl`. Fixes on this branch:
+
+| Commit | Fix |
+|---|---|
+| 7d6ccc7 | `Schedule.relations` takes the located relation items, its Relationships locator gains the optional `Source Multiplicity` column, and the test relations carry `name`, `sourceMultiplicity`, `multiplicity` and `sourceSpan`. |
+| 4ecdce6 | TC-090's carrier list in `test_schema_emission.py` counts `Schedule.json`. |
+| 97fdc6e, 558b460 | TC-130 calls `extract_semantic` directly, with the RoleSpec import bundle and every shipped schema as `schemaDocuments`, because main's `extract_relations` no longer takes a bundle and the engine resolves sibling `$ref`s only from supplied documents. |
+
+CI on 558b460: schemas-check, ruff and black pass; pytest 307 passed,
+7 skipped, 2 xfailed.
+
+Verdict: **PASS**. FND-007, FND-008 and FND-010 stay deferred as above.
