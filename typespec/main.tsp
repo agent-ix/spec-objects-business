@@ -483,6 +483,8 @@ model Schedule {
   elapsed?: IsoDuration;
   expected_output: ScheduleStatement;
   on_delay: ScheduleStatement;
+
+  @extension("items", locatedRelationItems)
   relations: RelationDecl[];
   ...Record<never>;
 }

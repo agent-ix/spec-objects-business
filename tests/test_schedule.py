@@ -25,7 +25,7 @@ from tests.conftest import (
     object_type,
     semantic_target_value,
 )
-from tests.test_role_schemas import field
+from tests.test_role_schemas import SPAN, field
 
 SCHEDULE_SKELETON = SKELETONS_DIR / "schedule.md"
 ELAPSED_FIXTURE = POSITIVE_DIR / "schedule-elapsed-from-event.md"
@@ -52,10 +52,15 @@ SCHEDULE_SECTIONS = {
 
 
 def relation(verb: str, target: str) -> dict:
+    """A located `RelationDecl` as the semantic-core 0.5.0 carrier records it."""
     return {
+        "name": verb,
         "verb": verb,
         "category": SCHEDULE_EDGES[verb][0],
         "target": target,
+        "sourceMultiplicity": {"lower": 0, "ordered": False, "unique": False},
+        "multiplicity": {"lower": 1, "upper": 1, "ordered": False, "unique": False},
+        "sourceSpan": SPAN,
     }
 
 

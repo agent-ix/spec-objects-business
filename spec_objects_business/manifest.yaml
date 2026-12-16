@@ -630,4 +630,5 @@ object_types:
           under_section: Relationships
           required: false
           assert:
-            columns: [Name, Verb, Target, Multiplicity]
+            columns: [Name, Verb, Target, Multiplicity, Source Multiplicity]
+            optional_columns: [Source Multiplicity]
