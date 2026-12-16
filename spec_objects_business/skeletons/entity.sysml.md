@@ -26,16 +26,16 @@ attribute suspended_at : Timestamp[0..1]
 ## Invariants
 
 The clauses the Customer declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### CustomerWithAPlacedOrderHasAVerifiedEmail
 
-```quire
+```filament
 present(self.first_order_placed_at) implies self.email_verified
 ```
 
 ### SuspensionTimeIsRecordedExactlyWhenSuspended
 
-```quire
+```filament
 self.suspended = present(self.suspended_at)
 ```

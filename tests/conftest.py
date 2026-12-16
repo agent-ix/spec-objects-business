@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+import subprocess
 from typing import Any
 
 import pytest
@@ -45,6 +46,15 @@ SEMANTIC_CORE_VERSION = json.loads((REPO_ROOT / "package.json").read_text())[
 ]["@agent-ix/semantic-core"]
 SEMANTIC_CORE_BASE = (
     "https://schemas.agent-ix.org/semantic-core/" f"{SEMANTIC_CORE_VERSION}/"
+)
+RELATION_CARRIER_REF = (
+    "https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json"
+)
+RELATION_PROVIDER_REV = json.loads(
+    (REPO_ROOT / "scripts" / "semantic-provider.json").read_text()
+)["revision"]
+RELATION_PROVIDER_CACHE = (
+    REPO_ROOT / "node_modules" / ".cache" / "semantic-relation-provider.git"
 )
 
 QUIRE_MISSING = (
@@ -103,7 +113,6 @@ TABLE_SPECS = {
 
 MODEL_TABLES = {
     "domain": {"vocabulary": ("vocabulary", "Ubiquitous Language")},
-    "aggregate_root": {"members": ("members", "Members")},
     "state_machine": {
         "states": ("states", "States"),
         "transitions": ("transitions", "Transitions"),
@@ -165,8 +174,7 @@ def frontmatter(markdown: str) -> dict[str, Any]:
 
 
 def semantic_target_value(target: str | dict[str, Any]) -> str:
-    """Return the value from a bare-string target or a tagged `{kind, value}` one
-    (a `SemanticId` URI or a `KernelScalar` name)."""
+    """Return the URI from either the legacy string or typed SemanticId shape."""
     return target.get("value", "") if isinstance(target, dict) else target
 
 
@@ -281,20 +289,48 @@ def role_import_bundle(bundle_index: dict[str, Any]) -> dict[str, Any]:
 
 
 @pytest.fixture(scope="session")
-def schema_registry():
-    """A 2020-12 validator factory over the shipped schemas plus semantic-core.
+def relation_provider_schemas():
+    """Read the embedded carrier's resources and shared grammar at its pin."""
+    if not RELATION_PROVIDER_CACHE.is_dir():
+        pytest.fail("Missing relationship schema cache. Run `make semantic-install`.")
+    directories = {
+        "relation-carrier/generated/json-schema": (
+            "RelationDecl.json",
+            "RelationSourceSpan.json",
+        ),
+        "generated/json-schema": (
+            "EdgeCategory.json",
+            "Identifier.json",
+            "Multiplicity.json",
+            "SemanticId.json",
+        ),
+    }
+    schemas = []
+    for directory, names in directories.items():
+        for name in names:
+            source = (
+                f"{RELATION_PROVIDER_REV}:packages/semantic-core/{directory}/{name}"
+            )
+            try:
+                content = subprocess.check_output(
+                    ["git", "-C", str(RELATION_PROVIDER_CACHE), "show", source],
+                    stderr=subprocess.PIPE,
+                )
+            except subprocess.CalledProcessError as error:
+                pytest.fail(f"Could not read {source}: {error.stderr.decode().strip()}")
+            schemas.append(json.loads(content))
+    return schemas
 
-    Every `$ref` resolves locally: module models from the committed
-    `schemas/` directory, grammar models from the semantic-core package the
-    pinned toolchain installs.
-    """
+
+@pytest.fixture(scope="session")
+def schema_resources(relation_provider_schemas):
+    """Resolve shipped, npm-pinned and provider resources without a network."""
     from referencing import Registry, Resource
 
     if not SEMANTIC_CORE_DIR.is_dir():
         pytest.fail(
             "@agent-ix/semantic-core is not installed, so `$ref`s to the grammar "
-            "cannot resolve. Run `make semantic-install` (FR-002-CON-4: `@agent-ix` "
-            "resolves from GitHub Packages)."
+            "cannot resolve. Run `make semantic-install`."
         )
     resources = []
     for path in sorted(SCHEMAS_DIR.glob("*.json")):
@@ -304,12 +340,21 @@ def schema_registry():
         schema = json.loads(path.read_text())
         uri = schema.get("$id") or f"{SEMANTIC_CORE_BASE}{path.name}"
         resources.append((uri, Resource.from_contents(schema)))
-    registry = Registry().with_resources(resources)
+    resources.extend(
+        (schema["$id"], Resource.from_contents(schema))
+        for schema in relation_provider_schemas
+    )
+    return Registry().with_resources(resources)
+
+
+@pytest.fixture(scope="session")
+def schema_registry(schema_resources):
+    """A 2020-12 validator factory for Business object models."""
 
     def validator_for(model: str):
         from jsonschema import Draft202012Validator
 
         schema = json.loads((SCHEMAS_DIR / f"{model}.json").read_text())
-        return Draft202012Validator(schema, registry=registry)
+        return Draft202012Validator(schema, registry=schema_resources)
 
     return validator_for

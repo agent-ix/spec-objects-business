@@ -16,7 +16,7 @@ help:
 	@echo "  make lint           - Run linters (ruff + black + schema drift gate)"
 	@echo "  make schemas        - Emit schemas/ from typespec/main.tsp"
 	@echo "  make schemas-check  - Fail on schema drift"
-	@echo "  make semantic-install - npm ci for the pinned TypeSpec toolchain and semantic-core"
+	@echo "  make semantic-install - Install the pinned TypeSpec toolchain and relationship schemas"
 	@echo "  make format         - Format code (black + ruff --fix)"
 	@echo "  make build          - Build distribution"
 	@echo "  make clean          - Clean build artifacts"
@@ -72,6 +72,7 @@ schemas-check:
 .PHONY: semantic-install
 semantic-install:
 	npm ci
+	node scripts/install-semantic-provider.mjs
 
 .PHONY: format
 format:

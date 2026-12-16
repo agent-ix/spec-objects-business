@@ -24,7 +24,7 @@
     "relations": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/RelationDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/RelationDecl.json"
       }
     }
   },

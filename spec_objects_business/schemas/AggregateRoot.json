@@ -6,7 +6,7 @@
     "fields": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/FieldDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/FieldDecl.json"
       },
       "contains": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/IdentityField.json"
@@ -15,20 +15,20 @@
     "clauses": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/ClauseRef.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/ClauseRef.json"
       },
       "minItems": 1
     },
     "relations": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/RelationDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json"
       }
     },
     "operations": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/OperationDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/OperationDecl.json"
       }
     },
     "operationExpressions": {
@@ -40,13 +40,14 @@
     "members": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/RelationDecl.json"
-      }
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json"
+      },
+      "readOnly": true
     },
     "emits": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/SemanticId.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
       }
     }
   },

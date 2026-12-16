@@ -6,7 +6,7 @@
     "operations": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/OperationDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/OperationDecl.json"
       },
       "minItems": 1
     },
@@ -19,13 +19,17 @@
     "fields": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/FieldDecl.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/FieldDecl.json"
       }
+    },
+    "stateField": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json",
+      "description": "The property holding the current state, named in the State Field section."
     },
     "states": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/EnumValue.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/EnumValue.json"
       }
     },
     "transitions": {
@@ -37,7 +41,7 @@
     "clauses": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/ClauseRef.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/ClauseRef.json"
       }
     }
   },

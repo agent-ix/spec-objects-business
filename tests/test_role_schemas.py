@@ -19,10 +19,13 @@ import pytest
 import yaml
 
 from tests.conftest import (
+    BUNDLE_PACKAGE,
     MANIFEST_PATH,
     MODEL_OF,
     OBJECT_TYPES,
+    PACKAGE_ROOT,
     SCHEMAS_DIR,
+    SKELETONS_DIR,
 )
 
 
@@ -30,13 +33,11 @@ from tests.conftest import (
 # producer clamps both `false` on a singular multiplicity (`upper` at most
 # one — meaningless there, no functionality lost). Every field this helper
 # builds is singular (1..1), so both are `false`.
-def field(
-    name: str, target: str | dict[str, str] = "String", *, identity: bool = False
-) -> dict:
+def field(name: str, target: str = "String", *, identity: bool = False) -> dict:
     decl = {
         "name": name,
         "type": {
-            "target": target,
+            "target": {"kind": "KernelScalar", "value": target},
             "multiplicity": {"lower": 1, "upper": 1, "ordered": False, "unique": False},
         },
     }
@@ -45,7 +46,7 @@ def field(
     return decl
 
 
-CLAUSE = {"language": "quire", "clauseId": "SomeInvariant"}
+CLAUSE = {"language": "filament", "clauseId": "SomeInvariant"}
 OPERATION = {"name": "get", "params": [field("order_id", "UUID")]}
 SPAN = {
     "sourceIdentity": "ix://local/spec/spec",
@@ -57,9 +58,13 @@ SPAN = {
 }
 EXPRESSION = {"kind": "expression", "text": "total > 0 and open()", "sourceSpan": SPAN}
 RELATION = {
+    "name": "order_line",
     "verb": "contains",
     "category": "structural",
     "target": "ix://agent-ix/spec-objects-business/type/OrderLine",
+    "sourceMultiplicity": {"lower": 0, "ordered": False, "unique": False},
+    "multiplicity": {"lower": 1, "upper": 1, "ordered": False, "unique": False},
+    "sourceSpan": SPAN,
 }
 
 
@@ -144,10 +149,30 @@ def test_event_requires_an_occurrence_field_and_refuses_identity_and_operations(
     occurrence = field("occurred_at", "Timestamp")
     assert ok(event, {"fields": [occurrence, field("order_id", "UUID")]})
     assert not ok(event, {"fields": [field("order_id", "UUID")]})
+    named_type = {
+        **occurrence,
+        "type": {
+            **occurrence["type"],
+            "target": {
+                "kind": "SemanticId",
+                "value": f"ix://{BUNDLE_PACKAGE}/Timestamp",
+            },
+        },
+    }
+    assert not ok(event, {"fields": [named_type]})
     assert not ok(
         event, {"fields": [occurrence, field("order_id", "UUID", identity=True)]}
     )
     assert not ok(event, {"fields": [occurrence], "operations": [OPERATION]})
+
+
+@pytest.mark.trace("TC-034", "FR-004-AC-5")
+def test_the_authored_event_validates_its_tagged_occurrence_target(quire_engine):
+    text = (SKELETONS_DIR / "event.md").read_text()
+    result = quire_engine.validate_document(
+        "event", str(PACKAGE_ROOT), text, bundle_package=BUNDLE_PACKAGE
+    )
+    assert result["is_valid"], result["errors"]
 
 
 @pytest.mark.trace("TC-035", "FR-004-AC-6")
@@ -237,7 +262,14 @@ def test_the_empty_record_passes_only_domain_enumeration_and_population(
     )
     assert ok(schema_registry("Enumeration"), {"values": [{"value": "Draft"}]})
     assert not ok(schema_registry("Domain"), {"values": [{"value": "Draft"}]})
-    member = {"type": {"target": "ix://agent-ix/spec-objects-business/type/Order"}}
+    member = {
+        "type": {
+            "target": {
+                "kind": "SemanticId",
+                "value": f"ix://{BUNDLE_PACKAGE}/type/Order",
+            }
+        }
+    }
     population = schema_registry("Population")
     assert ok(population, {"extent": "closed", "members": [member]})
     assert ok(population, {"extent": "open"})
@@ -259,7 +291,10 @@ def test_an_unresolved_placeholder_target_is_accepted_and_a_bare_token_is_refuse
     placeholder = {
         "name": "mystery",
         "type": {
-            "target": "ix://agent-ix/spec-objects-business/unresolved/Mystery",
+            "target": {
+                "kind": "SemanticId",
+                "value": f"ix://{BUNDLE_PACKAGE}/unresolved/Mystery",
+            },
             "multiplicity": {"lower": 1, "upper": 1, "ordered": False, "unique": False},
         },
         "identity": True,

@@ -29,17 +29,17 @@ object: nested_entity
 ## Invariants
 
 The clauses the OrderLine declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### LineTotalIsQuantityTimesUnitPrice
 
-```quire
+```filament
 self.line_total.amount_minor = self.quantity * self.unit_price.amount_minor
 ```
 
 ### LineTotalIsInTheUnitPriceCurrency
 
-```quire
+```filament
 self.line_total.currency = self.unit_price.currency
 ```
 

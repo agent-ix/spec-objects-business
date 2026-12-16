@@ -10,7 +10,11 @@ can resolve a `Type` cell that names another skeleton.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -107,6 +111,19 @@ def test_table_and_sysml_skeletons_extract_to_identical_fields(
         assert table["fieldsForm"] == "table", name
         assert fence["fieldsForm"] == "fence", name
         assert table["fields"] == fence["fields"], name
+        if name == "aggregate_root":
+            (lines,) = (field for field in table["fields"] if field["name"] == "lines")
+            assert lines["type"]["multiplicity"] == {
+                "lower": 0,
+                "ordered": False,
+                "unique": False,
+            }
+            for skeleton in (table, fence):
+                features = (skeleton.get("model") or {}).get("fieldFeatures", [])
+                assert all(
+                    feature["field"] != "lines" or feature.get("presence") != "required"
+                    for feature in features
+                )
 
 
 @pytest.mark.trace("TC-052", "FR-005-AC-3")
@@ -284,8 +301,6 @@ def test_the_branch_edits_no_corpus_repository_or_vendored_fixture():
     changes once the branch merges. It says these paths are absent from the
     repository at all, not merely that one branch left them alone.
     """
-    import subprocess
-
     from tests.conftest import REPO_ROOT
 
     listing = subprocess.run(
@@ -323,8 +338,6 @@ def test_skeleton_titles_are_distinct_identifiers_and_object_equals_type():
 #: Skeleton -> the section whose removal drops a member the construct requires.
 REQUIRED_MEMBER_REMOVED = (
     ("nested_entity", "Properties"),
-    ("aggregate_root", "Properties"),
-    ("aggregate_root", "Invariants"),
     ("event", "Properties"),
 )
 
@@ -345,6 +358,64 @@ def test_a_skeleton_without_a_required_member_is_refused_as_record_invalid(
         "semantic.record-invalid" in m and "is a required property" in m
         for m in messages
     ), messages
+
+
+@pytest.mark.trace("TC-123", "FR-012-AC-2")
+@pytest.mark.parametrize(
+    ("heading", "member"),
+    [(None, None), ("Properties", "fields"), ("Invariants", "clauses")],
+    ids=["intact", "missing-fields", "missing-clauses"],
+)
+def test_indexed_aggregate_requires_its_fields_and_clauses(tmp_path, heading, member):
+    executable = shutil.which("quire")
+    assert executable, "Install @agent-ix/quire-cli@0.56.1 on PATH."
+
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    for skeleton in skeleton_paths():
+        if not skeleton.name.endswith(".sysml.md"):
+            shutil.copyfile(skeleton, spec / skeleton.name)
+
+    aggregate = spec / "aggregate_root.md"
+    if heading is not None:
+        text = aggregate.read_text()
+        cut = re.sub(rf"(?ms)^## {heading}\n.*?(?=^## |\Z)", "", text)
+        assert cut != text
+        aggregate.write_text(cut)
+
+    result = subprocess.run(
+        [
+            executable,
+            "validate",
+            "--okf",
+            "--strict",
+            "--diagnostics-format",
+            "json",
+            "--repo",
+            f"{BUNDLE_PACKAGE}={tmp_path}",
+            "--module",
+            str(PACKAGE_ROOT),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if member is None:
+        assert result.returncode == 0, result.stderr
+        return
+    assert result.returncode == 3, result.stderr
+
+    diagnostics = [json.loads(line) for line in result.stderr.splitlines() if line]
+    errors = [entry for entry in diagnostics if entry["kind"] == "ValidationError"]
+    assert len(errors) == 1, errors
+    (failure,) = errors
+    assert Path(failure["path"]).resolve() == aggregate.resolve(), failure
+    assert failure["line"] == 1, failure
+    assert failure["reason"] == "semantic", failure
+    assert "semantic.record-invalid:" in failure["message"], failure
+    assert (
+        f'at {member}: "{member}" is a required property' in failure["message"]
+    ), failure
 
 
 @pytest.mark.trace("TC-123", "FR-012-AC-3")

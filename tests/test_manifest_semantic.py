@@ -68,6 +68,7 @@ def test_the_semantic_block_declares_its_imports_and_thirteen_exports(
         "redefinition",
         "effect-frames",
         "relationships",
+        "located-relationships",
         "record-sections",
     ]
     assert semantic_block["compatibility_posture"] == "strict"

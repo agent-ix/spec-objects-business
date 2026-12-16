@@ -29,7 +29,6 @@ from tests.conftest import (
 
 REQUIRED = {
     ("domain", "vocabulary"): False,
-    ("aggregate_root", "members"): True,
     ("state_machine", "states"): True,
     ("state_machine", "transitions"): True,
     ("process", "steps"): True,
@@ -73,7 +72,6 @@ MODEL_NEGATIVE_LOCATOR = {
     "state_machine-transition-dangling-guard.md": "transitions",
     "process-step-unknown-kind.md": "steps",
     "process-states-as-list.md": "states",
-    "aggregate_root-members-as-list.md": "members",
     "domain-vocabulary-duplicate-term.md": "vocabulary",
     "population-members-duplicate-type.md": "population",
 }
@@ -87,7 +85,6 @@ MODEL_NEGATIVES = {
     "state_machine-transition-unknown-trigger.md": "semantic.unknown-trigger",
     "state_machine-transition-dangling-guard.md": "semantic.dangling-clause-ref",
     "process-step-unknown-kind.md": "semantic.invalid-model-cell",
-    "aggregate_root-members-as-list.md": "semantic.feature-not-extractable",
     "domain-vocabulary-duplicate-term.md": "semantic.duplicate-model-entry",
     "entity-table-under-undeclared-section.md": "semantic.feature-not-extractable",
     "entity-presence-not-a-presence.md": "semantic.invalid-model-cell",
@@ -333,14 +330,26 @@ def test_every_skeleton_extracts_its_model_tables_row_for_row(
             expected = [row[spec.index(KEY_COLUMN[feature])] for row in rows]
             if feature == "population":
                 entries = record["model"]["population"]["members"]
-                actual = [
-                    semantic_target_value(e["type"]["target"]).rsplit("/", 1)[-1]
-                    for e in entries
-                ]
+                identities = {
+                    name: f"ix://{bundle_index['package']}/type/{entry['id']}"
+                    for entry in bundle_index["objects"]
+                    for name in entry["names"]
+                }
+                expected = [identities[title] for title in expected]
+                actual = [semantic_target_value(e["type"]["target"]) for e in entries]
             else:
                 entries = record["model"][feature]
                 actual = [e[ENTRY_KEY[feature]] for e in entries]
             assert actual == expected, (name, feature)
+        if name == "state_machine":
+            (placement,) = (
+                transition
+                for transition in record["model"]["transitions"]
+                if transition["trigger"] == "place"
+            )
+            assert placement["from"] == "Draft"
+            assert placement["to"] == "Placed"
+            assert placement["emits"] == f"ix://{bundle_index['package']}/event_001"
 
 
 @pytest.mark.trace("TC-081", "FR-006-AC-2")
@@ -457,7 +466,7 @@ def test_every_model_table_and_undeclared_form_has_a_refusing_fixture(quire_engi
 
 
 @pytest.mark.trace("TC-087", "FR-006-AC-5")
-def test_skeleton_clauses_are_quire_and_contract_lines_are_pre_post(
+def test_skeleton_clauses_are_filament_and_contract_lines_are_pre_post(
     quire_engine, semantic_module, bundle_index
 ):
     contract_lines = []
@@ -473,12 +482,19 @@ def test_skeleton_clauses_are_quire_and_contract_lines_are_pre_post(
             "graph.md",
         }, path.name
         record = extract(quire_engine, semantic_module, path, bundle_index)
-        for clause in record.get("clauses") or []:
-            assert clause["language"] == "quire", (path.name, clause)
+        clauses = record.get("clauses") or []
+        authored_fences = re.findall(r"^```filament$", text, re.M)
+        assert len(clauses) == len(authored_fences), path.name
+        for clause in clauses:
+            assert clause["language"] == "filament", (path.name, clause)
         assert not [
             d
             for d in record.get("diagnostics", [])
-            if d.get("code") == "semantic.clause-language-unchecked"
+            if d.get("code")
+            in {
+                "semantic.clause-language-invalid",
+                "semantic.clause-language-unchecked",
+            }
         ], path.name
     # The state_machine skeleton writes the `Post:` line of its operation.
     assert ("state_machine.md", "Post") in contract_lines, contract_lines
@@ -496,14 +512,14 @@ def test_the_population_fixture_extracts_one_member_per_row(
     assert record["availability"]["model"]["state"] == "available"
     members = record["model"]["population"]["members"]
     rows = table_rows(text, "Members")
-    by_title = {
-        name: entry["id"]
+    identities = {
+        name: f"ix://{bundle_index['package']}/type/{entry['id']}"
         for entry in bundle_index["objects"]
         for name in entry["names"]
     }
-    assert [
-        semantic_target_value(m["type"]["target"]).rsplit("/", 1)[-1] for m in members
-    ] == [by_title[row[0]] for row in rows]
+    assert [semantic_target_value(m["type"]["target"]) for m in members] == [
+        identities[name] for (name,) in rows
+    ]
     assert record["model"]["population"]["extent"] == "open"
     assert all("extent" not in m for m in members)
 

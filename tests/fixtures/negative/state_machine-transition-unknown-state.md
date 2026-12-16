@@ -19,7 +19,7 @@ because: "a transition From and To name rows of the States table; Archived is no
 
 ### DraftOrderHasNoPlacementTime
 
-```quire
+```filament
 self.current_state = OrderManagement::OrderStatus::Draft implies not present(self.placed_at)
 ```
 

@@ -14,7 +14,7 @@ extent: closed
        appears once; a list there is refused, and so is the retired
        `| Type | Extent |` table.
      - "## Invariants" (H2, optional): one `### <clauseId>` per clause, each
-       owning one `quire` fence holding a Quire expression.
+       owning one `filament` fence holding a Filament expression.
      A population declares which instances exist together, not data:
      Population.json forbids `fields` and `operations`, so there is no
      "## Properties" and no "## Operations" section. -->

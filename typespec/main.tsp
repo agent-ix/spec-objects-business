@@ -13,9 +13,16 @@ using AgentIx.Semantic.Core;
  * forbidden keys, and item rules (FR-004). Every grammar item is a `$ref` to
  * `@agent-ix/semantic-core` and is never redeclared here (FR-004-CON-1);
  * this namespace contributes archetype shapes only.
+ * The manifest pins CoreRecord for every declaration. ObjectFrontmatter adds
+ * the standalone business constraints (FR-009) to those shared fields.
  */
 @jsonSchema("https://schemas.agent-ix.org/agent-ix/spec-objects-business/")
 namespace AgentIx.SpecObjects.Business;
+
+// The located-relationships mapping selects this carrier from Quire's schema provider.
+const locatedRelationItems = #{
+  `$ref`: "https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json",
+};
 
 // ---------------------------------------------------------------------------
 // Object artifact frontmatter (FR-009)
@@ -43,15 +50,9 @@ model IdentityField {
   identity: true;
 }
 
-/**
- * Open marker: a `TypeRef` whose target is the kernel `Timestamp` scalar.
- *
- * Two target forms name the same scalar: the bare token of the pinned
- * semantic-core grammar, and the tagged `{ kind: "KernelScalar", value }`
- * form the Quire engine extracts from a `Timestamp` Type cell (PLAT-2214).
- */
+/** Open marker: a `TypeRef` whose target is the kernel `Timestamp` scalar. */
 model OccurrenceTypeRef {
-  target: KernelScalar.Timestamp | {
+  target: {
     kind: "KernelScalar";
     value: KernelScalar.Timestamp;
   };
@@ -166,6 +167,7 @@ model ProcessStep {
  * is `unsupported_construct`/`declaration-form`).
  */
 model Domain {
+  @extension("items", locatedRelationItems)
   relations?: RelationDecl[];
   vocabulary?: Term[];
   ...Record<never>;
@@ -177,6 +179,7 @@ model Entity {
   @contains(IdentityField)
   fields: FieldDecl[];
 
+  @extension("items", locatedRelationItems)
   relations?: RelationDecl[];
   clauses?: ClauseRef[];
   operations?: OperationDecl[];
@@ -228,9 +231,12 @@ model AggregateRoot {
   @minItems(1)
   clauses: ClauseRef[];
 
+  @extension("items", locatedRelationItems)
   relations?: RelationDecl[];
   operations?: OperationDecl[];
   operationExpressions?: OperationExpression[];
+  @extension("items", locatedRelationItems)
+  @extension("readOnly", true)
   members?: RelationDecl[];
   emits?: SemanticId[];
   ...Record<never>;
@@ -302,6 +308,8 @@ model StateMachine {
 
   operationExpressions?: OperationExpression[];
   fields?: FieldDecl[];
+  /** The property holding the current state, named in the State Field section. */
+  stateField?: Identifier;
   states?: EnumValue[];
   transitions?: Transition[];
   clauses?: ClauseRef[];

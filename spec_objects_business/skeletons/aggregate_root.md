@@ -10,17 +10,13 @@ object: aggregate_root
        carrying `identity`.
      - "## Invariants" (H2, required by AggregateRoot.json's `clauses`): the
        root exists to enforce invariants, so it declares at least one.
-     - Each invariant owns one `quire` fence holding a Quire expression.
-     - "## Members" (H2, required): a `| Member | Multiplicity |` table naming
-       every declaration inside the consistency boundary. Prose may follow
-       the table; a list or diagram there is refused.
-     - "## Relationships" (H2, optional): a `| Name | Verb | Target | Multiplicity |`
-       table, one row per domain relationship. Verb is an `edge_types` verb
-       this type's allowed_links admit, never an inverse label or
-       `specializes`; Target is an artifact id; Multiplicity is required.
-       Membership is authored once, in `## Members`: Quire derives the
-       `aggregates` and `contains` edge of each member from that table, so a
-       `## Relationships` row with either verb is refused. -->
+     - Each invariant owns one `filament` fence holding a Filament expression.
+     - "## Relationships" (H2): author one row per domain relationship.
+       Use `aggregates` or `contains` for each member of the consistency
+       boundary. Name the target by artifact id and give its required
+       Multiplicity. The optional trailing Source Multiplicity column
+       defaults to `0..*` when absent or blank. Quire derives the record's
+       `members` projection from composite rows. -->
 # [aggregate_root_001] Order
 
 ## Properties
@@ -39,47 +35,40 @@ object: aggregate_root
 ## Invariants
 
 The clauses the Order declaration enforces. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 ### GrandTotalIsSubtotalPlusShippingFee
 
-```quire
+```filament
 self.grand_total.amount_minor = self.subtotal.amount_minor + self.shipping_fee.amount_minor
 ```
 
 ### TotalsShareOneCurrency
 
-```quire
+```filament
 self.subtotal.currency = self.grand_total.currency and self.shipping_fee.currency = self.grand_total.currency
 ```
 
 ### PlacedPaidShippedOrDeliveredOrderCarriesAtLeastOneLine
 
-```quire
-(self.status = OrderManagement::OrderStatus::Placed or self.status = OrderManagement::OrderStatus::Paid or self.status = OrderManagement::OrderStatus::Shipped or self.status = OrderManagement::OrderStatus::Delivered) implies size(self.lines) >= 1
+```filament
+(self.status = domain_001::enumeration_001::Placed or self.status = domain_001::enumeration_001::Paid or self.status = domain_001::enumeration_001::Shipped or self.status = domain_001::enumeration_001::Delivered) implies (present(self.lines) and size(value(self.lines)) >= 1)
 ```
 
 ### DraftOrderHasNoPlacementTime
 
-```quire
-self.status = OrderManagement::OrderStatus::Draft implies not present(self.placed_at)
+```filament
+self.status = domain_001::enumeration_001::Draft implies not present(self.placed_at)
 ```
-
-## Members
-
-| Member | Multiplicity |
-|---|---|
-| OrderLine | 0..* |
-| Money | 3..3 |
-
-All members share one transaction, so the aggregate is loaded and persisted
-as a whole. Order is the only member addressable from outside the aggregate;
-OrderLine instances are created, amended, and removed only through Order
-operations, and the three Money values are recomputed whenever a line changes.
 
 ## Relationships
 
 | Name | Verb | Target | Multiplicity |
 |---|---|---|---|
-| status | references | enumeration_001 | 1..1 |
+| lines | aggregates | nested_entity_001 | 0..* |
 | placed | emits | event_001 | 0..1 |
+
+All members share one transaction, so the aggregate is loaded and persisted
+as a whole. Order is the only member addressable from outside the aggregate;
+OrderLine instances are created, amended, and removed only through Order
+operations, and the three Money values are recomputed whenever a line changes.
