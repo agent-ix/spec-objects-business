@@ -130,3 +130,30 @@ because it carries that commit.
 | FND-008 | deferred: engine rule | Checking that a timer names a step of its own process is a cross-key rule over `steps` and `timers` that JSON Schema cannot express. It needs a Quire engine reader rule, or an FR-014 statement of where that check lives. Neither belongs to this module's schema change. |
 | FND-009 | fixed | `edges()` reads `record["relations"]`, the shape the existing relationship tests and `extract_relations` use, with no fallback. |
 | FND-010 | deferred: unverifiable here | Bringing the schedule skeleton into TC-090 means adding the `RoleSpec` import to `relationship_bundle` and keeping qualified targets in `expected_relations`, which changes the bundle and expectations of every engine-backed relationships test. Those tests cannot run without the quire wheel, so the change would be unverified. TC-130 asserts the schedule skeleton's relation rows in order. |
+
+## Merge with main (2026-12-16)
+
+PR #68 was closed as superseded, because main already accepts the tagged
+`KernelScalar` `Timestamp` target with its own tests. Merge b9a61e8 brings
+main (0638c41) into this branch. It keeps main's `OccurrenceTypeRef`, FR-004
+text and tests, and drops #68's event-occurrence test, fixture, review and its
+FR-004-AC-13, TC-125 and TC-126 rows. TC-125 now means main's FR-010-AC-8
+case again. The schedule and timer schemas regenerate against
+semantic-core 0.4.5. PR #68's FND-001 no longer applies, because the bare
+token is gone and the pin has moved.
+
+Conflicts resolved: FR-010's owner list keeps main's preamble and adds the
+`timers` and `schedule` keys; `tests/test_record_key_owners.py` takes main's
+`state_machine` keys and adds `timers` to `process` and the `schedule` entry;
+`tests/conftest.py` keeps `role_import_bundle` beside main's
+`relation_provider_schemas`; `spec/tests.md` takes main's FR-013 row and keeps
+the FR-014 row.
+
+| Check | Result |
+|---|---|
+| `poe schemas-check` | 35 schemas match the committed output |
+| `ruff check`, `black --check` | clean |
+| pytest without the Quire wheel | 238 passed, 21 skipped, 1 xfailed |
+| Tests that import the Quire wheel (22) | not run here: the wheel comes from internal-pypi, which this environment can't reach |
+
+Verdict: **CONDITIONAL** until a CI run with the Quire wheel passes.
