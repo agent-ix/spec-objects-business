@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/TimeBasis.json",
+  "type": "string",
+  "enum": [
+    "local-recurrence",
+    "elapsed-from-event",
+    "business-day-rule"
+  ],
+  "description": "What a schedule's timing is measured from."
+}

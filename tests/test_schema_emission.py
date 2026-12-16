@@ -114,12 +114,14 @@ def test_every_ref_resolves_to_a_shipped_sibling_or_semantic_core(
         "AggregateRoot.json",
         "Domain.json",
         "Entity.json",
+        "Schedule.json",
     ]
     for name, key in (
         ("AggregateRoot.json", "relations"),
         ("AggregateRoot.json", "members"),
         ("Domain.json", "relations"),
         ("Entity.json", "relations"),
+        ("Schedule.json", "relations"),
     ):
         assert shipped[name]["properties"][key]["items"]["$ref"] == RELATION_CARRIER_REF
 

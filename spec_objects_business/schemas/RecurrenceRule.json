@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/RecurrenceRule.json",
+  "type": "string",
+  "pattern": "^(?:RRULE:)?FREQ=(?:SECONDLY|MINUTELY|HOURLY|DAILY|WEEKLY|MONTHLY|YEARLY)(?:;[A-Z]+=[A-Za-z0-9,+-]+)*$",
+  "description": "An RFC 5545 RRULE value: the `FREQ` rule part first, then `;NAME=value`\nrule parts, with an optional `RRULE:` prefix."
+}

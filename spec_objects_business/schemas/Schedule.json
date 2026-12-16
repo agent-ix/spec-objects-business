@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/Schedule.json",
+  "type": "object",
+  "properties": {
+    "time_basis": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/TimeBasis.json"
+    },
+    "rrule": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/RecurrenceRule.json"
+    },
+    "time_zone": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/TimeZoneName.json"
+    },
+    "elapsed": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/IsoDuration.json"
+    },
+    "expected_output": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/ScheduleStatement.json"
+    },
+    "on_delay": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/ScheduleStatement.json"
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json"
+      }
+    }
+  },
+  "required": [
+    "time_basis",
+    "expected_output",
+    "on_delay",
+    "relations"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Timing intent for a process: when a run is expected, what it is expected to\nproduce, and what to do when it runs late. Whether a run happened stays in\nthe tool that ran it, so the record carries no run history.\n\nIts `relations` carry exactly one `schedules_process` edge (to a process),\nexactly one `owned_by_role` edge (to a `RoleSpec`) and at most one\n`anchored_on` edge (to an event). A `local-recurrence` schedule requires\n`rrule` and `time_zone`; an `elapsed-from-event` schedule requires an\n`anchored_on` edge and an `elapsed` duration greater than zero.",
+  "allOf": [
+    {
+      "properties": {
+        "relations": {
+          "contains": {
+            "properties": {
+              "verb": {
+                "const": "schedules_process"
+              }
+            },
+            "required": [
+              "verb"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "relations": {
+          "contains": {
+            "properties": {
+              "verb": {
+                "const": "owned_by_role"
+              }
+            },
+            "required": [
+              "verb"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "relations": {
+          "contains": {
+            "properties": {
+              "verb": {
+                "const": "anchored_on"
+              }
+            },
+            "required": [
+              "verb"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "time_basis": {
+            "const": "local-recurrence"
+          }
+        },
+        "required": [
+          "time_basis"
+        ]
+      },
+      "then": {
+        "required": [
+          "rrule",
+          "time_zone"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "time_basis": {
+            "const": "elapsed-from-event"
+          }
+        },
+        "required": [
+          "time_basis"
+        ]
+      },
+      "then": {
+        "required": [
+          "elapsed",
+          "relations"
+        ],
+        "properties": {
+          "elapsed": {
+            "pattern": "[1-9]"
+          },
+          "relations": {
+            "contains": {
+              "properties": {
+                "verb": {
+                  "const": "anchored_on"
+                }
+              },
+              "required": [
+                "verb"
+              ]
+            },
+            "minContains": 1
+          }
+        }
+      }
+    }
+  ]
+}

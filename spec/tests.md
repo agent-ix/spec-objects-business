@@ -76,6 +76,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-011 | FR-011-AC-1, FR-011-AC-2, FR-011-AC-3, FR-011-AC-4 | TC-118, TC-119, TC-120, TC-121 | ✅ |
 | FR-012 | FR-012-AC-1..3, FR-012-CON-1 | TC-122, TC-123 | ✅ |
 | FR-013 | FR-013-AC-1..6, FR-013-CON-1..3 | TC-080, TC-124 | ✅ TC-124 passes on released Quire 0.67.1; AC-6 is covered by the authoring note |
+| FR-014 | FR-014-AC-1..6, FR-014-CON-1..3 | TC-127, TC-128, TC-129, TC-130, TC-054 | 🚧 TC-127..TC-129 pass on schema evidence; TC-130 and the TC-054 negatives await a run with the quire wheel, and pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5) |
 
 ### Integration Test Coverage
 
@@ -175,6 +176,10 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-123 | A skeleton missing a required member is refused as `semantic.record-invalid` naming that property. The strict indexed bundle validates intact and refuses each aggregate mutation. A state machine whose Operations holds only subsections validates. | Integration | P0 | FR-012-AC-2, FR-012-AC-3 | ✅ |
 | TC-124 | A process receiver resolves to an imported `RoleSpec`; absent and empty receiver values remain valid, and wrong-kind or missing targets are refused | Integration | P0 | FR-013-AC-2..FR-013-AC-5 | ✅ Quire 0.67.1 |
 | TC-075 | Every object type ships a typed schema a fixture reader can consume; an entity and an enumeration record are distinguishable by schema alone | Demonstration | P2 | StR-001-VC-3 | ✅ |
+| TC-127 | The manifest exports `schedule` with its three edges, a `section_body` locator per typed value, and an optional `Timers` section on `process` | Unit | P0 | FR-014-AC-1, FR-014-AC-5, FR-014-CON-3 | ✅ |
+| TC-128 | `Schedule.json` admits each time basis with its required values and refuses a broken typed value, relation count or timing invariant | Unit | P0 | FR-014-AC-2, FR-014-AC-3, FR-014-CON-1 | ✅ |
+| TC-129 | `Process.json` admits optional `timers` whose value matches its kind, refuses a wrong kind, value or column, and still admits a process without timers | Unit | P0 | FR-014-AC-4, FR-014-CON-2 | ✅ |
+| TC-130 | The schedule skeleton, the elapsed-from-event fixture and the timers fixture validate and extract their typed values, relations and timer rows | Integration | P0 | FR-014-AC-4, FR-014-AC-6 | 🚧 the documents pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5); the pytest row awaits a run with the quire wheel |
 
 ## Test Environment
 

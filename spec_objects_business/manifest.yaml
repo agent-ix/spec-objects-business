@@ -25,6 +25,7 @@ semantic:
   - population
   - variant_set
   - graph
+  - schedule
   imports:
     agent-ix/spec-artifacts-process: 0.3.0
   import_types:
@@ -56,6 +57,10 @@ edge_types:
   consumes: { description: "Asynchronous reception from a channel.", category: dataflow }
   emits: { description: "Source produces the target domain event.", category: dataflow, inverse: emitted_by }
   receiver: { description: "A process step's receiving role for a handoff.", category: behavioral }
+  # PLAT-2209: the edges a `schedule` declares.
+  schedules_process: { description: "A schedule states the timing intent of the target process.", category: behavioral }
+  owned_by_role: { description: "The role accountable for a schedule.", category: governance }
+  anchored_on: { description: "The event an elapsed-from-event schedule counts from.", category: behavioral }
   carries: { description: "Channel/event carries a payload type.", category: dataflow }
   persists: { description: "Repository persists an aggregate/entity.", category: dependency }
   owns: { description: "Entity owns a state machine.", category: dependency }
@@ -456,6 +461,11 @@ object_types:
             columns: [Step, Kind, Consumes, Emits, Receiver, Description]
             optional_columns: [Consumes, Emits, Receiver, Description]
             min_rows: 1
+        # PLAT-2209: optional BPMN timers, read by record-sections into `timers`.
+        timers:
+          from: section_body
+          after_heading: Timers
+          required: false
         states:
           from: table_row
           under_section: States
@@ -575,3 +585,50 @@ object_types:
           after_heading: Graph
           language: mermaid
           required: true
+- name: schedule
+  frontmatter_schema_ref: schemas/ObjectFrontmatter.json
+  # PLAT-2209: timing intent for a process. Each scalar section holds one
+  # inline-code value that record-sections reads into the key of its name.
+  allowed_links:
+    schedules_process: [process]
+    owned_by_role: [RoleSpec]
+    anchored_on: [event]
+  data_schema:
+    schema: schemas/Schedule.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        time_basis:
+          from: section_body
+          after_heading: Time Basis
+          required: true
+        rrule:
+          from: section_body
+          after_heading: RRule
+          required: false
+        time_zone:
+          from: section_body
+          after_heading: Time Zone
+          required: false
+        elapsed:
+          from: section_body
+          after_heading: Elapsed
+          required: false
+        expected_output:
+          from: section_body
+          after_heading: Expected Output
+          required: true
+        on_delay:
+          from: section_body
+          after_heading: On Delay
+          required: true
+        relationships:
+          from: table_row
+          under_section: Relationships
+          required: false
+          assert:
+            columns: [Name, Verb, Target, Multiplicity, Source Multiplicity]
+            optional_columns: [Source Multiplicity]

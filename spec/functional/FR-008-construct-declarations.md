@@ -82,7 +82,7 @@ module data rather than a hard-coded kind list.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-008-AC-1 | The eleven kinds in the table declare a construct. Population declares its namespace shape, no identity, empty members and rules, and the Filament population meaning. Variant set and graph declare no construct. | Test |
+| FR-008-AC-1 | The eleven kinds in the table declare a construct. Population declares its namespace shape, no identity, empty members and rules, and the Filament population meaning. Variant set, graph and schedule declare no construct. | Test |
 | FR-008-AC-3 | Each `references` entry of a declaration names only roles an object type of the manifest carries, never `*` or a type name. | Test |
 | FR-008-AC-5 | The manifest `roles:` registry declares exactly `aggregate-member` and `composite-owner`, each with a description, and each type carries the roles the Behavior table's references admit. | Test |
 | FR-008-AC-6 | `event`'s `construct:` declares `immutable: true`. The other ten declarations omit `immutable`. | Test |

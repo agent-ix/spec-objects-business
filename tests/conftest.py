@@ -79,6 +79,7 @@ OBJECT_TYPES = (
     "population",
     "variant_set",
     "graph",
+    "schedule",
 )
 
 MODEL_OF = {
@@ -95,6 +96,7 @@ MODEL_OF = {
     "population": "Population",
     "variant_set": "VariantSet",
     "graph": "Graph",
+    "schedule": "Schedule",
 }
 
 # FR-006: the model tables quire-rs extracts (its TABLE_SPECS column sets),
@@ -265,6 +267,24 @@ def bundle_index(semantic_block: dict[str, Any]) -> dict[str, Any]:
         "enumerations": enumerations,
         "artifacts": artifacts,
         "imports": {},
+    }
+
+
+@pytest.fixture(scope="session")
+def role_import_bundle(bundle_index: dict[str, Any]) -> dict[str, Any]:
+    """The skeleton bundle index plus the imported `RoleSpec` `ROLE` of
+    `agent-ix/spec-artifacts-process` that a process step receiver (FR-013)
+    and a schedule owner (FR-014) name."""
+    return {
+        **bundle_index,
+        "imports": {"agent-ix/spec-artifacts-process": ["RoleSpec"]},
+        "importedArtifacts": [
+            {
+                "package": "agent-ix/spec-artifacts-process",
+                "id": "ROLE",
+                "object": "RoleSpec",
+            }
+        ],
     }
 
 

@@ -75,6 +75,7 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-busines
 | State machine | `state_machine` | An object lifecycle declared through the States and Transitions tables, with an optional State Field binding. |
 | Process | `process` | A workflow/saga with optional state diagrams, specification, and algorithm. With Quire engine 0.63.2 or later, a process step may include an optional `Receiver` SemanticId naming the receiving `RoleSpec` in a `Steps` table. |
 | Enumeration | `enumeration` | A controlled label vocabulary (state names, kinds, codes) as a `Value | Description` table referenced by exact string. |
+| Schedule | `schedule` | The timing intent of one process: a time basis (`local-recurrence`, `elapsed-from-event` or `business-day-rule`), an RFC 5545 rule, IANA time zone or ISO 8601 duration, the expected output, and what happens on delay, with one owning `RoleSpec`. A `process` may add an optional `## Timers` table (`Step \| Kind \| Value`) of BPMN `timeDate`, `timeDuration` or `timeCycle` timers. |
 
 ### State machine binding
 

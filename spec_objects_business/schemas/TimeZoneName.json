@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/TimeZoneName.json",
+  "type": "string",
+  "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*$",
+  "description": "An IANA time zone name such as `Europe/Paris` or `UTC`. The pattern checks\nthe name's form; whether the tz database lists it is a reader rule."
+}
