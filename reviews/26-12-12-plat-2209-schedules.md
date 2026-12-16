@@ -153,7 +153,7 @@ the FR-014 row.
 |---|---|
 | `poe schemas-check` | 35 schemas match the committed output |
 | `ruff check`, `black --check` | clean |
-| pytest without the Quire wheel | 238 passed, 21 skipped, 1 xfailed |
-| Tests that import the Quire wheel (22) | not run here: the wheel comes from internal-pypi, which this environment can't reach |
+| pytest without the Quire wheel, skipping the three files that import it | 238 passed, 21 skipped, 1 xfailed |
+| Not run here | `test_record_key_owners.py`, `test_model_tables.py`, `test_relationships.py` and 19 more tests import the Quire wheel from internal-pypi, which this environment can't reach. The three `test_indexed_aggregate_requires_its_fields_and_clauses` cases fail with `semantic.import-unresolved` and `UnknownRole` because the sibling modules are not installed here. |
 
 Verdict: **CONDITIONAL** until a CI run with the Quire wheel passes.
