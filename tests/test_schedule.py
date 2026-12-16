@@ -303,11 +303,17 @@ def test_schedule_and_timer_documents_validate_and_extract_their_values(
         assert result["is_valid"], (path.name, result["errors"])
 
     # Imported here: tests.test_relationships reads the quire version on import.
-    from tests.test_relationships import extract_relations
+    from tests.test_relationships import extract_document as extract
 
     def extract_document(path):
-        return extract_relations(
-            quire_engine, semantic_module, path, role_import_bundle
+        text = path.read_text()
+        return extract(
+            quire_engine,
+            semantic_module,
+            frontmatter(text)["object"],
+            text,
+            path.name,
+            bundle=role_import_bundle,
         )
 
     def clean(record):
