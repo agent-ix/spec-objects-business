@@ -12,12 +12,15 @@ fixtures; the negative fixtures are refused by the TC-054 sweep.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from tests.conftest import (
     BUNDLE_PACKAGE,
     PACKAGE_ROOT,
     POSITIVE_DIR,
+    SCHEMAS_DIR,
     SKELETONS_DIR,
     frontmatter,
     load_manifest,
@@ -303,17 +306,29 @@ def test_schedule_and_timer_documents_validate_and_extract_their_values(
         assert result["is_valid"], (path.name, result["errors"])
 
     # Imported here: tests.test_relationships reads the quire version on import.
-    from tests.test_relationships import extract_document as extract
+    from tests.test_relationships import data_schema, relation_vocabulary
+
+    # The engine resolves a sibling `$ref` (TimeBasis, IsoDuration, ...) only
+    # from the documents it is handed, so hand it every shipped schema.
+    shipped = [json.loads(p.read_text()) for p in sorted(SCHEMAS_DIR.glob("*.json"))]
+    schema_documents = {schema["$id"]: schema for schema in shipped}
 
     def extract_document(path):
         text = path.read_text()
-        return extract(
-            quire_engine,
-            semantic_module,
-            frontmatter(text)["object"],
-            text,
-            path.name,
-            bundle=role_import_bundle,
+        front = frontmatter(text)
+        return quire_engine.extract_semantic(
+            {
+                "markdown": text,
+                "module": semantic_module,
+                "path": str(path),
+                "sourceIdentity": f"ix://{BUNDLE_PACKAGE}/{front['id']}",
+                "bodyExtraction": object_type(front["object"])["body_extraction"],
+                "dataSchema": data_schema(front["object"]),
+                "schemaDocuments": schema_documents,
+                "objectType": front["object"],
+                "bundle": role_import_bundle,
+                "relationVocabulary": relation_vocabulary(front["object"]),
+            }
         )
 
     def clean(record):
