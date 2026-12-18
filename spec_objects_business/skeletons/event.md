@@ -61,7 +61,7 @@ self.subtotal.currency = self.grand_total.currency and self.shipping_fee.currenc
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://specs.agent-ix.dev/events/order-placed.schema.json",
+  "$id": "https://schemas.example.com/events/order-placed.schema.json",
   "title": "OrderPlaced",
   "type": "object",
   "required": ["occurred_at", "order_id", "customer_id", "line_count", "subtotal", "shipping_fee", "grand_total"],
