@@ -3,7 +3,7 @@ id: ENUM--001
 title: "OrderStatus"
 type: enumeration
 object: enumeration
-classification: staff
+classification: internal
 status: draft
 updated: "2026-12-01"
 ---

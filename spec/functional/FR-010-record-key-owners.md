@@ -49,10 +49,10 @@ below) is stated as such and never filled by a second form.
 ## Behavior
 
 The manifest SHALL pin `core_record` to `@agent-ix/quire-record` 1.0.0 and the
-`enterprise` profile 1.0.0 owned by `agent-ix/spec-objects-enterprise` for all
+`enterprise` profile 2.0.0 owned by `agent-ix/spec-objects-enterprise` for all
 thirteen types. Quire applies those frontmatter rules at each record root
-before checking closure. Optional `classification` accepts `staff` or
-`leadership`, `status` is a string and `updated` is a calendar date.
+before checking closure. Optional `classification` accepts `public`,
+`internal`, `confidential` or `restricted`, `status` is a string and `updated` is a calendar date.
 Quire SHALL diagnose `audience` with a rename to `classification`. The list below
 governs payload keys. The module SHALL leave shared document fields out of
 its payload models. The stricter standalone `ObjectFrontmatter` rules in FR-009 still
