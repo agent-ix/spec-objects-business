@@ -173,6 +173,21 @@ checks what `quire extract --semantic` reads from the valid corpus.
 between them. The Cargo package is test-only: it is never published and is
 not in the npm package.
 
+To run the IT-002 install and restore test, run `make modules` and use a Quoin
+with the semantic installer on `PATH`:
+
+```bash
+QUOIN_INSTALL_ROUNDTRIP=1 cargo test --locked --test quoin_install_roundtrip -- --ignored
+```
+
+`QUOIN` may name an absolute executable path. `QUOIN_PROCESS_MODULE` may name
+another local copy of the Process test module. The test uses a disposable
+home, configuration, and module store. Its GitHub example resolves to a local
+Git repository. Quoin keeps npm sources unversioned in the registry
+(Quoin FR-187), and reinstalling an npm package allocates a new resolved path.
+The test covers package argument reconstruction and refuses an npm prior entry
+before replacement because the exact offline restore cannot be guaranteed.
+
 To add a rule, add the document to `valid/` if it needs one, then one
 `invalid/<case>/` holding only the changed file and the diagnostic it must
 raise. CI (`.github/workflows/ci.yml`) runs the same targets and is
