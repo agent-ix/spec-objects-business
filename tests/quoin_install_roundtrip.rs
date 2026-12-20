@@ -7,6 +7,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
@@ -429,7 +430,7 @@ fn seed_github(sandbox: &Sandbox) -> Check<String> {
     Ok(String::from_utf8_lossy(&revision.stdout).trim().into())
 }
 
-/// Trace: IT-002-SC-05
+#[trace("IT-002-SC-05")]
 #[test]
 fn rebuilds_exact_source_arguments_and_compares_stable_listing_fields() {
     assert_eq!(restore_source(None).unwrap(), Restore::PreserveAbsence);
@@ -480,7 +481,16 @@ fn rebuilds_exact_source_arguments_and_compares_stable_listing_fields() {
     }
 }
 
-/// Trace: TC-027, TC-070, FR-003-AC-5, IT-002-SC-01, IT-002-SC-02, IT-002-SC-03, IT-002-SC-04, IT-002-SC-05
+#[trace(
+    "TC-027",
+    "TC-070",
+    "FR-003-AC-5",
+    "IT-002-SC-01",
+    "IT-002-SC-02",
+    "IT-002-SC-03",
+    "IT-002-SC-04",
+    "IT-002-SC-05"
+)]
 #[test]
 #[ignore = "requires QUOIN_INSTALL_ROUNDTRIP=1, Quoin, and the pinned Process test module"]
 fn installs_and_restores_path_git_subdirectory_and_absence() -> Check<()> {
@@ -542,7 +552,7 @@ fn installs_and_restores_path_git_subdirectory_and_absence() -> Check<()> {
     Ok(())
 }
 
-/// Trace: IT-002-SC-05, IT-002-SC-06
+#[trace("IT-002-SC-05", "IT-002-SC-06")]
 #[test]
 #[ignore = "requires QUOIN_INSTALL_ROUNDTRIP=1, Quoin, and the pinned Process test module"]
 fn restores_after_a_rejected_install_and_fails_on_a_rejected_restore() -> Check<()> {
@@ -594,7 +604,7 @@ fn restores_after_a_rejected_install_and_fails_on_a_rejected_restore() -> Check<
     sandbox.close()
 }
 
-/// Trace: IT-002-SC-01, IT-002-SC-05
+#[trace("IT-002-SC-01", "IT-002-SC-05")]
 #[test]
 #[ignore = "requires QUOIN_INSTALL_ROUNDTRIP=1, Quoin, and the pinned Process test module"]
 fn refuses_unrestorable_package_records_before_installation() -> Check<()> {
