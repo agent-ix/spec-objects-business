@@ -15,7 +15,7 @@ Illustrative role definition for a typed cross-module reference.
 
 | ID | Name | Evidence source | Query | Unit | Target | Direction |
 | --- | --- | --- | --- | --- | --- | --- |
-| ROLE-M01 | Example count | ledger | ledger.example_count | count | 1 | higher |
+| ROLE-M01 | Example count | example:ledger | ledger.example_count | count | 1 | higher |
 
 ## Objectives
 
@@ -31,6 +31,6 @@ Illustrative role definition for a typed cross-module reference.
 
 ## Evaluations
 
-| ID | Rule | Evidence source | Trigger | Method | Query or rubric | Evaluator | Comparator | Value | Unit | Cadence |
+| ID | Rule | Evidence source | Trigger | Method | Query or rubric | Reviewer | Comparator | Value | Unit | Cadence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ROLE-R01-E1 | ROLE-R01 | ledger | ledger.example_trigger | deterministic | ledger.example_violations | evaluator | = | 0 | count | daily |
+| ROLE-R01-E1 | ROLE-R01 | example:ledger | ledger.example_trigger | deterministic | ledger.example_violations | evaluator | = | 0 | count | daily |

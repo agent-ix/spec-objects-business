@@ -5,7 +5,7 @@
   "devDependencies": {
     "@agent-ix/quire-cli": "0.57.0",
     "@agent-ix/spec-artifacts-iso": "0.30.0",
-    "@agent-ix/spec-artifacts-process": "0.41.0",
+    "@agent-ix/spec-artifacts-process": "0.42.0",
     "@agent-ix/spec-objects-enterprise": "0.9.3"
   }
 }
