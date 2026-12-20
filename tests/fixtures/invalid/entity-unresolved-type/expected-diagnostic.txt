@@ -1,0 +1,1 @@
+semantic.unresolved-type: type "Mystery" resolves to no kernel scalar, bundle declaration, or import

@@ -1,0 +1,2 @@
+line 18: semantic.feature-not-extractable
+relationships are declared only as one `Name | Verb | Target | Multiplicity` table

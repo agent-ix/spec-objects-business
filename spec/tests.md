@@ -183,12 +183,17 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 
 ## Test Environment
 
-Every `Integration` row that names Quire runs against the Quire wheel FR-005
-Inputs pins, a dev dependency resolved from `internal-pypi` by `poetry install`.
-The suite **fails**
-rather than skips when `extract_semantic` is absent, so no row here can be
-reported green without the engine under test. The exception is TC-088, an
-explicit expected failure while `agent-ix/filament-core-service#31` is open.
+Since 2026-12-20 the tests are Rust (`cargo test`) and every row that names
+Quire runs the Quire CLI FR-005 Inputs pins (`tools/package.json`, installed by
+`make modules`) over the fixture corpus in `tests/fixtures/`: `corpus` runs
+`quire validate --okf --strict` over `valid/` and each `invalid/<case>/`,
+`skeletons` covers the shipped skeletons, and `records` checks
+`quire extract --semantic`. The suite **fails** rather than skips when the CLI
+is absent, so no row here can be reported green without the engine under
+test. Rows that validated hand-built records against the schemas with Python
+`jsonschema`, and the wheel, emitter-mutation and lockfile rows, ran in the
+removed pytest suite; where Quire can observe the rule, an invalid case now
+carries it, and the remaining rows keep their last recorded status.
 A Relationships table whose columns do not match the locator assert reports that
 assert error twice (`agent-ix/quire-rs#441`); FR-007 tests pin no such error list.
 

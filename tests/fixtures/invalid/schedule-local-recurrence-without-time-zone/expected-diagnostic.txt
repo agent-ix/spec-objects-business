@@ -1,0 +1,1 @@
+semantic.record-invalid: declaration record fails the resolved data schema at time_zone: "time_zone" is a required property

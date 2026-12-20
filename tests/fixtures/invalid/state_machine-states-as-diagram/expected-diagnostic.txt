@@ -1,0 +1,2 @@
+[state_machine] required 'states' (table_row(under States)) is missing
+semantic.feature-not-extractable: artifact <document> declares states in `## States`

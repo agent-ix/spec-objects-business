@@ -1,0 +1,2 @@
+semantic.invalid-model-cell
+target `ix://agent-ix/spec-artifacts-process/MISSING` is not a resolvable artifact identity

@@ -1,0 +1,2 @@
+[variant_set] required 'variants' (table_row(under Variants)) is missing
+semantic.feature-not-extractable: artifact <document> declares record-sections in `## Variants`

@@ -1,0 +1,2 @@
+[schedule] required 'on_delay' (section_body(On Delay)) is missing
+semantic.record-invalid: declaration record fails the resolved data schema at on_delay: "on_delay" is a required property

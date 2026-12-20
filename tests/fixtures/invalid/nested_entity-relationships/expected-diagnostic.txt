@@ -1,0 +1,2 @@
+semantic.record-invalid
+unexpected `relations` for object type nested_entity

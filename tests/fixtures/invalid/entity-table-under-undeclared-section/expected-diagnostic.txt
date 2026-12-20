@@ -1,0 +1,1 @@
+semantic.feature-not-extractable: artifact <document> declares states in `## Lifecycle`

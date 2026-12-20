@@ -63,7 +63,7 @@ that the same string is admissible as a QSL IR `<Name>` or a TypeRef target.
 |----|----------|--------------|
 | FR-009-AC-1 | `ObjectFrontmatter.json` requires `id`, `title` and `type` with `id` carrying `^[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*$`; every object type references that frontmatter schema and has a required `frontmatter_field` id locator with no locator regex. | Test |
 | FR-009-AC-2 | `ObjectFrontmatter.json` accepts underscore ids and `FR-271`, `DOM-001`, `SM-001`, `PROC-001`, `VO-001`; it refuses malformed ids with leading, repeated or trailing hyphens, whitespace, slash, or a non-letter first character; every skeleton and fixture frontmatter validates, and a composed `FR` artifact with `object: enumeration` accepts `FR-271` for Quire validation. | Test |
-| FR-009-AC-3 | Every skeleton validates through `validate_document`; changing its `id` to a well-formed hyphenated value still validates, while a repeated hyphen is refused by its frontmatter schema. | Test |
+| FR-009-AC-3 | Every skeleton validates in the strict corpus, a corpus document with a well-formed hyphenated `id` validates, and a repeated hyphen is refused by the frontmatter schema (amended 2026-12-20: was the Python `validate_document`). | Test |
 
 ## Dependencies
 

@@ -1,0 +1,2 @@
+line 15: semantic.relationships-no-block
+the section holds no `Name | Verb | Target | Multiplicity` table

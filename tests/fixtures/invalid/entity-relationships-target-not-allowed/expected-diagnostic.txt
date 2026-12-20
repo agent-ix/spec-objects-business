@@ -1,0 +1,2 @@
+line 20: semantic.invalid-model-cell
+target negative_023 (object type entity) satisfies no allowed_links token of `contains`

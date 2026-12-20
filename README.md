@@ -8,8 +8,8 @@ Agent-IX Filament module loaded by [`quire-cli`](https://github.com/agent-ix/qui
 
 ## Document metadata
 
-Use a Quire engine, CLI or Python wheel that supports the manifest's
-`core_record` key. Earlier engines reject this manifest. Quire applies
+Use a Quire engine or CLI that supports the manifest's `core_record`
+key. Earlier engines reject this manifest. Quire applies
 `@agent-ix/quire-record` 1.0.0 and the enterprise classification profile
 1.0.0 from `agent-ix/spec-objects-enterprise` to every object type. The
 standalone JSON schemas describe closed declaration payloads. Quire combines
@@ -30,8 +30,8 @@ Use a string for `status` and a quoted calendar date for `updated`.
 Standalone documents still require a letter-led `id`, nonempty `type` and
 nonempty `title`. IDs may contain single hyphens between segments.
 
-Use Quire CLI 0.56.1 or later to load this module. The registry and document
-tests use the Quire 0.67.1 Python wheel pinned in `poetry.lock`.
+Use Quire CLI 0.56.1 or later to load this module. The tests use Quire CLI
+0.57.0, pinned in `tools/package.json`.
 
 ## Installing quire-cli
 
@@ -126,30 +126,54 @@ quire extract spec/order-management.md --module ./spec_objects_business
 
 See [quire-cli usage instructions](https://github.com/agent-ix/quire-cli#usage-instructions).
 
+## Contract assets
+
+- `typespec/main.tsp` is the only definition of the types: each declaration
+  record, its fields, model tables, relations and typed record keys. It
+  builds on `@agent-ix/semantic-core` and never redeclares its grammar items.
+- `spec_objects_business/schemas/` holds the JSON Schemas the official
+  `@typespec/json-schema` emitter writes from it (`make schemas`). Never edit
+  them by hand; `make schemas-check` fails when they drift from the source.
+- `spec_objects_business/manifest.yaml` is written by hand: the semantic
+  block, the fourteen exported object types, the edge types, allowed links,
+  construct declarations and Markdown extraction locators.
+- `spec_objects_business/skeletons/` contains one starter Markdown artifact
+  per exported type, plus a `<type>.sysml.md` alternate Properties form for
+  `entity`, `value_object` and `aggregate_root`.
+
+The `relations` and `members` items of the record schemas reference the
+located `RelationDecl` 0.5.0 carrier of filament-core-data, which Quire embeds.
+`make semantic-install` fetches that pinned revision
+(`scripts/semantic-provider.json`) into `node_modules/.cache` for offline
+inspection; no build or test step needs it.
+
 ## Development
 
-This project uses Python 3.13+ and [Poetry](https://python-poetry.org/), with `spec_objects_business` at the repository root. Git tags determine the package version dynamically. Dispatch the GitHub Actions CI workflow manually to run tests and lint. Set the `publish` input to publish the wheel and source distribution to the PyPI-compatible Google Artifact Registry after the checks pass.
-
-The aggregate schema tests use strict indexed validation through Quire CLI.
-Install `@agent-ix/quire-cli@0.56.1` on `PATH` to match the CI toolchain and
-the Quire 0.67.1 engine pinned in the Poetry lock.
+The tooling is the official TypeSpec compiler for the types and Rust for the
+tests. There is no Python.
 
 ```bash
-make install                  # install deps into the Poetry venv
-make semantic-install         # install pinned TypeSpec and semantic-core packages
-make test                     # run pytest
-make lint                     # ruff + black check
-make format                   # ruff + black format
-make build                    # build wheel + sdist under dist/
-make update-lock              # update poetry.lock
-make use-local p=<name>       # switch a dep to local pypi.ix
-make use-upstream p=<name>    # switch a dep back to upstream
-make local-publish            # build + publish to local pypi.ix
+make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
+make schemas        # emit spec_objects_business/schemas/ from typespec/main.tsp
+make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
+make test           # cargo test: strict Quire validation of tests/fixtures
+make lint           # schemas-check, cargo fmt --check, clippy
+make pack           # npm pack --dry-run
 ```
 
-Run `make semantic-install` to install the pinned TypeSpec toolchain and fetch
-the pinned filament-core-data provider into `node_modules/.cache`. The schema
-tests resolve those resources offline. Quire 0.67.1 supplies the located
-relationship rows and typed record projections the integration tests verify.
+`cargo test` runs three suites over `tests/fixtures/`. `corpus` validates the
+synthetic Business and Process corpus in `valid/` with
+`quire validate --okf --strict` and expects no findings; each case in
+`invalid/<case>/` replaces or adds a few of those files and must raise every
+diagnostic its `expected-diagnostic.txt` names. `skeletons` checks that the
+valid corpus holds every shipped skeleton unchanged and that each
+`<type>.sysml.md` skeleton validates in place of its table form. `records`
+checks what `quire extract --semantic` reads from the valid corpus.
+`tests/fixtures/repos.txt` names the corpus members so `ix://` links resolve
+between them. The Cargo package is test-only: it is never published and is
+not in the npm package.
 
-Required CI secrets/vars: `GCP_PYPI_KEY`, `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.
+To add a rule, add the document to `valid/` if it needs one, then one
+`invalid/<case>/` holding only the changed file and the diagnostic it must
+raise. CI (`.github/workflows/ci.yml`) runs the same targets and is
+dispatched manually.

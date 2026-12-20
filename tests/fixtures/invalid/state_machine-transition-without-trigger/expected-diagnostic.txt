@@ -1,0 +1,1 @@
+semantic.invalid-model-cell: trigger "" is not an Identifier

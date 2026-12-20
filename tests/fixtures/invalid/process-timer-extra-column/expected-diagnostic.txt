@@ -1,0 +1,2 @@
+semantic.invalid-model-cell
+header `Note` matches no property of the record key

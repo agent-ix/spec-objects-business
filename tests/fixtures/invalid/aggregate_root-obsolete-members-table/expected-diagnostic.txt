@@ -1,0 +1,1 @@
+line 35: semantic.feature-not-extractable: artifact <document> declares an aggregate Members table

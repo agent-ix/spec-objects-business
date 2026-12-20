@@ -34,7 +34,7 @@ form the manifest does not declare.
 - The manifest `semantic.mappings` tokens of FR-003.
 - The Filament expression grammar: QSpec `proposals/quire-v1/shared-grammar.md`
   and `proposals/state-core/profile.md`.
-- The Quire wheel FR-005 Inputs names.
+- The Quire CLI FR-005 Inputs names.
 
 ## Outputs
 
@@ -88,7 +88,7 @@ form the manifest does not declare.
 | FR-006-AC-1 | The `table_row` locators whose first `assert.columns` entry is a model-table key are exactly the seven in Behavior, with the listed section, `required` flag, `min_rows: 1`, and every column belonging to that table; the process `steps` locator accepts the legacy `Workflow` form and typed `Steps` form defined by FR-013. | Test |
 | FR-006-AC-2 | The `population`, `enumeration`, `domain`, `state_machine`, and `process` skeletons extract with `availability.model` `available`, no error, no `semantic.feature-not-extractable`, and one model entry per table row, in row order, keyed by the table's first column. The OrderLifecycle `place` transition from Draft to Placed extracts the qualified OrderPlaced artifact ID in `emits`. | Test |
 | FR-006-AC-3 | The declared-model positive fixture validates, and its record carries the `specializes` target, `abstract: true`, the `Presence`, `Subsets`, and `Redefines` cells, one operation frame with its `Pre:`, `Post:`, `Modifies:`, `Creates:`, and `Deletes:` lines, and the transition guard and emitted event; its `current_state` is typed by the `ReturnStatus` enumeration fixture whose values equal its `## States` rows. | Test |
-| FR-006-AC-4 | Each of the eleven negative fixtures in Behavior fails `validate_document` with an error carrying its `expect:` code, and every model table has at least one. | Test |
+| FR-006-AC-4 | Each of the eleven negative fixtures in Behavior fails strict corpus validation with a finding carrying its expected diagnostic, and every model table has at least one. | Test |
 | FR-006-AC-5 | No skeleton carries an `ocl` fence or a `mermaid` fence outside the domain ERD, and every operation contract line is a `Pre:` or `Post:` line; every extracted skeleton clause has language `filament` and no `semantic.clause-language-unchecked` advisory. | Test |
 | FR-006-AC-6 | The population positive fixture validates and extracts one population member per `## Members` row, in row order, with its type, and the population's one frontmatter `extent`; the duplicate-type negative fixture is refused with `semantic.duplicate-model-entry`, and a `Type \| Extent` population table is refused with `semantic.feature-not-extractable`. | Test |
 | FR-006-AC-7 | The manifest `edge_types` declares `specializes` with category `structural` and inverse `generalizes`, and every field-bearing object type admits `specializes` in `allowed_links`. | Test |
