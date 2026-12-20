@@ -92,3 +92,12 @@ the run compensates.
    release the reservation.
 4. Release the order to the warehouse and wait for the shipment confirmation.
 5. Close the run once the carrier confirms the hand-over.
+
+## Relationships
+
+<!-- Add an `emits` row with the event artifact ID and multiplicity when the
+     process declares an emitted event. Use the Workflow `Emits` cell for the
+     event emitted by a particular step. -->
+
+| Name | Verb | Target | Multiplicity |
+|---|---|---|---|

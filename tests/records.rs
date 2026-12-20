@@ -6,8 +6,9 @@ mod support;
 
 use std::fs;
 
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::{copy_tree, extract_semantic, fixtures, root, scratch};
+use support::{copy_tree, extract_semantic, fixtures, root, scratch, validate};
 
 const BUNDLE: &str = "ix://agent-ix/spec-objects-business";
 const ROLE: &str = "ix://agent-ix/spec-artifacts-process/ROLE";
@@ -140,11 +141,10 @@ fn without_spans(rows: &Value) -> Vec<Value> {
 }
 
 /// Every located relation equals its authored row, and its span is that row.
-fn assert_located_rows(semantic: &Value, document: &str) {
-    let text = source(document);
+fn assert_located_rows(semantic: &Value, document: &str, text: &str) {
     assert_eq!(
         without_spans(&semantic["relations"]),
-        expected_relations(&text),
+        expected_relations(text),
         "{document}"
     );
     let section = text
@@ -175,6 +175,7 @@ fn assert_located_rows(semantic: &Value, document: &str) {
             "{document}"
         );
         assert_eq!(span["startLine"], json!(index + 1), "{document} {name}");
+        assert_eq!(span["startColumn"], json!(1), "{document} {name}");
         assert_eq!(span["endLine"], json!(index + 1), "{document} {name}");
         assert_eq!(
             span["endColumn"],
@@ -234,27 +235,40 @@ fn every_skeleton_extracts_clean_with_its_availability_and_bundle_targets() {
     }
 }
 
-/// Implements: FR-005-AC-2, FR-005-CON-2.
 #[test]
-fn table_and_sysml_skeletons_extract_identical_fields() {
+#[trace("FR-005-AC-2", "FR-005-CON-2", "FR-007-AC-2")]
+fn table_and_sysml_skeletons_extract_identical_fields_and_relationships() {
     let skeletons = root().join("spec_objects_business/skeletons");
     for name in ALTERNATES {
-        let table = record(&format!("{name}.md"));
+        let document = format!("{name}.md");
+        let alternate = skeletons.join(format!("{name}.sysml.md"));
+        let table = record(&document);
         let corpus = scratch(&format!("sysml-{name}"));
         copy_tree(&fixtures().join("valid"), &corpus);
-        fs::copy(
-            skeletons.join(format!("{name}.sysml.md")),
-            corpus.join(spec(&format!("{name}.md"))),
-        )
-        .expect("swap in the sysml skeleton");
-        let fence = clean(
-            extract_semantic(&corpus, &spec(&format!("{name}.md"))),
-            name,
-        );
+        fs::copy(&alternate, corpus.join(spec(&document))).expect("swap in the sysml skeleton");
+        let fence = clean(extract_semantic(&corpus, &spec(&document)), name);
         let _ = fs::remove_dir_all(&corpus);
         assert_eq!(table["fieldsForm"], json!("table"), "{name}");
         assert_eq!(fence["fieldsForm"], json!("fence"), "{name}");
         assert_eq!(table["fields"], fence["fields"], "{name}");
+        if ["entity", "aggregate_root"].contains(&name) {
+            let alternate_text = fs::read_to_string(&alternate).expect("sysml skeleton");
+            assert_eq!(
+                fence["availability"]["relations"]["state"],
+                json!("available"),
+                "{name}"
+            );
+            assert_located_rows(&fence, &document, &alternate_text);
+            assert_eq!(
+                without_spans(&table["relations"]),
+                without_spans(&fence["relations"]),
+                "{name}"
+            );
+        }
+        if name == "entity" {
+            assert_eq!(names(&fence["relations"], "name"), ["orders"]);
+            assert_eq!(fence["record"]["relations"], fence["relations"]);
+        }
         if name == "aggregate_root" {
             let lines = table["fields"]
                 .as_array()
@@ -428,16 +442,24 @@ fn skeleton_clauses_are_one_filament_fence_each() {
     );
 }
 
-/// Implements: FR-007-AC-2, FR-007-AC-3, FR-007-AC-5, FR-007-AC-9,
-/// FR-010-AC-5, FR-010-AC-6.
 #[test]
+#[trace(
+    "FR-007-AC-2",
+    "FR-007-AC-3",
+    "FR-007-AC-5",
+    "FR-007-AC-9",
+    "FR-010-AC-5",
+    "FR-010-AC-6"
+)]
 fn relationships_tables_lower_row_for_row_into_relations_and_typed_keys() {
     for document in [
         "aggregate_root.md",
         "aggregate_root-source-multiplicity.md",
         "domain.md",
+        "entity.md",
         "entity-relationships.md",
         "entity-relationships-header-only.md",
+        "repository.md",
         "process-emits.md",
         "repository-persists.md",
         "schedule.md",
@@ -450,7 +472,19 @@ fn relationships_tables_lower_row_for_row_into_relations_and_typed_keys() {
             json!("available"),
             "{document}"
         );
-        assert_located_rows(&semantic, document);
+        let text = source(document);
+        assert_located_rows(&semantic, document, &text);
+        match document {
+            "entity.md" => assert_eq!(
+                table_rows(&text, "Relationships"),
+                [["orders", "references", "aggregate_root_001", "0..*"]]
+            ),
+            "repository.md" => assert_eq!(
+                table_rows(&text, "Relationships"),
+                [["orders", "persists", "aggregate_root_001", "0..*"]]
+            ),
+            _ => (),
+        }
         let rows = semantic["relations"]
             .as_array()
             .cloned()
@@ -524,6 +558,84 @@ fn relationships_tables_lower_row_for_row_into_relations_and_typed_keys() {
             ["order_lifecycle", "contains", "state_machine_001", "0..*"],
         ]
     );
+}
+
+#[test]
+#[trace("FR-007-AC-2", "FR-007-AC-9")]
+fn empty_process_relationships_table_differs_from_omission() {
+    let document = "process.md";
+    let semantic = record(document);
+    assert_eq!(semantic["availability"]["relations"]["state"], "available");
+    assert_eq!(semantic["relations"], json!([]));
+    assert_eq!(semantic["record"]["emits"], json!([]));
+
+    let text = source(document);
+    let (without_table, _) = text
+        .split_once("\n## Relationships\n")
+        .expect("published process relationship table");
+    let corpus = scratch("process-relationships-omitted");
+    copy_tree(&fixtures().join("valid"), &corpus);
+    fs::write(corpus.join(spec(document)), without_table).expect("omit the relationship table");
+    let omitted = clean(extract_semantic(&corpus, &spec(document)), document);
+    let _ = fs::remove_dir_all(&corpus);
+    assert_eq!(
+        omitted["availability"]["relations"]["state"],
+        "not_applicable"
+    );
+    assert!(omitted.get("relations").is_none());
+    assert!(omitted["record"].get("emits").is_none());
+    assert_eq!(omitted["record"]["steps"], semantic["record"]["steps"]);
+}
+
+#[test]
+#[trace("FR-007-AC-9")]
+fn typed_relationships_refuse_existing_targets_of_the_wrong_kind() {
+    for (document, verb, valid_target, wrong_target, wrong_kind) in [
+        (
+            "process-emits.md",
+            "emits",
+            "event_001",
+            "aggregate_root_001",
+            "aggregate_root",
+        ),
+        (
+            "repository.md",
+            "persists",
+            "aggregate_root_001",
+            "event_001",
+            "event",
+        ),
+    ] {
+        let text = source(document);
+        let needle = format!("| {verb} | {valid_target} |");
+        let line = text
+            .lines()
+            .position(|line| line.contains(&needle))
+            .expect("positive relationship row")
+            + 1;
+        let mutated = text.replacen(&needle, &format!("| {verb} | {wrong_target} |"), 1);
+        let corpus = scratch(&format!("{verb}-wrong-target-kind"));
+        copy_tree(&fixtures().join("valid"), &corpus);
+        let path = corpus.join(spec(document));
+        fs::write(&path, mutated).expect("replace only the relationship target");
+        let outcome = validate(&corpus);
+        let _ = fs::remove_dir_all(&corpus);
+        let locus = format!(
+            "{}: line {line}: semantic.invalid-model-cell:",
+            path.display()
+        );
+        let reason = format!(
+            "target {wrong_target} (object type {wrong_kind}) satisfies no allowed_links token of `{verb}`"
+        );
+        assert!(
+            outcome
+                .lines
+                .iter()
+                .any(|finding| finding.contains(&locus) && finding.contains(&reason)),
+            "{document} should report target-not-allowed at the authored row:\n{}",
+            outcome.lines.join("\n")
+        );
+    }
 }
 
 /// Implements: FR-010-AC-3, FR-010-AC-8, FR-013-AC-2.
