@@ -43,3 +43,9 @@ present(self.first_order_placed_at) implies self.email_verified
 ```filament
 self.suspended = present(self.suspended_at)
 ```
+
+## Relationships
+
+| Name | Verb | Target | Multiplicity |
+|---|---|---|---|
+| orders | references | aggregate_root_001 | 0..* |

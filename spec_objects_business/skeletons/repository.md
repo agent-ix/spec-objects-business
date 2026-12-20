@@ -60,3 +60,9 @@ returns partially hydrated aggregates.
 | page | Integer | 1..1 | min: 1 |
 
 Returns: Order[0..* ordered]
+
+## Relationships
+
+| Name | Verb | Target | Multiplicity |
+|---|---|---|---|
+| orders | persists | aggregate_root_001 | 0..* |
