@@ -59,7 +59,7 @@ Quire validates every declaration record against them.
 |----|----------|--------------|
 | FR-003-AC-1 | The loaded `semantic` block equals the nine admitted keys with the values above, and `exports` equals the object-type names. | Test |
 | FR-003-AC-2 | For every exported type, `data_schema` is the reference form, and the referenced file exists. | Test |
-| FR-003-AC-4 | `quire.Registry.load_from([module dir])` lists every archetype and `validate_document` on each skeleton reports no `semantic.*` load failure. | Test |
+| FR-003-AC-4 | The Quire CLI loads the module with every archetype, and strict validation of a corpus holding every skeleton reports no `semantic.*` load failure (amended 2026-12-20: was the Python `quire.Registry.load_from` and `validate_document` API). | Test |
 | FR-003-AC-5 | `quoin module install path:<module dir>` exits zero and `quoin module` lists `spec-objects-business`; the previously installed entry is restored afterwards. | Demonstration |
 | FR-003-AC-6 | A manifest copy whose `semantic` block gains a key `foo` is refused by Quire's loader naming `foo`. | Test |
 

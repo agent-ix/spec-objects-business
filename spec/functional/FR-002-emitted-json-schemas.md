@@ -34,8 +34,8 @@ build.
   IDs and reference shared grammar documents at 0.4.4. Quire embeds those
   documents. `make semantic-install` fetches the exact provider Git objects
   into the ignored `node_modules/.cache/semantic-relation-provider.git`
-  directory after installing the TypeSpec toolchain. Offline schema tests read
-  those resources from the pinned commit in that cache.
+  directory after installing the TypeSpec toolchain, so the carrier can be
+  inspected offline at the pinned commit.
 - `scripts/generate-schemas.mjs` (the generator) and `scripts/stage-npm.mjs`
   (the npm staging script), both Node built-ins only.
 - Node 20 or later, the runtime `@typespec/compiler` requires.
@@ -60,7 +60,6 @@ build.
 - If any emitted file differs from the committed output, or a committed file under `spec_objects_business/schemas/` is stale (it has no emitted counterpart in this run), then the check SHALL exit non-zero naming each such file.
 - If nothing differs, then the check SHALL exit zero.
 - The generator SHALL write files under `spec_objects_business/schemas/` only.
-- The Python package SHALL include `spec_objects_business/schemas/*.json` in the wheel and sdist.
 - The repository SHALL mark `*.json` and `*.tsp` as `eol=lf` in `.gitattributes`.
 - `scripts/stage-npm.mjs` SHALL copy `schemas/` beside `manifest.yaml` at pack time, so the npm tarball ships the schemas the manifest references.
 
@@ -80,7 +79,7 @@ build.
 | FR-002-AC-2 | Every shipped schema declares the 2020-12 `$schema` and the `$id` `https://schemas.agent-ix.org/agent-ix/spec-objects-business/<Model>.json` matching its file name. | Test |
 | FR-002-AC-3 | Every shipped `$ref` resolves offline to a shipped sibling or the npm-pinned grammar. Domain, Entity and AggregateRoot `relations` and AggregateRoot `members` each reference the exact 0.5.0 carrier, whose transitive references resolve from the same pinned provider. | Test |
 | FR-002-AC-4 | `make schemas-check` on the committed tree exits zero; after one byte of any shipped schema is changed, it exits non-zero naming that file. | Test |
-| FR-002-AC-6 | The wheel built by `make build` contains `spec_objects_business/schemas/<Model>.json` for every exported model. | Test |
+| FR-002-AC-6 | Retired (2026-12-20): the Python wheel and sdist were removed with the module's Python tooling; the npm package is the only distribution (FR-002-AC-7). | Inspection |
 | FR-002-AC-7 | The npm tarball produced by `npm pack` contains `manifest.yaml` and a sibling `schemas/<Model>.json` for every exported model, so a manifest-relative `schema:` path resolves inside the tarball. | Test |
 | FR-002-AC-9 | `make schemas-check` on a committed tree carrying an extra `spec_objects_business/schemas/Stale.json` with no emitted counterpart exits non-zero naming that file, and writes nothing. | Test |
 

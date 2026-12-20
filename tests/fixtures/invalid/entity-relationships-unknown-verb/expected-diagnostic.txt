@@ -1,0 +1,2 @@
+line 20: semantic.invalid-model-cell
+verb `places` is not in the edge_types registry

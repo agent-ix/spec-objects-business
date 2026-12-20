@@ -1,0 +1,2 @@
+[schedule] required 'expected_output' (section_body(Expected Output)) is missing
+semantic.record-invalid: declaration record fails the resolved data schema at expected_output: "expected_output" is a required property

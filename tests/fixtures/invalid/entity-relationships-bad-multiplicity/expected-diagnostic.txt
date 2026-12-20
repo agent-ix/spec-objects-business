@@ -1,0 +1,2 @@
+line 20: semantic.invalid-model-cell
+row lifecycle: Multiplicity: multiplicity "many"

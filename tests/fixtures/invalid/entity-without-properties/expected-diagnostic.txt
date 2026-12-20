@@ -1,0 +1,2 @@
+[entity] required 'properties' (section_body(Properties)) is missing
+semantic.record-invalid: declaration record fails the resolved data schema at fields: "fields" is a required property

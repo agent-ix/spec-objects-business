@@ -3,7 +3,7 @@ type: master-requirements
 name: spec-objects-business
 org: agent-ix
 component_type: filament-module
-implementation_language: python
+implementation_language: typespec
 tags:
   - filament-module
   - ddd
@@ -95,8 +95,10 @@ module activates against `filament-core`.
 
 ### System Description
 
-`spec-objects-business` is a Python package that publishes a Filament Module
-manifest declaring the tier-2 ObjectTypes for business / DDD modelling. The
+`spec-objects-business` is a data-only npm package that publishes a Filament
+Module: a manifest declaring the tier-2 ObjectTypes for business / DDD
+modelling, the JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`,
+and skeletons. It ships no runtime code. The
 manifest is activated against `filament-core-service` over its HTTP API, which
 registers the declared archetypes, object types, grammars, and artifact types.
 
@@ -121,7 +123,7 @@ object type's semantic IR construct; FR-009 admits segmented document ids; FR-01
 `integration/` verify the activation and Quoin-install boundaries; the third
 external boundary, the Quire engine (loader, extraction, record surface), has
 no IT artifact of its own — the FR-003 and FR-005 test harness is this
-module's Quire contract test, and the wheel version is pinned once in FR-005
+module's Quire contract test, and the Quire CLI version is pinned once in FR-005
 Inputs. The Test Matrix in `tests.md` records every criterion's test case.
 
 ## References

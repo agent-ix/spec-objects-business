@@ -1,0 +1,1 @@
+semantic.invalid-model-cell: step kind "retry" is not command, event, decision, compensation, or wait

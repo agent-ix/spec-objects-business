@@ -1,0 +1,2 @@
+line 19: semantic.invalid-model-cell
+target "aggregate_root_999" is not a bundle artifact id

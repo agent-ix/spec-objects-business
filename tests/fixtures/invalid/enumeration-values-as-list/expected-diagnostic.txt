@@ -1,0 +1,2 @@
+[enumeration] required 'values' (table_row(under Values)) is missing
+semantic.feature-not-extractable: artifact <document> declares values in `## Values`

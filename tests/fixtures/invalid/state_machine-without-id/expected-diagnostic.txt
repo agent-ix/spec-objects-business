@@ -1,0 +1,2 @@
+[state_machine] frontmatter: "id" is a required property
+[state_machine] required 'id' (frontmatter_field(id)) is missing

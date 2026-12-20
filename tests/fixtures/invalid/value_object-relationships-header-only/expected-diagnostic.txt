@@ -1,0 +1,2 @@
+line 37: semantic.record-invalid
+unexpected `relations` for object type value_object

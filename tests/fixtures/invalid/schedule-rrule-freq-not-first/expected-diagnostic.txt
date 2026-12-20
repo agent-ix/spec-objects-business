@@ -1,0 +1,1 @@
+semantic.record-invalid: declaration record fails the resolved data schema at rrule: "BYHOUR=2;FREQ=DAILY" does not match

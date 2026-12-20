@@ -1,0 +1,2 @@
+line 20: semantic.invalid-model-cell
+`part_of` is the inverse label of `aggregates`; declare `aggregates` on aggregate_root_001

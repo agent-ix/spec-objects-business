@@ -69,10 +69,10 @@ The receiver describes a role. Staff assignments and authorization remain decisi
 
 Check that the extracted reference names the intended role. When validating the composed bundle, resolve it to the declared `RoleSpec`; a different artifact type or an absent target is invalid.
 
-From the repository root, run the compatibility and typed-reference checks:
+From the repository root, run the module tests (after `make modules`):
 
 ```sh
-poetry run pytest tests/test_model_tables.py -k process_step_receiver --no-cov
+cargo test
 ```
 
-The check covers a populated receiver, an empty cell, the earlier receiverless `Workflow` shape, and invalid targets.
+The valid corpus holds a populated receiver (`process-step-receiver.md`) and an empty `Receiver` cell (`process-step-receiver-empty.md`) and the earlier receiverless `Workflow` shape (`process.md`); the invalid cases `process-step-receiver-wrong-kind` and `process-step-receiver-missing` cover a target of another kind and an absent target.

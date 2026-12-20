@@ -1,0 +1,2 @@
+semantic.reference-kind-mismatch
+is not an allowed target kind for `receiver`

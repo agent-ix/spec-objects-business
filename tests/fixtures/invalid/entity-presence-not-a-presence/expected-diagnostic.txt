@@ -1,0 +1,1 @@
+semantic.invalid-model-cell: presence "sometimes" is not required or optional

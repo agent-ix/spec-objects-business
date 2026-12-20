@@ -31,12 +31,12 @@ refuse.
 - The rewritten skeletons `skeletons/<type>.md` (one per object type) and the
   alternate-form skeletons `skeletons/entity.sysml.md`,
   `skeletons/aggregate_root.sysml.md`, `skeletons/value_object.sysml.md`.
-- Negative fixtures `tests/fixtures/negative/<type>-<case>.md`, each with
-  frontmatter `expect:` naming the diagnostic code or reason the fixture must
-  produce.
-- The Quire 0.67.1 wheel, exposing `extract_semantic`,
-  `validate_document`, and `Registry`, declared as a dev dependency resolved
-  from `internal-pypi` (see Behavior).
+- The fixture corpus `tests/fixtures/`: `valid/` holds every table skeleton
+  unchanged plus synthetic positive documents; each `invalid/<case>/` holds the
+  documents it changes or adds and an `expected-diagnostic.txt` naming the
+  diagnostics they must raise.
+- The Quire CLI 0.57.0 and the upstream modules the corpus loads, pinned in
+  `tools/package.json` (see Behavior).
 
 ## Outputs
 
@@ -65,10 +65,9 @@ refuse.
 - The `domain`, `event`, and `nested_entity` skeletons SHALL keep their kernel sections (`## Bounded Context`, the `## Schema` JSON fence, `## Parent`) with the heading and fence language the manifest asserts.
 - The `population`, `enumeration`, `domain`, `state_machine`, and `process` skeletons SHALL author their model sections (`## Members`, `## Values`, `## Ubiquitous Language`, `## States`, `## Transitions`, `## Workflow`) as the FR-006 model tables. Both `aggregate_root` skeletons SHALL declare the same composite `## Relationships` rows under FR-007.
 - Where a typed section and a kernel section describe the same declarations (the event `## Schema` fence and its `## Properties` table), the typed section SHALL be the authority and the kernel section a derived, human-facing view.
-- Each negative fixture SHALL fail `validate_document`, called with `bundle_package: agent-ix/spec-objects-business`, with an error whose message carries the fixture's `expect:` code, covering at least: a value object with an identity row (`semantic.record-invalid`), an entity without an identity row (`semantic.record-invalid`), an event without a `Timestamp` row (`semantic.record-invalid`), a domain with a `## Properties` table (`semantic.record-invalid`), a repository whose `## Operations` declares no operation (`semantic.record-invalid`), a `## Properties` section carrying both a table and a fence (`semantic.properties-both-forms`), an operation whose `Post:` names an undeclared clause (`semantic.dangling-clause-ref`), and a `Type` token that is not an `Identifier` (`semantic.invalid-type-token`); the last three re-check the engine's published diagnostics under this module's schemas rather than re-specify them.
-- The module SHALL declare `quire` in `pyproject.toml` as a dev dependency pinned to the `internal-pypi` source, so `poetry install` provisions the engine and no lookup falls through to public PyPI, where `quire` names an unrelated package.
-- If the installed Quire wheel is absent or lacks `extract_semantic`, then every semantic test SHALL fail — not skip — with a message naming the missing function and `poetry install`, so that no matrix row can pass or be reported green without the engine under test.
-- Only a criterion this specification names as blocked SHALL be exempt from the previous rule, as an explicit expected failure naming the blocking issue. Today that is the naming half of FR-003-AC-6 (`agent-ix/quire-rs#221`, `agent-ix/quire-rs#394`).
+- Each invalid case SHALL fail `quire validate --okf --strict` over the corpus with a finding on its own document that carries every line of its `expected-diagnostic.txt`, covering at least: a value object with an identity row (`semantic.record-invalid`), an entity without an identity row (`semantic.record-invalid`), an event without a `Timestamp` row (`semantic.record-invalid`), a domain with a `## Properties` table (`semantic.record-invalid`), a repository whose `## Operations` declares no operation (`semantic.record-invalid`), a `## Properties` section carrying both a table and a fence (`semantic.properties-both-forms`), an operation whose `Post:` names an undeclared clause (`semantic.dangling-clause-ref`), and a `Type` token that is not an `Identifier` (`semantic.invalid-type-token`); the last three re-check the engine's published diagnostics under this module's schemas rather than re-specify them.
+- The module SHALL pin `@agent-ix/quire-cli` and the upstream modules the corpus loads to exact versions in `tools/package.json`, installed from the public npm registry by `make modules`; that package is test-only and never packed.
+- The tests SHALL be Rust, run with `cargo test` from a test-only Cargo package that is never published. If the pinned Quire CLI is absent, every test SHALL fail — not skip — naming `make modules`, so that no matrix row can pass or be reported green without the engine under test (amended 2026-12-20: the Python `quire` wheel from `internal-pypi` and the pytest suite were removed).
 
 ## Constraints
 
@@ -81,12 +80,12 @@ refuse.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-005-AC-1 | Every skeleton file (every type plus three alternates) passes `validate_document` against this module with `is_valid` true and no `semantic.record-invalid` error. | Test |
+| FR-005-AC-1 | Every table skeleton, held unchanged in the valid corpus, passes `quire validate --okf --strict`, and each of the three alternate skeletons passes it in place of its table form (amended 2026-12-20: was the Python `validate_document`). | Test |
 | FR-005-AC-2 | For `entity`, `aggregate_root`, and `value_object`, the table and `sysml` skeletons extract to identical normalized `fields` with `fieldsForm` `table` and `fence` respectively. Both aggregate forms extract `lines` with multiplicity `0..*` and optional presence. | Test |
 | FR-005-AC-3 | Under a bundle index built from the skeleton frontmatter, every skeleton extracts with zero `error` diagnostics and zero `semantic.unresolved-type` findings, and every non-kernel `type.target` starts with `ix://agent-ix/spec-objects-business/type/`. | Test |
 | FR-005-AC-8 | Every skeleton `title` matches the `Identifier` pattern, is unique across the skeletons, and is not a `KernelScalar` name; every skeleton frontmatter carries `object` equal to `type`. | Test |
 | FR-005-AC-4 | Each skeleton's `availability` states match its type: `fields` `available` for `entity`, `nested_entity`, `value_object`, `aggregate_root`, `event`, `process`, and `state_machine`; `operations` `available` for `repository` and `state_machine`; `clauses` `available` for the seven Invariants-bearing types; `not_applicable` for every other kind. | Test |
-| FR-005-AC-5 | Every negative fixture fails validation with an error message containing its `expect:` code, and at least the eight cases listed in Behavior are present. | Test |
+| FR-005-AC-5 | Every invalid case fails strict validation with the diagnostics its `expected-diagnostic.txt` names, and at least the eight cases listed in Behavior are present. | Test |
 | FR-005-AC-6 | Every skeleton's H2 set equals a subset of the headings the manifest asserts for its type and includes every `required: true` heading. | Test |
 | FR-005-AC-7 | The skeleton for each type has no placeholder token and every asserted section body is non-empty. | Test |
 
