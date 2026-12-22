@@ -1,1 +1,1 @@
-classification must be one of staff, leadership
+classification must be one of public, internal, confidential, restricted
