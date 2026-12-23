@@ -8,7 +8,7 @@ use std::fs;
 
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::{copy_tree, extract_semantic, fixtures, root, scratch, validate};
+use support::{copy_tree, extract, extract_semantic, fixtures, root, scratch, validate};
 
 const BUNDLE: &str = "ix://agent-ix/spec-objects-business";
 const ROLE: &str = "ix://agent-ix/spec-artifacts-process/ROLE";
@@ -752,4 +752,24 @@ fn schedules_and_timers_extract_their_typed_values() {
         ])
     );
     assert!(record("process.md")["record"].get("timers").is_none());
+}
+
+/// Implements: FR-015-AC-1, FR-015-AC-4.
+#[test]
+fn a_process_names_its_role_trigger_and_handoff_test() {
+    let owned = record("process-owner.md");
+    let edges: Vec<(&str, &str)> = owned["relations"]
+        .as_array()
+        .expect("relations")
+        .iter()
+        .filter_map(|r| Some((r["verb"].as_str()?, r["target"].as_str()?)))
+        .collect();
+    assert_eq!(edges, [("accountable_to", ROLE)]);
+    let extracted = extract(&fixtures().join("valid"), &spec("process-owner.md"));
+    let parts = &extracted["extraction"]["records"][0];
+    assert_eq!(parts["trigger"], json!("A synthetic request arrives."));
+    assert_eq!(
+        parts["handoff_test"],
+        json!("Someone new takes one synthetic request to its end using only this record.")
+    );
 }
