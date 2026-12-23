@@ -65,7 +65,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 |---|---|---|---|
 | FR-001 | FR-001-AC-2..4 | TC-002..TC-004 | 🚧 AC-2..AC-4 need a running filament-core |
 | FR-002 | FR-002-AC-2..4, FR-002-AC-6, FR-002-AC-7, FR-002-AC-9, FR-002-CON-1..4 | TC-011..TC-013, TC-015..TC-019, TC-071, TC-073 | ✅ |
-| FR-003 | FR-003-AC-1..2, FR-003-AC-4..6, FR-003-CON-1 | TC-020, TC-021, TC-024..TC-027 | ✅ AC-5 is a Demonstration; AC-6's naming half is an expected failure |
+| FR-003 | FR-003-AC-1..2, FR-003-AC-4..7, FR-003-CON-1 | TC-020, TC-021, TC-024..TC-027, TC-131 | ✅ AC-5 is a Demonstration; AC-6's naming half is an expected failure |
 | FR-004 | FR-004-AC-1..12, FR-004-CON-1..2 | TC-030..TC-041, TC-042 | ✅ |
 | FR-005 | FR-005-AC-1..8, FR-005-CON-1..2 | TC-050..TC-059 | ✅ |
 | FR-006 | FR-006-AC-1..8, FR-006-CON-1 | TC-080..TC-088 | 🚧 CON-1 (TC-088) is an expected failure blocked on filament-core-service#31; AC-8 is an Inspection |
@@ -180,6 +180,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-128 | `Schedule.json` admits each time basis with its required values and refuses a broken typed value, relation count or timing invariant | Unit | P0 | FR-014-AC-2, FR-014-AC-3, FR-014-CON-1 | ✅ |
 | TC-129 | `Process.json` admits optional `timers` whose value matches its kind, refuses a wrong kind, value or column, and still admits a process without timers | Unit | P0 | FR-014-AC-4, FR-014-CON-2 | ✅ |
 | TC-130 | The schedule skeleton, the elapsed-from-event fixture and the timers fixture validate and extract their typed values, relations and timer rows | Integration | P0 | FR-014-AC-4, FR-014-AC-6 | 🚧 the documents pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5); the pytest row awaits a run with the quire wheel |
+| TC-131 | The manifest lists its two module dependencies, and Quire loading the module with only those leaves no unknown edge type and only the two co-installed link targets unresolved | Integration | P0 | FR-003-AC-7 | ✅ |
 
 ## Test Environment
 
