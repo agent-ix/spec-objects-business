@@ -180,7 +180,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-128 | `Schedule.json` admits each time basis with its required values and refuses a broken typed value, relation count or timing invariant | Unit | P0 | FR-014-AC-2, FR-014-AC-3, FR-014-CON-1 | ✅ |
 | TC-129 | `Process.json` admits optional `timers` whose value matches its kind, refuses a wrong kind, value or column, and still admits a process without timers | Unit | P0 | FR-014-AC-4, FR-014-CON-2 | ✅ |
 | TC-130 | The schedule skeleton, the elapsed-from-event fixture and the timers fixture validate and extract their typed values, relations and timer rows | Integration | P0 | FR-014-AC-4, FR-014-AC-6 | 🚧 the documents pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5); the pytest row awaits a run with the quire wheel |
-| TC-131 | The manifest lists its two module dependencies, and Quire loading the module with only those leaves no unknown edge type and only the two co-installed link targets unresolved | Integration | P0 | FR-003-AC-7 | ✅ |
+| TC-131 | The manifest lists its two module dependencies, and Quire loading the module with only those leaves no unknown edge type and only the three co-installed link targets unresolved | Integration | P0 | FR-003-AC-7 | ✅ |
 
 ## Test Environment
 
