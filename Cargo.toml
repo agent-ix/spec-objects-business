@@ -28,3 +28,7 @@ path = "tests/records.rs"
 [[test]]
 name = "skeletons"
 path = "tests/skeletons.rs"
+
+[[test]]
+name = "manifest"
+path = "tests/manifest.rs"
