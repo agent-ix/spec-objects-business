@@ -173,7 +173,21 @@ model Domain {
   ...Record<never>;
 }
 
-/** An entity: identified data with its own lifecycle. */
+/**
+ * An entity: identified data with its own lifecycle. At most one role answers
+ * for it (FR-016).
+ */
+@extension("allOf", #[
+  #{
+    properties: #{
+      relations: #{
+        contains: #{ properties: #{ verb: #{ `const`: "accountable_to" } }, required: #["verb"] },
+        minContains: 0,
+        maxContains: 1,
+      },
+    },
+  },
+])
 model Entity {
   @minItems(1)
   @contains(IdentityField)

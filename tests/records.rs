@@ -106,7 +106,7 @@ fn expected_relations(text: &str) -> Vec<Value> {
                 "persists" | "owns" => ("dependency", false),
                 "references" => ("traceability", false),
                 "schedules_process" | "anchored_on" => ("behavioral", false),
-                "owned_by_role" => ("governance", false),
+                "owned_by_role" | "accountable_to" => ("governance", false),
                 verb => panic!("unexpected verb {verb}"),
             };
             let target = if row[2].starts_with("ix://") {
@@ -543,7 +543,14 @@ fn relationships_tables_lower_row_for_row_into_relations_and_typed_keys() {
     let verbs: Vec<String> = names(&record("entity-relationships.md")["relations"], "verb");
     assert_eq!(
         verbs,
-        ["contains", "owns", "references", "references", "references"]
+        [
+            "contains",
+            "owns",
+            "references",
+            "references",
+            "references",
+            "accountable_to"
+        ]
     );
     assert!(
         record("entity-relationships-header-only.md")["relations"]
@@ -772,4 +779,21 @@ fn a_process_names_its_role_trigger_and_handoff_test() {
         parts["handoff_test"],
         json!("Someone new takes one synthetic request to its end using only this record.")
     );
+}
+
+/// Implements: FR-016-AC-1, FR-016-AC-4.
+#[test]
+fn an_entity_names_the_role_that_answers_for_it() {
+    let owners = |document: &str| -> Vec<String> {
+        record(document)["relations"]
+            .as_array()
+            .expect("relations")
+            .iter()
+            .filter(|relation| relation["verb"] == "accountable_to")
+            .filter_map(|relation| relation["target"].as_str())
+            .map(str::to_string)
+            .collect()
+    };
+    assert_eq!(owners("entity-relationships.md"), [ROLE]);
+    assert!(owners("entity.md").is_empty());
 }
