@@ -44,5 +44,25 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "An entity: identified data with its own lifecycle."
+  "description": "An entity: identified data with its own lifecycle. At most one role answers\nfor it (FR-016).",
+  "allOf": [
+    {
+      "properties": {
+        "relations": {
+          "contains": {
+            "properties": {
+              "verb": {
+                "const": "accountable_to"
+              }
+            },
+            "required": [
+              "verb"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    }
+  ]
 }

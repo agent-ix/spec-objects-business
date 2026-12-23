@@ -167,6 +167,8 @@ object_types:
     contains: [nested_entity, value_object]
     owns: [state_machine]
     references: [entity, aggregate_root, value_object, enumeration]
+    # FR-016: the one role that answers for this information.
+    accountable_to: [RoleSpec]
   data_schema:
     schema: schemas/Entity.json
   body_extraction:

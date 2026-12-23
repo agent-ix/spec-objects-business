@@ -24,3 +24,4 @@ A customer account with one relationship row per verb an entity admits.
 | last_order | references | aggregate_root_001 | 0..1 |
 | referrer | references | positive_004 | 0..1 |
 | shared_terms | references | value_object_001 | 0..* |
+| owner | accountable_to | ix://agent-ix/spec-artifacts-process/ROLE | 1..1 |
