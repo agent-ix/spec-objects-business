@@ -39,7 +39,8 @@ those packages from a release. Publishing them is outside this requirement.
 - `make native-lower` SHALL run the tool's declarations check on this module.
 - `make native` SHALL build and verify a bundle from a pack of the working tree.
 - `make native-check RELEASE_VERSION=X.Y.Z` SHALL build and verify a bundle from the published npm archive of that version.
-- The release workflow SHALL run only when started by hand, and SHALL pass the commit that the `Makefile` pins.
+- The release workflow SHALL run only when started by hand.
+- The release workflow SHALL pass the compiler commit that the `Makefile` pins.
 - The `make` targets and the workflow SHALL publish nothing.
 
 ## Constraints
