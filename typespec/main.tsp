@@ -125,7 +125,7 @@ model OperationExpression {
 
 /** One member of a population: a declared type. */
 model PopulationMember {
-  type: TypeRef;
+  type: AgentIx.Semantic.Core.TypeRef;
   ...Record<never>;
 }
 
