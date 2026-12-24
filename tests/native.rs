@@ -28,9 +28,13 @@ fn yaml(path: &str) -> Yaml {
     serde_yaml_ng::from_str(&text(path)).unwrap_or_else(|error| panic!("{path}: {error}"))
 }
 
+/// Run a `make` target as a shell would. Cargo sets these two for this test,
+/// and they would replace the toolchain that the compiler checkout pins.
 fn make(target: &str) {
     let status = Command::new("make")
         .arg(target)
+        .env_remove("CARGO")
+        .env_remove("RUSTUP_TOOLCHAIN")
         .current_dir(root())
         .status()
         .expect("make");
