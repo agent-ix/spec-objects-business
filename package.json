@@ -21,7 +21,8 @@
   ],
   "scripts": {
     "prepack": "node scripts/stage-npm.mjs",
-    "postpack": "node scripts/stage-npm.mjs --clean"
+    "postpack": "node scripts/stage-npm.mjs --clean",
+    "prepare": "node scripts/stage-npm.mjs --if-dependency"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",

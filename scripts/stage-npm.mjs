@@ -40,6 +40,16 @@ const PAYLOAD = ["manifest.yaml", "schemas", "skeletons"];
 // tool then discovers as a second module — quire's scoped module search finds
 // the root "module" and stops merging the installed module set, so an unrelated
 // `quire validate` in this repo fails with "no archetype registered".
+// `--if-dependency` (the `prepare` script): npm runs `prepare` for a git dependency,
+// which has no `prepack`, so a `git+https://...#vX.Y.Z` install gets the payload staged.
+// npm sets npm_package_resolved only then. A local `npm ci` or `npm install` in this
+// repository, from any directory, runs `prepare` too and stages nothing, because staged
+// copies at the root make quire find a second module.
+const asDependency = process.argv.includes("--if-dependency");
+if (asDependency && !process.env.npm_package_resolved) {
+  process.exit(0);
+}
+
 if (process.argv.includes("--clean")) {
   for (const item of PAYLOAD) {
     const target = join(root, item);
@@ -58,6 +68,11 @@ for (const item of PAYLOAD) {
   rmSync(to, { recursive: true, force: true });
   cpSync(from, to, { recursive: true });
   console.log(`stage-npm: ${inner}/${item} -> ${item}`);
+}
+
+// A dependency install keeps the version the tag carries in package.json.
+if (asDependency) {
+  process.exit(0);
 }
 
 // Version sync: when packing from a CI tag (vX.Y.Z), stamp package.json so the
