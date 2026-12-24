@@ -1,0 +1,56 @@
+{
+  "providers": {
+    "module": [
+      "node_modules/@agent-ix/semantic-core/generated/json-schema"
+    ],
+    "compiler": [
+      "packages/semantic-core/relation-carrier/generated/json-schema"
+    ]
+  },
+  "samples": {
+    "object_types": {
+      "domain": {
+        "record": "native/samples.json#/domain"
+      },
+      "entity": {
+        "record": "native/samples.json#/entity"
+      },
+      "value_object": {
+        "record": "native/samples.json#/value_object"
+      },
+      "aggregate_root": {
+        "record": "native/samples.json#/aggregate_root"
+      },
+      "nested_entity": {
+        "record": "native/samples.json#/nested_entity"
+      },
+      "repository": {
+        "record": "native/samples.json#/repository"
+      },
+      "event": {
+        "record": "native/samples.json#/event"
+      },
+      "state_machine": {
+        "record": "native/samples.json#/state_machine"
+      },
+      "process": {
+        "record": "native/samples.json#/process"
+      },
+      "enumeration": {
+        "record": "native/samples.json#/enumeration"
+      },
+      "population": {
+        "record": "native/samples.json#/population"
+      },
+      "variant_set": {
+        "record": "native/samples.json#/variant_set"
+      },
+      "graph": {
+        "record": "native/samples.json#/graph"
+      },
+      "schedule": {
+        "record": "native/samples.json#/schedule"
+      }
+    }
+  }
+}

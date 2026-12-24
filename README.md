@@ -157,6 +157,9 @@ make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-c
 make schemas        # emit spec_objects_business/schemas/ from typespec/main.tsp
 make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
 make test           # cargo test: strict Quire validation of tests/fixtures
+make native-setup   # build the packer from filament-core-data at FCD_REV
+make native-lower   # check native/declarations.json and its samples
+make native         # build and verify Rust, TypeScript and Python packages
 make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
 ```

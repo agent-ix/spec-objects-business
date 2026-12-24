@@ -22,3 +22,4 @@ description: "Index of artifacts in this directory."
 * [FR-013: Declare typed receiving roles on process steps](./FR-013-step-receiver-role-reference.md)
 * [FR-014: Declare schedules and process timers with typed timing values](./FR-014-schedule-and-process-timers.md)
 * [FR-015: Name who answers for a process, what starts it and what it uses](./FR-015-process-owner-trigger-and-systems.md)
+* [FR-016: Package native declarations with each module release](./FR-016-native-declaration-packages.md)

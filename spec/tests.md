@@ -78,6 +78,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-013 | FR-013-AC-1..6, FR-013-CON-1..3 | TC-080, TC-124 | ✅ TC-124 passes on released Quire 0.67.1; AC-6 is covered by the authoring note |
 | FR-014 | FR-014-AC-1..6, FR-014-CON-1..3 | TC-127, TC-128, TC-129, TC-130, TC-054 | 🚧 TC-127..TC-129 pass on schema evidence; TC-130 and the TC-054 negatives await a run with the quire wheel, and pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5) |
 | FR-015 | FR-015-AC-1..4, FR-015-CON-1..2 | TC-132, TC-133, TC-134 | ✅ CON-2 is an Inspection |
+| FR-016 | FR-016-AC-1..4, FR-016-CON-1 | TC-135, TC-136, TC-137, TC-138, TC-139 | ✅ TC-136 and TC-137 are ignored by `cargo test` and run on request |
 
 ### Integration Test Coverage
 
@@ -185,6 +186,11 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-132 | A process with an accountable role, a trigger and a hand-off test validates and extracts each part, and a process without them validates unchanged | Integration | P0 | FR-015-AC-1, FR-015-AC-4, FR-015-CON-1 | ✅ |
 | TC-133 | An owner that is not a role or does not exist, a second owner, and a used system of another type are refused | Integration | P0 | FR-015-AC-2, FR-015-AC-3 | ✅ |
 | TC-134 | The manifest names `governed_asset` as a target of `uses` and imports nothing from governance | Inspection | P2 | FR-015-CON-2 | ✅ |
+| TC-135 | The native sample names equal the manifest's object-type names and each reference resolves to a JSON object | Unit | P0 | FR-016-AC-1 | ✅ |
+| TC-136 | `make native-lower` lowers every declaration, checks every sample and generates the Rust types (ignored by default) | Integration | P0 | FR-016-AC-2 | ✅ |
+| TC-137 | `make native` leaves a verified bundle with one crate, one npm package, one wheel and `native-release.json` (ignored by default) | Integration | P0 | FR-016-AC-3 | ✅ |
+| TC-138 | The native workflow has only a manual trigger and passes the `Makefile` compiler commit | Unit | P1 | FR-016-AC-4 | ✅ |
+| TC-139 | The npm module package has the same members before and after this requirement | Inspection | P1 | FR-016-CON-1 | ✅ |
 
 ## Test Environment
 
