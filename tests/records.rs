@@ -754,7 +754,7 @@ fn schedules_and_timers_extract_their_typed_values() {
     assert!(record("process.md")["record"].get("timers").is_none());
 }
 
-/// Implements: FR-015-AC-1, FR-015-AC-4.
+#[trace("FR-015-AC-1", "FR-015-AC-4", "FR-015-CON-1")]
 #[test]
 fn a_process_names_its_role_trigger_and_handoff_test() {
     let owned = record("process-owner.md");

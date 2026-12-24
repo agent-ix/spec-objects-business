@@ -37,7 +37,7 @@ not admit.
   surfaces over a corpus of `--repo` members.
 - The `edge_types` of `agent-ix/spec-artifacts-iso`
   (`spec_artifacts_iso/manifest.yaml`).
-- The FR-004 record schemas: `Entity`, `AggregateRoot`, `Domain` and `Schedule` admit `relations`; `Process` admits `emits` and `Repository` admits `persists`. FR-014 governs which relationship rows a schedule requires.
+- The FR-004 record schemas: `Entity`, `AggregateRoot`, `Domain`, `Process` and `Schedule` admit `relations`; `Process` also admits `emits` and `Repository` admits `persists`. FR-014 governs which relationship rows a schedule requires.
 
 ## Outputs
 
@@ -51,7 +51,7 @@ not admit.
 
 ## Behavior
 
-- The manifest `semantic.mappings` SHALL include `relationships` and `located-relationships`. Domain, Entity, AggregateRoot and Schedule `relations` and AggregateRoot `members` SHALL use the exact [semantic-core 0.5.0 RelationDecl schema](https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json) for their items.
+- The manifest `semantic.mappings` SHALL include `relationships` and `located-relationships`. Domain, Entity, AggregateRoot, Process and Schedule `relations` and AggregateRoot `members` SHALL use the exact [semantic-core 0.5.0 RelationDecl schema](https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json) for their items.
 - The `domain`, `entity`, `aggregate_root`, `process`, `repository`, and `schedule` object types SHALL each declare the locator `relationships: { from: table_row, under_section: Relationships, required: false, assert: { columns: [Name, Verb, Target, Multiplicity, Source Multiplicity], optional_columns: [Source Multiplicity] } }`, with no `min_rows`. A header-only table extracts `available` with empty `relations` where the record schema admits that declaration. FR-014 specifies the required rows and cardinalities for Schedule.
 - No other object type SHALL declare a `relationships` locator.
 - Quire SHALL extract every accepted row into the typed `relations` stream with its name, target, both bounds and full span under Quoin FR-104.
@@ -77,7 +77,7 @@ not admit.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-007-AC-1 | `semantic.mappings` includes `relationships` and `located-relationships`. The Domain, Entity, AggregateRoot and Schedule `relations` and AggregateRoot `members` items reference semantic-core 0.5.0 RelationDecl. Only `domain`, `entity`, `aggregate_root`, `process`, `repository`, and `schedule` declare the locator above, with no `min_rows`. The registry declares `specializes` and every `allowed_links` verb with its spec-artifacts-iso category and inverse. | Test |
+| FR-007-AC-1 | `semantic.mappings` includes `relationships` and `located-relationships`. The Domain, Entity, AggregateRoot, Process and Schedule `relations` and AggregateRoot `members` items reference semantic-core 0.5.0 RelationDecl. Only `domain`, `entity`, `aggregate_root`, `process`, `repository`, and `schedule` declare the locator above, with no `min_rows`. The registry declares `specializes` and every `allowed_links` verb with its spec-artifacts-iso category and inverse. | Test |
 | FR-007-AC-2 | Each published skeleton with a `## Relationships` table validates in the module corpus and yields `availability.relations` `available`, with one typed declaration per row including `emits`. Every declaration carries the name, full span, verb, category, `composite`, qualified target and both bounds. Both aggregate forms retain the same composite rows. Both Customer forms retain the `orders` reference with identical relation values and their own authored span. OrderRepository retains the `orders` persistence row. A test using the Order relationships locator with an explicit source bound on its `lines` row retains source `1..1` and target `0..*` at the full authored row span. | Test |
 | FR-007-AC-3 | The entity positive fixture validates and lowers one relation per row covering every non-`specializes` verb `entity` admits, with `composite` true exactly for `contains`. | Test |
 | FR-007-AC-4 | The unknown-verb, inverse-verb, target-not-allowed, bad-target-multiplicity, and bad-source-multiplicity cases each fail strict corpus validation with `semantic.invalid-model-cell` at the row line, extract exactly one diagnostic with their reason, carry `availability.relations` `unavailable` with `entry-errors: lines <n>`, and lower no relation. The invalid source bound on the Order `lines` row reports reason `source-multiplicity` and the full authored row span. The inverse-verb message names the forward verb `aggregates` and the target `aggregate_root_001`. | Test |

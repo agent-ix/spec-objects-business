@@ -59,7 +59,7 @@ fields for a composite key.
 | repository | `Repository` | `operations` | `clauses`, `persists: SemanticId[]` | `operations` has ≥ 1 item; `fields` forbidden |
 | event | `Event` | `fields` | `clauses`, `source: SemanticId` | `fields` has ≥ 1 item, 0 identity fields, and ≥ 1 occurrence field; `operations` forbidden |
 | state_machine | `StateMachine` | `operations` | `fields`, `states: EnumValue[]`, `transitions: Transition[]`, `clauses` | `operations` has ≥ 1 item (each transition command) |
-| process | `Process` | `fields` | `steps: ProcessStep[]`, `clauses`, `operations`, `emits: SemanticId[]` | `fields` has ≥ 1 item and ≥ 1 identity field (the correlation key); `relations` forbidden |
+| process | `Process` | `fields` | `steps: ProcessStep[]`, `clauses`, `operations`, `emits: SemanticId[]`, `relations: RelationDecl[]` | `fields` has ≥ 1 item and ≥ 1 identity field (the correlation key); `relations` optional, with at most one `accountable_to` edge (FR-015) |
 | enumeration | `Enumeration` | none | `values: EnumValue[]`, `clauses` | `fields` and `operations` forbidden |
 | population | `Population` | none | `members: PopulationMember[]`, `extent`, `clauses` | `extent`, when present, is `closed` or `open`; `fields` and `operations` forbidden: a population declares which instances exist together, not data |
 | variant_set | `VariantSet` | none | `variants: VariantDecl[]` (`name`, `payload`, `description`), `clauses` | `fields` and `operations` forbidden; see [FR-011](./FR-011-variant-set-and-graph.md) |

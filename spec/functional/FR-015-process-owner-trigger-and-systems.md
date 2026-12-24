@@ -36,9 +36,8 @@ starts a run, and how someone new shows that they can run it.
   | `Trigger` | `trigger` | What starts a run |
   | `Hand-off test` | `handoff_test` | What someone new must be able to do before the process is theirs |
 
-- A process SHOULD name one accountable role. The process record seals
-  `relations`, so the schema does not count the rows; a consumer that needs the
-  count checks it.
+- A process SHOULD name one accountable role and SHALL NOT name more than one.
+  The process record admits `relations` and counts the `accountable_to` rows.
 - A process SHALL NOT repeat its measures. A measure names the process it
   measures.
 - When the receiver of a step depends on the run, such as the team under
@@ -57,7 +56,7 @@ starts a run, and how someone new shows that they can run it.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-015-AC-1 | A process with an `accountable_to` role, a trigger and a hand-off test validates, and extraction returns each part. | Test |
-| FR-015-AC-2 | An `accountable_to` row whose target is not a `RoleSpec`, or does not exist, is refused. | Test |
+| FR-015-AC-2 | An `accountable_to` row whose target is not a `RoleSpec`, or does not exist, is refused, and so is a second `accountable_to` row. | Test |
 | FR-015-AC-3 | A `uses` row whose target is not a `governed_asset` is refused. | Test |
 | FR-015-AC-4 | A process with none of these parts validates unchanged. | Test |
 
