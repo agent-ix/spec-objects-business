@@ -81,7 +81,7 @@ native-compiler:
 	test -d $(FCD_DIR)/.git || git init --quiet $(FCD_DIR)
 	git -C $(FCD_DIR) fetch --quiet --depth 1 $(FCD_REPOSITORY) $(FCD_REV)
 	git -C $(FCD_DIR) checkout --quiet --detach $(FCD_REV)
-	cd $(FCD_DIR) && CARGO_TARGET_DIR=target $(CARGO) install --locked \
+	cd $(FCD_DIR) && CARGO_NET_OFFLINE=false CARGO_TARGET_DIR=target $(CARGO) install --locked \
 		--path crates/semantic-compiler --root $(CURDIR)/$(NATIVE_BIN)
 
 # Packing also needs the compiler's locked Node and Python tools, and the
@@ -90,7 +90,7 @@ native-compiler:
 native-setup: install native-compiler
 	cd $(FCD_DIR) && pnpm install --frozen-lockfile
 	cd $(FCD_DIR) && poetry env use python3.13 && poetry install
-	cd $(FCD_DIR) && $(CARGO) fetch --locked --manifest-path crates/module-dataclass/Cargo.toml
+	cd $(FCD_DIR) && CARGO_NET_OFFLINE=false $(CARGO) fetch --locked --manifest-path crates/module-dataclass/Cargo.toml
 
 .PHONY: native-lower
 native-lower: install native-compiler
