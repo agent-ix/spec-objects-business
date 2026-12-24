@@ -16,7 +16,7 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -40,6 +40,17 @@ const PAYLOAD = ["manifest.yaml", "schemas", "skeletons"];
 // tool then discovers as a second module — quire's scoped module search finds
 // the root "module" and stops merging the installed module set, so an unrelated
 // `quire validate` in this repo fails with "no archetype registered".
+// `--if-dependency` (the `prepare` script): npm runs `prepare` for a git dependency,
+// which has no `prepack`, so a `git+https://...#vX.Y.Z` install gets the payload staged.
+// A plain `npm ci` in this repository runs it too, with INIT_CWD set to this directory;
+// that stages nothing, because staged copies at the root make quire find a second module.
+if (
+  process.argv.includes("--if-dependency") &&
+  resolve(process.env.INIT_CWD ?? "") === resolve(root)
+) {
+  process.exit(0);
+}
+
 if (process.argv.includes("--clean")) {
   for (const item of PAYLOAD) {
     const target = join(root, item);
