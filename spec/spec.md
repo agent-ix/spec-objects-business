@@ -49,7 +49,7 @@ module activates against `filament-core`.
 - The semantic-module contract (issue #4): a TypeSpec source importing
   `@agent-ix/semantic-core`, the emitted JSON Schema per object type
   shipped under `spec_objects_business/schemas/`, the manifest `semantic`
-  block with reference-form `data_schema`, and the skeletons rewritten as
+  block with reference-form `data_schema`, and the templates rewritten as
   executable typed fixtures with negative counterparts.
 - The object-type model tables (values, states, transitions, steps, members,
   vocabulary) declared as manifest `table_row` locators, and the mapping
@@ -98,7 +98,7 @@ module activates against `filament-core`.
 `spec-objects-business` is a data-only npm package that publishes a Filament
 Module: a manifest declaring the tier-2 ObjectTypes for business / DDD
 modelling, the JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core`,
-and skeletons. It ships no runtime code. The
+and templates. It ships no runtime code. The
 manifest is activated against `filament-core-service` over its HTTP API, which
 registers the declared archetypes, object types, grammars, and artifact types.
 
@@ -116,7 +116,7 @@ the maintainer's story of declaring those types against semantic-core
 (`usecase/`) to the functional requirements (`functional/`): FR-001 activates
 the manifest against `filament-core`; FR-002 emits the schemas; FR-003
 declares the semantic contract in the manifest; FR-004 fixes each type's
-role-distinct schema; FR-005 makes the skeletons executable fixtures; FR-006
+role-distinct schema; FR-005 makes the templates executable fixtures; FR-006
 declares the object-type model tables the engine extracts; FR-007 declares the
 `## Relationships` table and the edge verbs its rows use; FR-008 declares each
 object type's semantic IR construct; FR-009 admits segmented document ids; FR-010 gives every record key one owner; FR-011 adds the closed-union and graph object types; FR-012 requires a record key in the schema exactly where its construct requires the member; FR-013 declares an optional typed receiving role on each process step. FR-014 adds the `schedule` object type and an optional process `## Timers` table. Integration tests in

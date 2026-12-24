@@ -28,12 +28,12 @@ need exists.
 | ID | Criteria | Validation |
 |----|----------|------------|
 | StR-001-VC-1 | A Module activation against `filament-core` registers the contents this module declares. | Demonstration |
-| StR-001-VC-2 | Spec authors and agent generators can produce artifacts that validate against the skeletons and schemas this module ships. | Demonstration |
+| StR-001-VC-2 | Spec authors and agent generators can produce artifacts that validate against the templates and schemas this module ships. | Demonstration |
 | StR-001-VC-3 | Every business object type carries one typed structural contract that the downstream frontends (`agent-ix/quire-contract-ir#52`, `agent-ix/filament-core-data#36`) can consume read-only, so an entity and an enumeration are distinguishable to a consumer without reading the prose. | Demonstration |
 
 Satisfaction is judged by demonstrating the first two outcomes against a
 running `filament-core` instance with this module's manifest, and the third
-against the shipped schemas and skeletons read as fixtures.
+against the shipped schemas and templates read as fixtures.
 
 ## Dependencies
 

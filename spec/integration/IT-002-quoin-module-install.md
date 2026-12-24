@@ -34,7 +34,7 @@ records the module listing in that home and checks that the prior
 ## Inputs
 
 The module directory `spec_objects_business/` from this branch, containing
-`manifest.yaml`, `schemas/`, and `skeletons/`.
+`manifest.yaml`, `schemas/`, and `templates/`.
 
 ## Test Procedure
 

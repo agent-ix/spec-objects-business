@@ -94,7 +94,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-003 | Re-activation is a content-hash no-op | Integration | P1 | FR-001-AC-3 | 🚧 needs a running filament-core |
 | TC-004 | Every declared contribution appears in the registry tables | Integration | P1 | FR-001-AC-4 | 🚧 needs a running filament-core |
 | TC-005 | Module activation registers the declared contents | Demonstration | P2 | StR-001-VC-1 | 🚧 needs a running filament-core |
-| TC-006 | Generators produce valid artifacts from the shipped skeletons and schemas | Manual | P2 | StR-001-VC-2 | 🚧 |
+| TC-006 | Generators produce valid artifacts from the shipped templates and schemas | Manual | P2 | StR-001-VC-2 | 🚧 |
 | TC-011 | Every shipped schema declares the 2020-12 `$schema` and the `$id` matching its file name | Unit | P0 | FR-002-AC-2 | ✅ |
 | TC-012 | Shipped siblings, the npm-pinned grammar, and the four exact located-carrier references resolve offline, including the carrier's shared grammar references | Unit | P0 | FR-002-AC-3 | ✅ |
 | TC-013 | `make schemas-check` exits zero on the committed tree and non-zero naming a mutated schema | Integration | P1 | FR-002-AC-4 | ✅ |
@@ -106,7 +106,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-020 | The `semantic` block equals the nine admitted keys and `exports` equals every object type | Unit | P0 | FR-003-AC-1, FR-003-CON-1 | ✅ |
 | TC-021 | Every exported type's `data_schema` is the reference form | Unit | P0 | FR-003-AC-2 | ✅ |
 | TC-024 | `quire.Registry.load_from` lists every archetype | Integration | P0 | FR-003-AC-4 | ✅ |
-| TC-025 | `validate_document` on every skeleton reports no `semantic.*` load failure | Integration | P0 | FR-003-AC-4 | ✅ |
+| TC-025 | `validate_document` on every template reports no `semantic.*` load failure | Integration | P0 | FR-003-AC-4 | ✅ |
 | TC-026 | An unknown `semantic` key is refused by the loader; the refusal names the key or path | Integration | P1 | FR-003-AC-6 | ✅ refusal verified; the naming half is an expected failure blocked on quire-rs#221 |
 | TC-027 | `quoin module install path:` succeeds, lists the module, and the prior entry is restored | Manual | P1 | FR-003-AC-5 | 🚧 |
 | TC-030 | Each schema differs from every other in a required, forbidden, or item rule; none is `type: object` only | Unit | P0 | FR-004-AC-1 | ✅ |
@@ -122,30 +122,30 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-040 | No module schema redeclares a semantic-core model; every grammar item is a `$ref` to semantic-core | Unit | P1 | FR-004-CON-1 | ✅ |
 | TC-041 | Nested entity: local identity validates; `relations` and `owner` fail | Integration | P1 | FR-004-AC-11 | ✅ |
 | TC-042 | Each of the five operation-bearing role schemas validates `operationExpressions` entries; a bad `slot` or a missing `expression` fails; `Repository` refuses the key | Integration | P1 | FR-004-AC-12 | ✅ |
-| TC-050 | Every skeleton (every type plus three alternates) validates with no error | Integration | P0 | FR-005-AC-1 | ✅ |
-| TC-051 | Table and `sysml` skeletons extract to identical normalized fields. Both Order forms carry optional `lines` with multiplicity `0..*`. | Integration | P0 | FR-005-AC-2, FR-005-CON-2 | ✅ |
-| TC-052 | Under the skeleton bundle index every skeleton extracts with zero errors and zero unresolved tokens | Integration | P0 | FR-005-AC-3 | ✅ |
-| TC-053 | Availability states per skeleton (fields, clauses, operations) match the type's declared set | Integration | P1 | FR-005-AC-4 | ✅ |
+| TC-050 | Every template (every type plus three alternates) validates with no error | Integration | P0 | FR-005-AC-1 | ✅ |
+| TC-051 | Table and `sysml` templates extract to identical normalized fields. Both Order forms carry optional `lines` with multiplicity `0..*`. | Integration | P0 | FR-005-AC-2, FR-005-CON-2 | ✅ |
+| TC-052 | Under the template bundle index every template extracts with zero errors and zero unresolved tokens | Integration | P0 | FR-005-AC-3 | ✅ |
+| TC-053 | Availability states per template (fields, clauses, operations) match the type's declared set | Integration | P1 | FR-005-AC-4 | ✅ |
 | TC-054 | Every negative fixture fails with its `expect:` code under the module's bundle package and the twenty-six named cases, including the six FR-007 relationship negatives by name, exist | Integration | P0 | FR-005-AC-5 | ✅ |
-| TC-055 | Every skeleton's H2 set is asserted by the manifest and includes every required heading | Unit | P1 | FR-005-AC-6 | ✅ |
-| TC-056 | Every skeleton is placeholder-free with non-empty asserted sections | Unit | P2 | FR-005-AC-7 | ✅ |
+| TC-055 | Every template's H2 set is asserted by the manifest and includes every required heading | Unit | P1 | FR-005-AC-6 | ✅ |
+| TC-056 | Every template is placeholder-free with non-empty asserted sections | Unit | P2 | FR-005-AC-7 | ✅ |
 | TC-057 | A Properties section holding both a table and a fence is refused at the second form | Integration | P1 | FR-005-CON-2 | ✅ |
 | TC-058 | No corpus repository or vendored fixture is edited by the change (diff over the branch) | Inspection | P2 | FR-005-CON-1 | ✅ |
-| TC-059 | Skeleton titles are distinct `Identifier`s outside `KernelScalar`, and `object` equals `type` in every skeleton frontmatter | Unit | P1 | FR-005-AC-8 | ✅ |
+| TC-059 | Template titles are distinct `Identifier`s outside `KernelScalar`, and `object` equals `type` in every template frontmatter | Unit | P1 | FR-005-AC-8 | ✅ |
 | TC-070 | Quoin install roundtrip with state restore | Manual | P1 | IT-002-SC-01..IT-002-SC-06, FR-003-AC-5 | 🚧 needs a Quoin with the semantic installer |
 | TC-071 | The packed npm tarball contains `manifest.yaml` and a sibling `schemas/<Model>.json` per export | Integration | P1 | FR-002-AC-7 | ✅ |
 | TC-073 | `make schemas-check` names a stale committed schema with no emitted counterpart and writes nothing | Integration | P1 | FR-002-AC-9 | ✅ |
 | TC-080 | The `table_row` locators whose first column is a model-table key are exactly the seven FR-006 declares, with their sections, columns within the table's set, `required` flags, and `min_rows: 1` | Unit | P0 | FR-006-AC-1 | 🚧 update executable evidence for business #62 |
 | TC-088 | Every model-table locator declares `assert.optional_columns` — an explicit expected failure while `agent-ix/filament-core-service#31` is open | Unit | P1 | FR-006-CON-1 | 🚧 blocked on filament-core-service#31 |
-| TC-081 | Each model-table skeleton extracts one entry per row in order without errors. The OrderLifecycle `place` transition carries the qualified OrderPlaced target. | Integration | P0 | FR-006-AC-2 | ✅ Quire 0.67.1 |
+| TC-081 | Each model-table template extracts one entry per row in order without errors. The OrderLifecycle `place` transition carries the qualified OrderPlaced target. | Integration | P0 | FR-006-AC-2 | ✅ Quire 0.67.1 |
 | TC-082 | The declared-model fixture extracts supertypes, `abstract`, field presence, subsets, redefines, one operation frame with its `Modifies:`, `Creates:` and `Deletes:` lines, its `pre`/`post` lines, and the transition guard and emits | Integration | P0 | FR-006-AC-3 | ✅ |
 | TC-083 | Each model-table negative fixture fails with its `expect:` code and every declared model-table locator has one | Integration | P0 | FR-006-AC-4 | ✅ |
-| TC-084 | Every skeleton and fixture `filament` fence is valid Filament (qualified enum values, `present()` on `0..1` fields only, declared fields, names that state the check, invariants that hold in every state) and every `Emits`/`Consumes`/`Creates:`/`Deletes:` name resolves; mechanical check is `agent-ix/quire-spec-language#133` | Inspection | P1 | FR-006-AC-8 | ✅ |
+| TC-084 | Every template and fixture `filament` fence is valid Filament (qualified enum values, `present()` on `0..1` fields only, declared fields, names that state the check, invariants that hold in every state) and every `Emits`/`Consumes`/`Creates:`/`Deletes:` name resolves; mechanical check is `agent-ix/quire-spec-language#133` | Inspection | P1 | FR-006-AC-8 | ✅ |
 | TC-085 | The population fixture validates and extracts one member per `## Members` row with its type, plus the population's frontmatter `extent`; a repeated `Type` and the retired table with `Type` and `Extent` columns are refused | Integration | P0 | FR-006-AC-6 | ✅ |
 | TC-086 | The manifest declares `specializes` as a structural edge with inverse `generalizes`, admitted by every field-bearing type | Unit | P1 | FR-006-AC-7 | ✅ |
-| TC-087 | Skeleton clauses are `filament` with no advisory; no skeleton carries `ocl` or a model-section diagram, and its operation contract lines are `Pre:`/`Post:` (the `state_machine` skeleton writes a `Post:` line) | Integration | P1 | FR-006-AC-5 | ✅ |
+| TC-087 | Template clauses are `filament` with no advisory; no template carries `ocl` or a model-section diagram, and its operation contract lines are `Pre:`/`Post:` (the `state_machine` template writes a `Post:` line) | Integration | P1 | FR-006-AC-5 | ✅ |
 | TC-089 | `semantic.mappings` includes both relationship tokens. Only `domain`, `entity`, `aggregate_root`, `process` and `repository` declare the locator, admitting optional trailing `Source Multiplicity` with no `min_rows`. The registry covers every allowed verb with the declared category and inverse. | Unit | P0 | FR-007-AC-1 | ✅ |
-| TC-090 | Each skeleton table yields complete located rows. Both Order forms retain the `placed` row at `0..1` and its qualified target in `record.emits`. An explicit OrderLine source bound `1..1` survives alongside target `0..*` at the full row span. | Integration | P0 | FR-007-AC-2, FR-007-AC-9 | ✅ Quire 0.67.1 |
+| TC-090 | Each template table yields complete located rows. Both Order forms retain the `placed` row at `0..1` and its qualified target in `record.emits`. An explicit OrderLine source bound `1..1` survives alongside target `0..*` at the full row span. | Integration | P0 | FR-007-AC-2, FR-007-AC-9 | ✅ Quire 0.67.1 |
 | TC-091 | The entity relationships fixture validates and lowers every non-`specializes` entity verb, `composite` only for `contains` | Integration | P0 | FR-007-AC-3 | ✅ |
 | TC-092 | All five invalid row cases yield one `semantic.invalid-model-cell` at their row on both surfaces, the specific reason, unavailable relations, and no lowered relation. The malformed OrderLine source bound has reason `source-multiplicity` and the full source row span. The inverse-verb message names `aggregates` and `aggregate_root_001`. | Integration | P0 | FR-007-AC-4 | ✅ |
 | TC-093 | A header-only Relationships table validates and extracts `available` with empty `relations` | Integration | P0 | FR-007-AC-5 | ✅ |
@@ -156,31 +156,31 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-099 | The eleven declared kinds include the identity-free Population namespace with its Filament meaning and no construct member obligations | Unit | P0 | FR-008-AC-1 | ✅ |
 | TC-101 | Per kind, `references` name only roles an object type of the manifest carries, never `*` or a type name | Unit | P0 | FR-008-AC-3 | ✅ |
 | TC-103 | `ObjectFrontmatter.json` carries the segmented document id pattern; every object type references that frontmatter schema and has a required id locator without a second regex | Unit | P0 | FR-009-AC-1 | ✅ |
-| TC-104 | `ObjectFrontmatter.json` accepts underscore and QSpec style hyphenated ids, refuses malformed ids, every skeleton and fixture frontmatter validates, and a composed `FR` artifact with `object: enumeration` accepts `FR-271` | Integration | P0 | FR-009-AC-2 | ✅ |
-| TC-105 | Every skeleton validates with its current id and a well-formed hyphenated id, while a repeated hyphen is refused by its frontmatter schema | Integration | P0 | FR-009-AC-3 | ✅ |
+| TC-104 | `ObjectFrontmatter.json` accepts underscore and QSpec style hyphenated ids, refuses malformed ids, every template and fixture frontmatter validates, and a composed `FR` artifact with `object: enumeration` accepts `FR-271` | Integration | P0 | FR-009-AC-2 | ✅ |
+| TC-105 | Every template validates with its current id and a well-formed hyphenated id, while a repeated hyphen is refused by its frontmatter schema | Integration | P0 | FR-009-AC-3 | ✅ |
 | TC-111 | Every top-level key of every record schema is allowed for its own object type (`members` only on `aggregate_root` and `population`), none declares `owner` or `ubiquitous_language`, `Domain` declares `relations` and no `members`, `Process` declares `states` | Unit | P0 | FR-010-AC-1 | ✅ |
 | TC-112 | `Process` `states` validate and a value-less entry fails; `Domain` `relations` validate and `members` or `ubiquitous_language` fail | Unit | P0 | FR-010-AC-2 | ✅ |
-| TC-113 | The manifest names `record-sections`, `event` declares the optional `source` locator, and the event skeleton's inline aggregate artifact ID extracts as the qualified `record.source`. | Integration | P0 | FR-010-AC-3 | ✅ |
-| TC-114 | `nested_entity` `## Parent` stays a required prose locator and no skeleton authors `## Owner`, `## Extent`, `## Emits` or `## Persists` | Unit | P0 | FR-010-AC-4 | ✅ |
-| TC-115 | Both aggregate skeletons project the same `lines` membership row and carry required singleton OrderStatus and Money fields. The obsolete aggregate Members table is refused at its header. | Integration | P0 | FR-010-AC-5 | ✅ |
-| TC-116 | The `domain` skeleton validates and authors default-bound membership rows for Order, Customer, and OrderLifecycle. | Integration | P0 | FR-010-AC-6 | ✅ |
+| TC-113 | The manifest names `record-sections`, `event` declares the optional `source` locator, and the event template's inline aggregate artifact ID extracts as the qualified `record.source`. | Integration | P0 | FR-010-AC-3 | ✅ |
+| TC-114 | `nested_entity` `## Parent` stays a required prose locator and no template authors `## Owner`, `## Extent`, `## Emits` or `## Persists` | Unit | P0 | FR-010-AC-4 | ✅ |
+| TC-115 | Both aggregate templates project the same `lines` membership row and carry required singleton OrderStatus and Money fields. The obsolete aggregate Members table is refused at its header. | Integration | P0 | FR-010-AC-5 | ✅ |
+| TC-116 | The `domain` template validates and authors default-bound membership rows for Order, Customer, and OrderLifecycle. | Integration | P0 | FR-010-AC-6 | ✅ |
 | TC-125 | StateMachine validates an optional Identifier key. Quire extracts a documented `## State Field` value with its authored span and omits the key and span without the section. | Integration | P0 | FR-010-AC-8 | ✅ |
 | TC-106 | The manifest `roles:` registry declares `aggregate-member` and `composite-owner`, each with a description, and each type carries the roles its references admit | Unit | P0 | FR-008-AC-5 | ✅ |
 | TC-108 | `event`'s `construct:` declares `immutable: true`; every other of the ten kinds' `construct:` lacks the key | Unit | P0 | FR-008-AC-6 | ✅ |
 | TC-109 | Each QSpec FR-208 refusal this module's record schema can express fails validation, and the same record without the refused form passes: an operation on `ValueObject`/`Event`; a `clauses` key or a non-empty operation `pre`/`post` on `Repository`; a `fields`, `operations` or `clauses` key on `Domain`; and no `repository` or `domain` `allowed_links` admits `specializes` | Unit | P0 | FR-008-AC-7 | ✅ |
 | TC-110 | `entity` `references` admits `value_object`; `state_machine` `references` admits `entity` and `aggregate_root` | Unit | P0 | FR-007-AC-11 | ✅ |
 | TC-118 | The manifest exports `variant_set` and `graph` with their `allowed_links` and reference-form `data_schema` | Unit | P0 | FR-011-AC-1 | ✅ |
-| TC-119 | The `variants` locator declares the `Name`, `Payload`, `Description` table; the skeleton and fixture validate and the list form is refused | Integration | P0 | FR-011-AC-2 | ✅ |
-| TC-120 | The `graph` locator is a required mermaid block; the skeleton and fixture validate and prose alone is refused | Integration | P0 | FR-011-AC-3 | ✅ |
+| TC-119 | The `variants` locator declares the `Name`, `Payload`, `Description` table; the template and fixture validate and the list form is refused | Integration | P0 | FR-011-AC-2 | ✅ |
+| TC-120 | The `graph` locator is a required mermaid block; the template and fixture validate and prose alone is refused | Integration | P0 | FR-011-AC-3 | ✅ |
 | TC-121 | `VariantSet.json` and `Graph.json` accept the empty record, `clauses`, and (VariantSet) `variants`; both refuse `fields`, `operations`, `states` and `transitions` | Unit | P1 | FR-011-AC-4 | ✅ |
 | TC-122 | Every required schema key is a member its construct requires, and the five constructs' keys stay required | Unit | P0 | FR-012-AC-1, FR-012-CON-1 | ✅ |
-| TC-123 | A skeleton missing a required member is refused as `semantic.record-invalid` naming that property. The strict indexed bundle validates intact and refuses each aggregate mutation. A state machine whose Operations holds only subsections validates. | Integration | P0 | FR-012-AC-2, FR-012-AC-3 | ✅ |
+| TC-123 | A template missing a required member is refused as `semantic.record-invalid` naming that property. The strict indexed bundle validates intact and refuses each aggregate mutation. A state machine whose Operations holds only subsections validates. | Integration | P0 | FR-012-AC-2, FR-012-AC-3 | ✅ |
 | TC-124 | A process receiver resolves to an imported `RoleSpec`; absent and empty receiver values remain valid, and wrong-kind or missing targets are refused | Integration | P0 | FR-013-AC-2..FR-013-AC-5 | ✅ Quire 0.67.1 |
 | TC-075 | Every object type ships a typed schema a fixture reader can consume; an entity and an enumeration record are distinguishable by schema alone | Demonstration | P2 | StR-001-VC-3 | ✅ |
 | TC-127 | The manifest exports `schedule` with its three edges, a `section_body` locator per typed value, and an optional `Timers` section on `process` | Unit | P0 | FR-014-AC-1, FR-014-AC-5, FR-014-CON-3 | ✅ |
 | TC-128 | `Schedule.json` admits each time basis with its required values and refuses a broken typed value, relation count or timing invariant | Unit | P0 | FR-014-AC-2, FR-014-AC-3, FR-014-CON-1 | ✅ |
 | TC-129 | `Process.json` admits optional `timers` whose value matches its kind, refuses a wrong kind, value or column, and still admits a process without timers | Unit | P0 | FR-014-AC-4, FR-014-CON-2 | ✅ |
-| TC-130 | The schedule skeleton, the elapsed-from-event fixture and the timers fixture validate and extract their typed values, relations and timer rows | Integration | P0 | FR-014-AC-4, FR-014-AC-6 | 🚧 the documents pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5); the pytest row awaits a run with the quire wheel |
+| TC-130 | The schedule template, the elapsed-from-event fixture and the timers fixture validate and extract their typed values, relations and timer rows | Integration | P0 | FR-014-AC-4, FR-014-AC-6 | 🚧 the documents pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5); the pytest row awaits a run with the quire wheel |
 | TC-131 | The manifest lists its two module dependencies, and Quire loading the module with only those leaves no unknown edge type and only the three co-installed link targets unresolved | Integration | P0 | FR-003-AC-7 | ✅ |
 | TC-132 | A process with an accountable role, a trigger and a hand-off test validates and extracts each part, and a process without them validates unchanged | Integration | P0 | FR-015-AC-1, FR-015-AC-4, FR-015-CON-1 | ✅ |
 | TC-133 | An owner that is not a role or does not exist, a second owner, and a used system of another type are refused | Integration | P0 | FR-015-AC-2, FR-015-AC-3 | ✅ |
@@ -192,7 +192,7 @@ Since 2026-12-20 the tests are Rust (`cargo test`) and every row that names
 Quire runs the Quire CLI FR-005 Inputs pins (`tools/package.json`, installed by
 `make modules`) over the fixture corpus in `tests/fixtures/`: `corpus` runs
 `quire validate --okf --strict` over `valid/` and each `invalid/<case>/`,
-`skeletons` covers the shipped skeletons, and `records` checks
+`templates` covers the shipped templates, and `records` checks
 `quire extract --semantic`. The suite **fails** rather than skips when the CLI
 is absent, so no row here can be reported green without the engine under
 test. Rows that validated hand-built records against the schemas with Python

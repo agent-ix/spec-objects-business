@@ -4,7 +4,7 @@ title: "NightlyFulfilmentSweep"
 type: schedule
 object: schedule
 ---
-<!-- schedule authoring skeleton (spec-objects-business). Contract:
+<!-- schedule authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: schedule, object: schedule.
      - A schedule states timing intent for one process. Whether a run
        happened stays in the tool that ran it; record no run history here.

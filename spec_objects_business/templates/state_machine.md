@@ -4,7 +4,7 @@ title: "OrderLifecycle"
 type: state_machine
 object: state_machine
 ---
-<!-- state_machine authoring skeleton (spec-objects-business). Contract:
+<!-- state_machine authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: state_machine, object: state_machine.
      - "## Properties" (H2): the machine's context fields, in the same typed
        table form every other type uses.

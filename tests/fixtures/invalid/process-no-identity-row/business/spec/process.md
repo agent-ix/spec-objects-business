@@ -4,7 +4,7 @@ title: "OrderFulfilment"
 type: process
 object: process
 ---
-<!-- process authoring skeleton (spec-objects-business). Contract:
+<!-- process authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: process, object: process.
      - "## Properties" (H2): the process's typed fields; at least one carries
        `identity` — the correlation key that ties every step to one run.

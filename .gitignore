@@ -7,4 +7,4 @@ target/
 # truth is the inner spec_* dir). Never committed.
 /manifest.yaml
 /schemas/
-/skeletons/
+/templates/
