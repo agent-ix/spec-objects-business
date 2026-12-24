@@ -1,0 +1,27 @@
+name: Release native declarations
+
+# Build and check the Rust, TypeScript and Python packages of one published
+# module release, and keep them as a workflow artifact. Nothing is published.
+#
+# Manual only. Never on push, pull request, commit, or merge. Start it on the
+# commit that the release was published from.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Published module release, X.Y.Z"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    uses: agent-ix/nodejs-actions/.github/workflows/release-native-declarations.yml@main
+    with:
+      version: ${{ inputs.version }}
+      # FCD_REV of the Makefile, and the tool versions that commit requires.
+      fcd_revision: ced6fc616ac2394c6494105d583f9f4e2d4e3c92
+      node_version: "26"
+      pnpm_version: "12.30.1"
+      poetry_version: "2.5.1"

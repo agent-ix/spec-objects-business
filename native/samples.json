@@ -1,0 +1,233 @@
+{
+  "aggregate_root": {
+    "fields": [
+      {
+        "name": "order_id",
+        "type": {
+          "target": {
+            "kind": "KernelScalar",
+            "value": "UUID"
+          }
+        },
+        "identity": true
+      }
+    ],
+    "clauses": [
+      {
+        "language": "filament",
+        "clauseId": "invariant"
+      }
+    ]
+  },
+  "domain": {
+    "vocabulary": [
+      {
+        "term": "Order",
+        "doc": "A purchase."
+      },
+      {
+        "term": "Invoice",
+        "doc": "A bill."
+      }
+    ]
+  },
+  "entity": {
+    "fields": [
+      {
+        "name": "customer_id",
+        "type": {
+          "target": {
+            "kind": "KernelScalar",
+            "value": "UUID"
+          },
+          "multiplicity": {
+            "lower": 1,
+            "upper": 1,
+            "ordered": false,
+            "unique": false
+          }
+        },
+        "identity": true
+      }
+    ]
+  },
+  "enumeration": {
+    "values": [
+      {
+        "value": "Draft"
+      },
+      {
+        "value": "Placed"
+      }
+    ]
+  },
+  "event": {
+    "fields": [
+      {
+        "name": "occurred",
+        "type": {
+          "target": {
+            "kind": "KernelScalar",
+            "value": "Timestamp"
+          }
+        }
+      }
+    ]
+  },
+  "graph": {
+    "clauses": [
+      {
+        "language": "ocl",
+        "clauseId": "reachable"
+      }
+    ]
+  },
+  "nested_entity": {
+    "fields": [
+      {
+        "name": "line_id",
+        "type": {
+          "target": {
+            "kind": "KernelScalar",
+            "value": "Integer"
+          }
+        },
+        "identity": true
+      }
+    ]
+  },
+  "population": {
+    "extent": "open",
+    "members": [
+      {
+        "type": {
+          "target": {
+            "kind": "SemanticId",
+            "value": "ix://acme/shop/Order"
+          }
+        }
+      }
+    ]
+  },
+  "process": {
+    "fields": [
+      {
+        "name": "process_id",
+        "type": {
+          "target": {
+            "kind": "KernelScalar",
+            "value": "UUID"
+          }
+        },
+        "identity": true
+      }
+    ]
+  },
+  "repository": {
+    "operations": [
+      {
+        "name": "find",
+        "params": []
+      }
+    ]
+  },
+  "state_machine": {
+    "operations": [
+      {
+        "name": "submit",
+        "params": []
+      }
+    ]
+  },
+  "value_object": {
+    "fields": [
+      {
+        "name": "name",
+        "type": {
+          "target": {
+            "kind": "KernelScalar",
+            "value": "String"
+          }
+        },
+        "nullable": true,
+        "default": {
+          "kind": "semantic",
+          "value": "unnamed"
+        },
+        "doc": "The display name."
+      }
+    ]
+  },
+  "variant_set": {
+    "variants": [
+      {
+        "name": "Created"
+      },
+      {
+        "name": "Paid",
+        "description": "Settled"
+      }
+    ]
+  },
+  "schedule": {
+    "time_basis": "local-recurrence",
+    "rrule": "FREQ=DAILY;BYHOUR=2;BYMINUTE=0",
+    "time_zone": "Europe/Paris",
+    "expected_output": "A summary of the stalled runs",
+    "on_delay": "Run when the window reopens",
+    "relations": [
+      {
+        "name": "sweeps",
+        "verb": "schedules_process",
+        "category": "behavioral",
+        "target": "ix://example-org/example-kb/process_001",
+        "sourceMultiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        },
+        "sourceSpan": {
+          "sourceIdentity": "ix://example-org/example-kb/spec",
+          "path": "spec/schedule.md",
+          "startLine": 1,
+          "startColumn": 1,
+          "endLine": 1,
+          "endColumn": 80
+        }
+      },
+      {
+        "name": "owner",
+        "verb": "owned_by_role",
+        "category": "governance",
+        "target": "ix://example-org/example-kb/ROLE-001",
+        "sourceMultiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        },
+        "multiplicity": {
+          "lower": 1,
+          "upper": 1,
+          "ordered": false,
+          "unique": false
+        },
+        "sourceSpan": {
+          "sourceIdentity": "ix://example-org/example-kb/spec",
+          "path": "spec/schedule.md",
+          "startLine": 2,
+          "startColumn": 1,
+          "endLine": 2,
+          "endColumn": 80
+        }
+      }
+    ]
+  }
+}
