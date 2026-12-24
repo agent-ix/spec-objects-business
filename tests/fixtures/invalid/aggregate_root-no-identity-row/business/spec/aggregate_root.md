@@ -4,7 +4,7 @@ title: "Order"
 type: aggregate_root
 object: aggregate_root
 ---
-<!-- aggregate_root authoring skeleton (spec-objects-business). Contract:
+<!-- aggregate_root authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: aggregate_root, object: aggregate_root.
      - "## Properties" (H2): the root's own typed fields, at least one
        carrying `identity`.

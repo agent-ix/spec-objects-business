@@ -30,7 +30,7 @@ declares a union or a graph type.
 
 - Object types `variant_set` and `graph`, exported from `semantic.exports`.
 - Schemas `VariantSet.json`, `VariantDecl.json` and `Graph.json`.
-- Skeletons `variant_set.md` and `graph.md`.
+- Templates `variant_set.md` and `graph.md`.
 
 ## Behavior
 
@@ -41,18 +41,18 @@ declares a union or a graph type.
 - `VariantSet` SHALL be the sealed record `{ variants?: VariantDecl[], clauses?: ClauseRef[] }`, which admits no `fields`, `operations`, `states` or `transitions`.
 - `Graph` SHALL be the sealed record `{ clauses?: ClauseRef[] }`, which admits no `fields`, `operations`, `states` or `transitions`.
 - `VariantDecl` SHALL be the sealed record `{ name: Identifier, payload?: SemanticId, description?: string }`; a table cell reads a `SemanticId`, not a `TypeRef` object.
-- Neither skeleton SHALL author an `## Invariants` section, and neither type declares an `invariants` locator; `clauses` is a record key for hand-built records only, as for `enumeration`.
+- Neither template SHALL author an `## Invariants` section, and neither type declares an `invariants` locator; `clauses` is a record key for hand-built records only, as for `enumeration`.
 - The `variants` key SHALL be filled from the `## Variants` table by the module-wide `record-sections` mapping (FR-010, quoin FR-121); its `Name`, `Payload` and `Description` headers are the `VariantDecl` property names that mapping matches. `Graph` has no graph-valued record key: the `## Graph` fence is read by this manifest's `graph` locator only.
 - Neither type declares a `construct:`: the FR-142 core vocabulary has no union or partial-order shape ([FR-008](./FR-008-construct-declarations.md)).
-- The engine does not check that a `Payload` resolves beyond the bundle target rules, that the diagram is acyclic, or that the fence holds exactly one diagram of `flowchart` or `graph` kind; the skeletons state these as rules for the author.
+- The engine does not check that a `Payload` resolves beyond the bundle target rules, that the diagram is acyclic, or that the fence holds exactly one diagram of `flowchart` or `graph` kind; the templates state these as rules for the author.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-011-AC-1 | `semantic.exports` names `variant_set` and `graph`; `variant_set` admits `references` to exactly `enumeration`, `value_object` and `variant_set`; `graph` admits `references` to exactly `entity`, `aggregate_root`, `value_object`, `enumeration`, `event`, `process` and `graph`, and no other verb; each has a reference-form `data_schema`. | Test |
-| FR-011-AC-2 | The `variants` locator is required with the columns `Name`, `Payload`, `Description` and `min_rows: 1`; the `variant_set` skeleton and positive fixture validate; the list-form fixture is refused as a missing `variants`. | Test |
-| FR-011-AC-3 | The `graph` locator is a required `code_block` with language `mermaid` and the `graph` type declares no `states` locator; the `graph` skeleton and positive fixture validate; the prose-only fixture is refused as a missing `graph`. | Test |
+| FR-011-AC-2 | The `variants` locator is required with the columns `Name`, `Payload`, `Description` and `min_rows: 1`; the `variant_set` template and positive fixture validate; the list-form fixture is refused as a missing `variants`. | Test |
+| FR-011-AC-3 | The `graph` locator is a required `code_block` with language `mermaid` and the `graph` type declares no `states` locator; the `graph` template and positive fixture validate; the prose-only fixture is refused as a missing `graph`. | Test |
 | FR-011-AC-4 | `VariantSet.json` and `Graph.json` accept the empty record and a `clauses` list; `VariantSet.json` accepts `variants` with and without a `payload` and `description`, and refuses a variant without a `name`, a non-identifier `name` and a `TypeRef` object `payload`; both refuse `fields`, `operations`, `states` and `transitions`; `Graph.json` refuses `variants`. | Test |
 
 ## Dependencies

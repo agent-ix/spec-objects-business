@@ -24,7 +24,7 @@ const KERNEL_SCALARS: [&str; 9] = [
     "JsonObject",
 ];
 
-/// The object types that ship a skeleton, and those with a SysML alternate.
+/// The object types that ship a template, and those with a SysML alternate.
 const TYPES: [&str; 14] = [
     "domain",
     "entity",
@@ -196,7 +196,7 @@ fn names(values: &Value, key: &str) -> Vec<String> {
 
 /// Implements: FR-005-AC-3, FR-005-AC-4.
 #[test]
-fn every_skeleton_extracts_clean_with_its_availability_and_bundle_targets() {
+fn every_template_extracts_clean_with_its_availability_and_bundle_targets() {
     let field_bearing = [
         "entity",
         "nested_entity",
@@ -237,22 +237,22 @@ fn every_skeleton_extracts_clean_with_its_availability_and_bundle_targets() {
 
 #[test]
 #[trace("FR-005-AC-2", "FR-005-CON-2", "FR-007-AC-2")]
-fn table_and_sysml_skeletons_extract_identical_fields_and_relationships() {
-    let skeletons = root().join("spec_objects_business/skeletons");
+fn table_and_sysml_templates_extract_identical_fields_and_relationships() {
+    let templates = root().join("spec_objects_business/templates");
     for name in ALTERNATES {
         let document = format!("{name}.md");
-        let alternate = skeletons.join(format!("{name}.sysml.md"));
+        let alternate = templates.join(format!("{name}.sysml.md"));
         let table = record(&document);
         let corpus = scratch(&format!("sysml-{name}"));
         copy_tree(&fixtures().join("valid"), &corpus);
-        fs::copy(&alternate, corpus.join(spec(&document))).expect("swap in the sysml skeleton");
+        fs::copy(&alternate, corpus.join(spec(&document))).expect("swap in the sysml template");
         let fence = clean(extract_semantic(&corpus, &spec(&document)), name);
         let _ = fs::remove_dir_all(&corpus);
         assert_eq!(table["fieldsForm"], json!("table"), "{name}");
         assert_eq!(fence["fieldsForm"], json!("fence"), "{name}");
         assert_eq!(table["fields"], fence["fields"], "{name}");
         if ["entity", "aggregate_root"].contains(&name) {
-            let alternate_text = fs::read_to_string(&alternate).expect("sysml skeleton");
+            let alternate_text = fs::read_to_string(&alternate).expect("sysml template");
             assert_eq!(
                 fence["availability"]["relations"]["state"],
                 json!("available"),
@@ -419,7 +419,7 @@ fn the_declared_model_fixture_extracts_every_mapping_feature() {
 
 /// Implements: FR-006-AC-5.
 #[test]
-fn skeleton_clauses_are_one_filament_fence_each() {
+fn template_clauses_are_one_filament_fence_each() {
     for name in TYPES {
         let document = format!("{name}.md");
         let text = source(&document);
@@ -706,8 +706,8 @@ fn schedules_and_timers_extract_their_typed_values() {
             .collect()
     };
     let process = format!("{BUNDLE}/process_001");
-    let skeleton = record("schedule.md");
-    let mut values = skeleton["record"].clone();
+    let template = record("schedule.md");
+    let mut values = template["record"].clone();
     values.as_object_mut().expect("record").remove("relations");
     assert_eq!(
         values,
@@ -720,7 +720,7 @@ fn schedules_and_timers_extract_their_typed_values() {
         })
     );
     assert_eq!(
-        edges(&skeleton),
+        edges(&template),
         [
             ("schedules_process".into(), process.clone()),
             ("owned_by_role".into(), ROLE.into())

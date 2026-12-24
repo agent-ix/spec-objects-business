@@ -4,7 +4,7 @@ title: "OrderLine"
 type: nested_entity
 object: nested_entity
 ---
-<!-- nested_entity authoring skeleton (spec-objects-business). Contract:
+<!-- nested_entity authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: nested_entity, object: nested_entity.
      - "## Properties" (H2): typed fields; at least one carries `identity`,
        and that identity is local to the owner — a rule the schema cannot

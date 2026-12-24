@@ -4,7 +4,7 @@ title: "CausalControlGraph"
 type: graph
 object: graph
 ---
-<!-- graph authoring skeleton (spec-objects-business). Contract:
+<!-- graph authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: graph, object: graph.
      - "## Graph" (H2, required): one `mermaid` fence holding a `flowchart`
        or `graph` diagram. Nodes are the graph's elements; an edge `A --> B`
