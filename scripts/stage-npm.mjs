@@ -16,7 +16,7 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { join, dirname, resolve } from "node:path";
+import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,12 +42,11 @@ const PAYLOAD = ["manifest.yaml", "schemas", "skeletons"];
 // `quire validate` in this repo fails with "no archetype registered".
 // `--if-dependency` (the `prepare` script): npm runs `prepare` for a git dependency,
 // which has no `prepack`, so a `git+https://...#vX.Y.Z` install gets the payload staged.
-// A plain `npm ci` in this repository runs it too, with INIT_CWD set to this directory;
-// that stages nothing, because staged copies at the root make quire find a second module.
-if (
-  process.argv.includes("--if-dependency") &&
-  resolve(process.env.INIT_CWD ?? "") === resolve(root)
-) {
+// npm sets npm_package_resolved only then. A local `npm ci` or `npm install` in this
+// repository, from any directory, runs `prepare` too and stages nothing, because staged
+// copies at the root make quire find a second module.
+const asDependency = process.argv.includes("--if-dependency");
+if (asDependency && !process.env.npm_package_resolved) {
   process.exit(0);
 }
 
@@ -69,6 +68,11 @@ for (const item of PAYLOAD) {
   rmSync(to, { recursive: true, force: true });
   cpSync(from, to, { recursive: true });
   console.log(`stage-npm: ${inner}/${item} -> ${item}`);
+}
+
+// A dependency install keeps the version the tag carries in package.json.
+if (asDependency) {
+  process.exit(0);
 }
 
 // Version sync: when packing from a CI tag (vX.Y.Z), stamp package.json so the
