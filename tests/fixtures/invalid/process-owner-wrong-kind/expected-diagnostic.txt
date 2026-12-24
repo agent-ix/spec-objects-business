@@ -1,0 +1,1 @@
+satisfies no allowed_links token of `accountable_to` for object type process

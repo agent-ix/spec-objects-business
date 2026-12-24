@@ -54,7 +54,7 @@ build.
 - If `node` is older than 20 or `tsp` is not resolvable, then the generator SHALL exit non-zero naming the required Node version or the missing binary.
 - In `--check` mode the generator SHALL write no file under `spec_objects_business/schemas/`.
 - Every emitted schema SHALL declare `$schema: https://json-schema.org/draft/2020-12/schema` and `$id: https://schemas.agent-ix.org/agent-ix/spec-objects-business/<Model>.json`.
-- Each emitted `$ref` SHALL name a shipped sibling or the npm-pinned semantic-core grammar, except for the four relationship item references in FR-007. Those four SHALL name the exact `https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json` carrier.
+- Each emitted `$ref` SHALL name a shipped sibling or the npm-pinned semantic-core grammar, except for the six relationship item references in FR-007. Those six SHALL name the exact `https://schemas.agent-ix.org/semantic-core/0.5.0/RelationDecl.json` carrier.
 - `make schemas-check` SHALL run the generator with `--check`.
 - `make lint` SHALL run `make schemas-check`, so a `typespec/` edit that was never regenerated fails before push rather than at review.
 - If any emitted file differs from the committed output, or a committed file under `spec_objects_business/schemas/` is stale (it has no emitted counterpart in this run), then the check SHALL exit non-zero naming each such file.

@@ -15,6 +15,8 @@ object: process
        use `## Steps` with an optional `Receiver` RoleSpec SemanticId column
        after `Emits` (requires Quire engine 0.63.2 or later). Kind is one
        of command, event, decision, compensation, wait.
+     - "## Trigger" and "## Hand-off test" (H2, optional): what starts a run,
+       and what someone new must be able to do before the process is theirs.
      - "## States" (H2, optional): a `| State | Description |` table.
      - Only the declared tables belong under Workflow and States; a diagram
        or list there is refused.
@@ -97,7 +99,8 @@ the run compensates.
 
 <!-- Add an `emits` row with the event artifact ID and multiplicity when the
      process declares an emitted event. Use the Workflow `Emits` cell for the
-     event emitted by a particular step. -->
+     event emitted by a particular step. Add one `accountable_to` row for the
+     role that answers for the process, and a `uses` row for each system. -->
 
 | Name | Verb | Target | Multiplicity |
 |---|---|---|---|

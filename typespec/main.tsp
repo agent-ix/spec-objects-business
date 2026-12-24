@@ -318,8 +318,15 @@ model StateMachine {
 
 /**
  * A business process. Its `fields` carry the correlation key, so at least one
- * is an identity field. `relations` is forbidden by the seal.
+ * is an identity field. Its `relations` carry at most one `accountable_to`
+ * edge (to a `RoleSpec`), so a process has one owner (FR-015).
  */
+@extension(
+  "allOf",
+  #[
+    #{ properties: #{ relations: #{ contains: accountableToEdge, minContains: 0, maxContains: 1 } } }
+  ]
+)
 model Process {
   @minItems(1)
   @contains(IdentityField)
@@ -333,6 +340,9 @@ model Process {
   operations?: OperationDecl[];
   operationExpressions?: OperationExpression[];
   emits?: SemanticId[];
+
+  @extension("items", locatedRelationItems)
+  relations?: RelationDecl[];
   ...Record<never>;
 }
 
@@ -413,6 +423,7 @@ const isoDateTimeBody = "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?::[0-9]{2
 const schedulesProcessEdge = #{ properties: #{ verb: #{ `const`: "schedules_process" } }, required: #["verb"] };
 const ownedByRoleEdge = #{ properties: #{ verb: #{ `const`: "owned_by_role" } }, required: #["verb"] };
 const anchoredOnEdge = #{ properties: #{ verb: #{ `const`: "anchored_on" } }, required: #["verb"] };
+const accountableToEdge = #{ properties: #{ verb: #{ `const`: "accountable_to" } }, required: #["verb"] };
 
 /** What a schedule's timing is measured from. */
 enum TimeBasis {

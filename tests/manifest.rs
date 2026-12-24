@@ -18,7 +18,7 @@ const DEPENDS_ON: &str = "depends_on:\n\
 semantic:\n";
 
 /// Link targets declared by a module that depends on this one.
-const CO_INSTALLED: [&str; 2] = ["action", "data_schema"];
+const CO_INSTALLED: [&str; 3] = ["action", "data_schema", "governed_asset"];
 
 #[test]
 #[trace("FR-003-AC-7")]

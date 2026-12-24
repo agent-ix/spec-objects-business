@@ -66,6 +66,9 @@ edge_types:
   schedules_process: { description: "A schedule states the timing intent of the target process.", category: behavioral }
   owned_by_role: { description: "The role accountable for a schedule.", category: governance }
   anchored_on: { description: "The event an elapsed-from-event schedule counts from.", category: behavioral }
+  # Declared as spec-objects-governance declares it.
+  accountable_to: { description: "Governance relationship accountable_to.", category: governance }
+  uses: { description: "Source uses the target capability/module.", category: dependency, inverse: used_by }
   carries: { description: "Channel/event carries a payload type.", category: dataflow }
   persists: { description: "Repository persists an aggregate/entity.", category: dependency }
   owns: { description: "Entity owns a state machine.", category: dependency }
@@ -435,6 +438,8 @@ object_types:
     reads: [aggregate_root, entity]
     writes: [aggregate_root, entity]
     operates_on: [domain-object]
+    accountable_to: [RoleSpec]
+    uses: [governed_asset]
   data_schema:
     schema: schemas/Process.json
   body_extraction:
@@ -478,6 +483,15 @@ object_types:
           assert:
             columns: [State, Description]
             min_rows: 1
+        # FR-015: what starts a run, and how someone new shows they can do it.
+        trigger:
+          from: section_body
+          after_heading: Trigger
+          required: false
+        handoff_test:
+          from: section_body
+          after_heading: Hand-off test
+          required: false
         specification:
           from: section_body
           after_heading: Specification
