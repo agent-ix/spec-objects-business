@@ -94,7 +94,7 @@ fields for a composite key.
 | FR-004-AC-2 | An entity record with one identity field validates against `Entity.json`; the same record with the identity flag removed fails; a record with no `fields` fails. | Test |
 | FR-004-AC-3 | A value-object record without identity fields validates against `ValueObject.json`; the same record with one identity field fails; a record carrying `relations` fails. | Test |
 | FR-004-AC-4 | An aggregate-root record with an identity field and one clause validates; the same record without `clauses` fails. | Test |
-| FR-004-AC-5 | The authored Event skeleton validates through Quire. An event schema accepts a field with the tagged `Timestamp` kernel scalar and no identity field. It refuses records whose fields carry no such target, records with an identity field, and records with `operations`. | Test |
+| FR-004-AC-5 | The authored Event template validates through Quire. An event schema accepts a field with the tagged `Timestamp` kernel scalar and no identity field. It refuses records whose fields carry no such target, records with an identity field, and records with `operations`. | Test |
 | FR-004-AC-6 | A repository record with one operation and no fields validates; a record with `fields` fails; a record with an empty `operations` array fails. | Test |
 | FR-004-AC-7 | A state-machine record with one operation validates, with `states` and `transitions` accepted when present; a transition missing `trigger` fails; a transition carrying a `guardExpression` expression record validates, and a transition carrying both `guard` and `guardExpression` fails; one whose expression lacks `text` or has a `kind` other than `expression` fails. | Test |
 | FR-004-AC-8 | A process record with an identity field validates, with `steps` and `emits` accepted when present; a step whose `kind` is outside `StepKind` fails. | Test |
@@ -107,4 +107,4 @@ fields for a composite key.
 
 - **Upstream**: semantic-core FR-031 (`ix://agent-ix/filament-core-data/FR-031`)
 - **Build**: [FR-002](./FR-002-emitted-json-schemas.md) emits these models
-- **Downstream**: [FR-005](./FR-005-executable-skeletons.md); `agent-ix/quire-contract-ir#52` and `agent-ix/filament-core-data#36` read these schemas as fixtures
+- **Downstream**: [FR-005](./FR-005-executable-templates.md); `agent-ix/quire-contract-ir#52` and `agent-ix/filament-core-data#36` read these schemas as fixtures

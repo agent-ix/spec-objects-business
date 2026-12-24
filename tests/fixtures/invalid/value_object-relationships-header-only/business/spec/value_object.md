@@ -4,7 +4,7 @@ title: "Money"
 type: value_object
 object: value_object
 ---
-<!-- value_object authoring skeleton (spec-objects-business). Contract:
+<!-- value_object authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: value_object, object: value_object.
      - "## Properties" (H2, required): the immutable components of the value,
        header exactly `Field | Type | Multiplicity | Constraints`. A value

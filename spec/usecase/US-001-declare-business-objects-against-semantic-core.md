@@ -33,9 +33,9 @@ module is the first read-only fixture source for the downstream frontends
 These examples clarify the maintainer's expectations. They are illustrative
 only, not test cases and not verification criteria.
 
-### US-001-EX-1: An entity skeleton extracts to typed fields
+### US-001-EX-1: An entity template extracts to typed fields
 
-- **Given** the `entity` skeleton with a `| Field | Type | Multiplicity | Constraints |` table
+- **Given** the `entity` template with a `| Field | Type | Multiplicity | Constraints |` table
 - **When** Quire extracts it under this module
 - **Then** the record carries one `FieldDecl` per row, the identity row is flagged, and the record validates against the shipped `Entity.json`
 
@@ -55,7 +55,7 @@ only, not test cases and not verification criteria.
 
 Approaches discussed: hand-authoring one JSON Schema per type; generating the
 schemas from a TypeSpec package that imports `@agent-ix/semantic-core`;
-deriving the schemas from the skeletons. Only the TypeSpec route keeps one
+deriving the schemas from the templates. Only the TypeSpec route keeps one
 source for the grammar and its vocabulary; it is the route the authoring
 contract on the ticket already names.
 
@@ -70,7 +70,7 @@ functional and non-functional requirements.
 
 Upstream: semantic-core on GitHub Packages, the module-manifest schema
 with the `semantic` block, Quire with `extract_semantic`. Downstream: the
-frontends that read this module's skeletons as fixtures.
+frontends that read this module's templates as fixtures.
 
 ## Priority and Risk (Informative)
 
@@ -91,4 +91,4 @@ Traces to [StR-001](../stakeholder/StR-001-module-activation.md); implemented
 by [FR-002](../functional/FR-002-emitted-json-schemas.md),
 [FR-003](../functional/FR-003-semantic-manifest-contract.md),
 [FR-004](../functional/FR-004-role-schemas.md), and
-[FR-005](../functional/FR-005-executable-skeletons.md).
+[FR-005](../functional/FR-005-executable-templates.md).

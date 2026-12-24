@@ -4,7 +4,7 @@ title: "DiagnosticCause"
 type: variant_set
 object: variant_set
 ---
-<!-- variant_set authoring skeleton (spec-objects-business). Contract:
+<!-- variant_set authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: variant_set, object: variant_set.
      - "## Variants" (H2, required): a `| Name | Payload | Description |`
        table with at least one row, read into the record's `variants`. The

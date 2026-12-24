@@ -4,7 +4,7 @@ title: "OrderRepository"
 type: repository
 object: repository
 ---
-<!-- repository authoring skeleton (spec-objects-business). Contract:
+<!-- repository authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: repository, object: repository.
      - "## Operations" (H2, required): one `### <name>` per operation, an
        optional `| Param | Type | Multiplicity | Constraints |` table, and a

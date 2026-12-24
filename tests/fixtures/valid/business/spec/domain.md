@@ -4,7 +4,7 @@ title: "OrderManagement"
 type: domain
 object: domain
 ---
-<!-- domain authoring skeleton (spec-objects-business). Fill every section with
+<!-- domain authoring template (spec-objects-business). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: domain, object: domain.
      - "## Bounded Context" (H2, required): the context boundary and what it

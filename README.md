@@ -15,7 +15,7 @@ key. Earlier engines reject this manifest. Quire applies
 standalone JSON schemas describe closed declaration payloads. Quire combines
 them with the shared fields when validating documents.
 
-The [enumeration skeleton](spec_objects_business/skeletons/enumeration.md)
+The [enumeration template](spec_objects_business/templates/enumeration.md)
 shows three optional frontmatter fields.
 
 ```yaml
@@ -46,7 +46,7 @@ See https://github.com/agent-ix/quire-cli#install for details.
 ## Install this module via npm
 
 This module is also published as a config-only npm package: `@agent-ix/spec-objects-business`.
-The package root **is** the Filament module (`manifest.yaml` + schemas/skeletons),
+The package root **is** the Filament module (`manifest.yaml` + schemas/templates),
 so it works directly as a `--module` target or via quoin's `package:` source.
 
 ```bash
@@ -82,7 +82,7 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-busines
 To bind a state machine to the property that holds its current state, add a
 `## State Field` section. Put one property name on its own line in backticks.
 Name a field the machine declares in `## Properties` or an effective inherited
-field. For the OrderLifecycle skeleton, use `` `current_state` ``. Omit the
+field. For the OrderLifecycle template, use `` `current_state` ``. Omit the
 section for an unbound machine.
 
 ### Process handoff receivers
@@ -114,7 +114,7 @@ See [quoin](https://github.com/agent-ix/quoin).
 ### With quire-cli directly
 
 ```bash
-# Emit an authoring skeleton for a given kind
+# Emit an authoring template for a given kind
 quire schema domain --module ./spec_objects_business
 
 # Validate Markdown spec artifacts against the module
@@ -137,7 +137,7 @@ See [quire-cli usage instructions](https://github.com/agent-ix/quire-cli#usage-i
 - `spec_objects_business/manifest.yaml` is written by hand: the semantic
   block, the fourteen exported object types, the edge types, allowed links,
   construct declarations and Markdown extraction locators.
-- `spec_objects_business/skeletons/` contains one starter Markdown artifact
+- `spec_objects_business/templates/` contains one starter Markdown artifact
   per exported type, plus a `<type>.sysml.md` alternate Properties form for
   `entity`, `value_object` and `aggregate_root`.
 
@@ -165,9 +165,9 @@ make pack           # npm pack --dry-run
 synthetic Business and Process corpus in `valid/` with
 `quire validate --okf --strict` and expects no findings; each case in
 `invalid/<case>/` replaces or adds a few of those files and must raise every
-diagnostic its `expected-diagnostic.txt` names. `skeletons` checks that the
-valid corpus holds every shipped skeleton unchanged and that each
-`<type>.sysml.md` skeleton validates in place of its table form. `records`
+diagnostic its `expected-diagnostic.txt` names. `templates` checks that the
+valid corpus holds every shipped template unchanged and that each
+`<type>.sysml.md` template validates in place of its table form. `records`
 checks what `quire extract --semantic` reads from the valid corpus.
 `tests/fixtures/repos.txt` names the corpus members so `ix://` links resolve
 between them. The Cargo package is test-only: it is never published and is

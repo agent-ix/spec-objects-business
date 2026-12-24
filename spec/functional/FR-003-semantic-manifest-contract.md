@@ -61,7 +61,7 @@ Quire validates every declaration record against them.
 |----|----------|--------------|
 | FR-003-AC-1 | The loaded `semantic` block equals the nine admitted keys with the values above, and `exports` equals the object-type names. | Test |
 | FR-003-AC-2 | For every exported type, `data_schema` is the reference form, and the referenced file exists. | Test |
-| FR-003-AC-4 | The Quire CLI loads the module with every archetype, and strict validation of a corpus holding every skeleton reports no `semantic.*` load failure (amended 2026-12-20: was the Python `quire.Registry.load_from` and `validate_document` API). | Test |
+| FR-003-AC-4 | The Quire CLI loads the module with every archetype, and strict validation of a corpus holding every template reports no `semantic.*` load failure (amended 2026-12-20: was the Python `quire.Registry.load_from` and `validate_document` API). | Test |
 | FR-003-AC-5 | `quoin module install path:<module dir>` exits zero and `quoin module` lists `spec-objects-business`; the previously installed entry is restored afterwards. | Demonstration |
 | FR-003-AC-6 | A manifest copy whose `semantic` block gains a key `foo` is refused by Quire's loader naming `foo`. | Test |
 | FR-003-AC-7 | The manifest's `depends_on` is exactly the two entries above. With only this module named and the upstream modules installed on the module path, `quire relations` loads the declared dependencies and reports no unknown edge type for this module, and the only link targets of this module it cannot resolve are `action`, `data_schema` and `governed_asset`. | Test |
@@ -69,4 +69,4 @@ Quire validates every declaration record against them.
 ## Dependencies
 
 - **Upstream**: [FR-001](./FR-001-module-manifest-activates.md), [FR-002](./FR-002-emitted-json-schemas.md); quoin FR-070/FR-073 (`ix://agent-ix/quoin/FR-070`, `ix://agent-ix/quoin/FR-073`); quire-rs FR-069 (`ix://agent-ix/quire-rs/FR-069`)
-- **Downstream**: [FR-005](./FR-005-executable-skeletons.md), [FR-006](./FR-006-model-table-locators.md), [FR-007](./FR-007-relationships-table.md), [IT-002](../integration/IT-002-quoin-module-install.md)
+- **Downstream**: [FR-005](./FR-005-executable-templates.md), [FR-006](./FR-006-model-table-locators.md), [FR-007](./FR-007-relationships-table.md), [IT-002](../integration/IT-002-quoin-module-install.md)

@@ -5,7 +5,7 @@ type: population
 object: population
 extent: closed
 ---
-<!-- population authoring skeleton (spec-objects-business). Contract:
+<!-- population authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: population, object: population,
        and `extent: closed` or `extent: open` (the one extent of the whole
        population: closed fixes its membership, open lets it grow).

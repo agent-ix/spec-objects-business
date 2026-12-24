@@ -4,7 +4,7 @@ title: "Customer"
 type: entity
 object: entity
 ---
-<!-- entity authoring skeleton (spec-objects-business). Fill every section with
+<!-- entity authoring template (spec-objects-business). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: entity, object: entity.
      - "## Properties" (H2, required): one typed row per attribute, header

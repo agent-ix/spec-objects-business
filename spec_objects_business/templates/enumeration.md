@@ -7,7 +7,7 @@ classification: internal
 status: draft
 updated: "2026-12-01"
 ---
-<!-- enumeration authoring skeleton (spec-objects-business). Contract:
+<!-- enumeration authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: enumeration, object: enumeration.
      - "## Values" (H2, required) is a `Value | Description` table with at
        least one row. The `values` locator declares it, and the engine

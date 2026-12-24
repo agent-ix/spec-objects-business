@@ -77,7 +77,7 @@ definitions. A process without that table SHALL validate unchanged.
 | FR-014-AC-3 | `Schedule.json` refuses a missing or second `schedules_process`, a missing or second `owned_by_role`, a second `anchored_on`, a `local-recurrence` record without `rrule` or `time_zone`, and an `elapsed-from-event` record without an anchor or with a zero duration. | Test |
 | FR-014-AC-4 | `Process.json` admits an optional `timers` list whose entries match their kind, and refuses an unknown kind, a value that does not match its kind, or an extra column. | Test |
 | FR-014-AC-5 | The process locator reads `Timers` as an optional section, and a process without it validates unchanged. | Test |
-| FR-014-AC-6 | The schedule skeleton and the positive fixtures validate under strict validation, and the negative fixtures are refused as `semantic.record-invalid`. | Integration |
+| FR-014-AC-6 | The schedule template and the positive fixtures validate under strict validation, and the negative fixtures are refused as `semantic.record-invalid`. | Integration |
 
 ## Dependencies
 
