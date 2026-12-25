@@ -80,6 +80,7 @@ edge_types:
 roles:
   aggregate-member: { description: "A type an aggregate root may list as a member." }
   composite-owner: { description: "A type that may own a nested entity." }
+  assessable: { description: "A record that a control, policy, risk, incident or exception can be about." }
 archetypes: []
 grammars: []
 artifact_types: []
@@ -420,7 +421,7 @@ object_types:
             min_rows: 1
 - name: process
   frontmatter_schema_ref: schemas/ObjectFrontmatter.json
-  roles: [measurable]
+  roles: [measurable, assessable]
   construct:
     identity: identified
     shape: sequence
