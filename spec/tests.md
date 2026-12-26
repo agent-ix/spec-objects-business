@@ -77,7 +77,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-012 | FR-012-AC-1..3, FR-012-CON-1 | TC-122, TC-123 | ✅ |
 | FR-013 | FR-013-AC-1..6, FR-013-CON-1..3 | TC-080, TC-124 | ✅ TC-124 passes on released Quire 0.67.1; AC-6 is covered by the authoring note |
 | FR-014 | FR-014-AC-1..6, FR-014-CON-1..3 | TC-127, TC-128, TC-129, TC-130, TC-054 | 🚧 TC-127..TC-129 pass on schema evidence; TC-130 and the TC-054 negatives await a run with the quire wheel, and pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5) |
-| FR-015 | FR-015-AC-1..4, FR-015-CON-1..2 | TC-132, TC-133, TC-134 | ✅ CON-2 is an Inspection |
+| FR-015 | FR-015-AC-1..4, FR-015-CON-1..2 | TC-132, TC-133, TC-134 | ✅ TC-134 checks the declared-dependency load |
 | FR-016 | FR-016-AC-1..4, FR-016-CON-1 | TC-135, TC-136, TC-137, TC-138, TC-139 | ✅ TC-136 and TC-137 are ignored by `cargo test` and run on request |
 
 ### Integration Test Coverage
@@ -182,10 +182,10 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-128 | `Schedule.json` admits each time basis with its required values and refuses a broken typed value, relation count or timing invariant | Unit | P0 | FR-014-AC-2, FR-014-AC-3, FR-014-CON-1 | ✅ |
 | TC-129 | `Process.json` admits optional `timers` whose value matches its kind, refuses a wrong kind, value or column, and still admits a process without timers | Unit | P0 | FR-014-AC-4, FR-014-CON-2 | ✅ |
 | TC-130 | The schedule skeleton, the elapsed-from-event fixture and the timers fixture validate and extract their typed values, relations and timer rows | Integration | P0 | FR-014-AC-4, FR-014-AC-6 | 🚧 the documents pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5); the pytest row awaits a run with the quire wheel |
-| TC-131 | The manifest lists its two module dependencies, and Quire loading the module with only those leaves no unknown edge type and only the three co-installed link targets unresolved | Integration | P0 | FR-003-AC-7 | ✅ |
+| TC-131 | The manifest lists its two module dependencies, and Quire loading the module with only those leaves no unknown edge type and only the two co-installed Architecture link targets unresolved | Integration | P0 | FR-003-AC-7 | ✅ |
 | TC-132 | A process with an accountable role, a trigger and a hand-off test validates and extracts each part, and a process without them validates unchanged | Integration | P0 | FR-015-AC-1, FR-015-AC-4, FR-015-CON-1 | ✅ |
-| TC-133 | An owner that is not a role or does not exist, a second owner, and a used system of another type are refused | Integration | P0 | FR-015-AC-2, FR-015-AC-3 | ✅ |
-| TC-134 | The manifest names `governed_asset` as a target of `uses` and imports nothing from governance | Inspection | P2 | FR-015-CON-2 | ✅ |
+| TC-133 | An owner that is not a role or does not exist, a second owner, and a `uses` row are refused | Integration | P0 | FR-015-AC-2, FR-015-AC-3 | ✅ |
+| TC-134 | Loading the process with its declared dependencies produces no unresolved type from Governance | Integration | P2 | FR-015-CON-2 | ✅ |
 | TC-135 | The native sample names equal the manifest's object-type names and each reference resolves to a JSON object | Unit | P0 | FR-016-AC-1 | ✅ |
 | TC-136 | `make native-lower` lowers every declaration, checks every sample and generates the Rust types (ignored by default) | Integration | P0 | FR-016-AC-2 | ✅ |
 | TC-137 | `make native` leaves a verified bundle with one crate, one npm package, one wheel and `native-release.json` (ignored by default) | Integration | P0 | FR-016-AC-3 | ✅ |
