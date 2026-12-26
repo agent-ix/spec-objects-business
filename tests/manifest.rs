@@ -18,10 +18,10 @@ const DEPENDS_ON: &str = "depends_on:\n\
 semantic:\n";
 
 /// Link targets declared by a module that depends on this one.
-const CO_INSTALLED: [&str; 3] = ["action", "data_schema", "governed_asset"];
+const CO_INSTALLED: [&str; 2] = ["action", "data_schema"];
 
 #[test]
-#[trace("FR-003-AC-7")]
+#[trace("FR-003-AC-7", "FR-015-CON-2")]
 fn the_declared_dependencies_load_the_module() {
     let module = root().join("spec_objects_business");
     let manifest = fs::read_to_string(module.join("manifest.yaml")).expect("manifest.yaml");

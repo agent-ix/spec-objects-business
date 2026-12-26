@@ -1,1 +1,1 @@
-satisfies no allowed_links token of `uses` for object type process
+verb `uses` is not in the allowed_links of object type process

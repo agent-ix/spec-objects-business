@@ -439,7 +439,6 @@ object_types:
     writes: [aggregate_root, entity]
     operates_on: [domain-object]
     accountable_to: [RoleSpec]
-    uses: [governed_asset]
   data_schema:
     schema: schemas/Process.json
   body_extraction:

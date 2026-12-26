@@ -182,10 +182,10 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-128 | `Schedule.json` admits each time basis with its required values and refuses a broken typed value, relation count or timing invariant | Unit | P0 | FR-014-AC-2, FR-014-AC-3, FR-014-CON-1 | ✅ |
 | TC-129 | `Process.json` admits optional `timers` whose value matches its kind, refuses a wrong kind, value or column, and still admits a process without timers | Unit | P0 | FR-014-AC-4, FR-014-CON-2 | ✅ |
 | TC-130 | The schedule skeleton, the elapsed-from-event fixture and the timers fixture validate and extract their typed values, relations and timer rows | Integration | P0 | FR-014-AC-4, FR-014-AC-6 | 🚧 the documents pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5); the pytest row awaits a run with the quire wheel |
-| TC-131 | The manifest lists its two module dependencies, and Quire loading the module with only those leaves no unknown edge type and only the three co-installed link targets unresolved | Integration | P0 | FR-003-AC-7 | ✅ |
+| TC-131 | The manifest lists its two module dependencies, and Quire loading the module with only those leaves no unknown edge type and only the two co-installed Architecture link targets unresolved | Integration | P0 | FR-003-AC-7 | ✅ |
 | TC-132 | A process with an accountable role, a trigger and a hand-off test validates and extracts each part, and a process without them validates unchanged | Integration | P0 | FR-015-AC-1, FR-015-AC-4, FR-015-CON-1 | ✅ |
-| TC-133 | An owner that is not a role or does not exist, a second owner, and a used system of another type are refused | Integration | P0 | FR-015-AC-2, FR-015-AC-3 | ✅ |
-| TC-134 | The manifest names `governed_asset` as a target of `uses` and imports nothing from governance | Inspection | P2 | FR-015-CON-2 | ✅ |
+| TC-133 | An owner that is not a role or does not exist, a second owner, and a `uses` row are refused | Integration | P0 | FR-015-AC-2, FR-015-AC-3 | ✅ |
+| TC-134 | Loading the process with its declared dependencies produces no unresolved type from Governance | Integration | P2 | FR-015-CON-2 | ✅ |
 | TC-135 | The native sample names equal the manifest's object-type names and each reference resolves to a JSON object | Unit | P0 | FR-016-AC-1 | ✅ |
 | TC-136 | `make native-lower` lowers every declaration, checks every sample and generates the Rust types (ignored by default) | Integration | P0 | FR-016-AC-2 | ✅ |
 | TC-137 | `make native` leaves a verified bundle with one crate, one npm package, one wheel and `native-release.json` (ignored by default) | Integration | P0 | FR-016-AC-3 | ✅ |

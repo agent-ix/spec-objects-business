@@ -100,7 +100,7 @@ the run compensates.
 <!-- Add an `emits` row with the event artifact ID and multiplicity when the
      process declares an emitted event. Use the Workflow `Emits` cell for the
      event emitted by a particular step. Add one `accountable_to` row for the
-     role that answers for the process, and a `uses` row for each system. -->
+     role that answers for the process. -->
 
 | Name | Verb | Target | Multiplicity |
 |---|---|---|---|

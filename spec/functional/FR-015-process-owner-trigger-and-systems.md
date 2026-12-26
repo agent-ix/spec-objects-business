@@ -1,6 +1,6 @@
 ---
 id: FR-015
-title: "Name who answers for a process, what starts it and what it uses"
+title: "Name who answers for a process and what starts it"
 type: FR
 relationships:
   - target: "ix://agent-ix/spec-objects-business/US-001"
@@ -12,12 +12,12 @@ relationships:
   - target: "ix://agent-ix/spec-artifacts-process/FR-020"
     type: "depends_on"
 ---
-# FR-015: Name who answers for a process, what starts it and what it uses
+# FR-015: Name who answers for a process and what starts it
 
 ## Description
 
 A step's receiver (FR-013) says who takes one step. The module SHALL also let a
-`process` say who answers for the whole process, which systems it uses, what
+`process` say who answers for the whole process, what
 starts a run, and how someone new shows that they can run it.
 
 ## Behavior
@@ -27,7 +27,6 @@ starts a run, and how someone new shows that they can run it.
   | Verb | Category | Target | Meaning |
   |------|----------|--------|---------|
   | `accountable_to` | governance | `RoleSpec` | The role that answers for the process |
-  | `uses` | dependency | `governed_asset` | A system, tool or machine the process uses |
 
 - A process MAY author these prose sections:
 
@@ -48,8 +47,8 @@ starts a run, and how someone new shows that they can run it.
 
 | ID | Constraint | Type | Validation |
 |----|------------|------|------------|
-| FR-015-CON-1 | Both links and both sections SHALL be optional, and existing process documents SHALL validate unchanged. | Compatibility | Test |
-| FR-015-CON-2 | `governed_asset` is declared by `agent-ix/spec-objects-governance`, which builds on this module, so the manifest SHALL name the target type and SHALL NOT import it. | Design | Inspection |
+| FR-015-CON-1 | The accountable role and both sections SHALL be optional. | Compatibility | Test |
+| FR-015-CON-2 | The process manifest SHALL load without references to types from Governance. Governance depends on this module. | Design | Test |
 
 ## Acceptance Criteria
 
@@ -57,11 +56,10 @@ starts a run, and how someone new shows that they can run it.
 |----|----------|--------------|
 | FR-015-AC-1 | A process with an `accountable_to` role, a trigger and a hand-off test validates, and extraction returns each part. | Test |
 | FR-015-AC-2 | An `accountable_to` row whose target is not a `RoleSpec`, or does not exist, is refused, and so is a second `accountable_to` row. | Test |
-| FR-015-AC-3 | A `uses` row whose target is not a `governed_asset` is refused. | Test |
+| FR-015-AC-3 | A `uses` row is refused because the Business process does not declare that relationship. | Test |
 | FR-015-AC-4 | A process with none of these parts validates unchanged. | Test |
 
 ## Dependencies
 
 - **Role definition**: [FR-020](ix://agent-ix/spec-artifacts-process/FR-020) declares the `RoleSpec` artifact type.
-- **System definition**: `governed_asset` from `agent-ix/spec-objects-governance`.
 - **Relationships**: [FR-007](./FR-007-relationships-table.md) declares the `## Relationships` table.
