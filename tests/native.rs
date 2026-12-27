@@ -194,7 +194,8 @@ fn a_local_bundle_builds_and_verifies() {
         })
         .collect();
     assert_eq!(names.len(), 5, "{names:?}");
-    let codec = json("native/declarations.json")["codec"]["path"]
+    let declarations = json("native/declarations.json");
+    let codec = declarations["codec"]["path"]
         .as_str()
         .expect("pinned codec path");
     assert!(names.iter().any(|name| name == codec), "{codec}: {names:?}");
