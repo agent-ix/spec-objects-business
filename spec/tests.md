@@ -188,9 +188,10 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-134 | Loading the process with its declared dependencies produces no unresolved type from Governance | Integration | P2 | FR-015-CON-2 | ✅ |
 | TC-135 | The native sample names equal the manifest's object-type names and each reference resolves to a JSON object | Unit | P0 | FR-016-AC-1 | ✅ |
 | TC-136 | `make native-lower` lowers every declaration, checks every sample and generates the Rust types (ignored by default) | Integration | P0 | FR-016-AC-2 | ✅ |
-| TC-137 | `make native` leaves a verified bundle with one crate, one npm package, one wheel and `native-release.json` (ignored by default) | Integration | P0 | FR-016-AC-3 | ✅ |
-| TC-138 | The native workflow has only a manual trigger and passes the `Makefile` compiler commit | Unit | P1 | FR-016-AC-4 | ✅ |
+| TC-137 | `make native` leaves a verified bundle with one crate, one npm package, a Python wheel, its pinned codec wheel and `native-release.json` (ignored by default) | Integration | P0 | FR-016-AC-3 | 🚧 |
+| TC-138 | The manual workflow defaults to reviewed draft promotion, retains explicit Linux build-only, and pins the producer used by that operation | Unit | P1 | FR-016-AC-4 | 🚧 |
 | TC-139 | The npm module package has the same members before and after this requirement | Inspection | P1 | FR-016-CON-1 | ✅ |
+| TC-140 | Draft promotion requires the matching tag and reviewed digest, then inspects the asset inventory with the separately pinned verifier before the contents-write publish step | Unit | P0 | FR-016-AC-4, FR-016-AC-5 | 🚧 |
 
 ## Test Environment
 
