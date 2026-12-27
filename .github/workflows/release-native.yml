@@ -21,7 +21,7 @@ jobs:
     with:
       version: ${{ inputs.version }}
       # FCD_REV of the Makefile, and the tool versions that commit requires.
-      fcd_revision: ced6fc616ac2394c6494105d583f9f4e2d4e3c92
+      fcd_revision: 9efd569c53974509427582965ac7bcc3d93044c7
       node_version: "26"
       pnpm_version: "12.30.1"
       poetry_version: "2.5.1"

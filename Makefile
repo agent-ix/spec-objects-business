@@ -11,7 +11,7 @@ CARGO ?= cargo
 
 # Native declaration packages (FR-016). `make native-setup` builds the packing
 # tool from filament-core-data at FCD_REV.
-FCD_REV := ced6fc616ac2394c6494105d583f9f4e2d4e3c92
+FCD_REV := 9efd569c53974509427582965ac7bcc3d93044c7
 FCD_REPOSITORY ?= https://github.com/agent-ix/filament-core-data.git
 FCD_DIR := tools/native
 NATIVE_BIN := tools/native-bin
