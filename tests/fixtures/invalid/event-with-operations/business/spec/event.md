@@ -4,7 +4,7 @@ title: "OrderPlaced"
 type: event
 object: event
 ---
-<!-- event authoring skeleton (spec-objects-business). Contract:
+<!-- event authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: event, object: event.
      - "## Properties" (H2): the declared payload as typed rows. An event
        declaration carries NO identity field (occurrence identity belongs to
