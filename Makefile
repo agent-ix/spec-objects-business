@@ -11,7 +11,7 @@ CARGO ?= cargo
 
 # Native declaration packages (FR-016). `make native-setup` builds the packing
 # tool from filament-core-data at FCD_REV.
-FCD_REV := 0a4747df98b0a293c34ec81a56e400b3d8209e8c
+FCD_REV := 1dcb5e827020a8525c0f5265e1ec0477f170d0e1
 FCD_REPOSITORY ?= https://github.com/agent-ix/filament-core-data.git
 FCD_DIR := tools/native
 NATIVE_BIN := tools/native-bin
@@ -96,7 +96,8 @@ native-setup: install native-compiler
 native-lower: install native-compiler
 	$(MODULE_PACKAGE) check --repository . --module spec_objects_business
 
-# The codec wheel and the npm archive of one run.
+# The codec wheel and the npm archive of one run. Native output includes the
+# codec wheel so the release inventory is complete for the selected platform.
 .PHONY: native-work
 native-work:
 	rm -rf $(NATIVE_WORK) $(NATIVE_OUT)
@@ -110,6 +111,7 @@ native: install native-work
 		--codec $(NATIVE_WORK)/codec/*.whl --out $(NATIVE_OUT)
 	$(MODULE_PACKAGE) verify --repository . --archive $(NATIVE_WORK)/npm/*.tgz \
 		--codec $(NATIVE_WORK)/codec/*.whl --bundle $(NATIVE_OUT)
+	cp $(NATIVE_WORK)/codec/*.whl $(NATIVE_OUT)/
 
 # The checkout must be at the commit that RELEASE_VERSION was published from.
 .PHONY: native-check
@@ -123,6 +125,7 @@ native-check: install native-work
 		--registry $(NATIVE_WORK)/registry.json --codec $(NATIVE_WORK)/codec/*.whl --out $(NATIVE_OUT)
 	$(MODULE_PACKAGE) verify --repository . --archive $(NATIVE_WORK)/npm/*.tgz \
 		--registry $(NATIVE_WORK)/registry.json --codec $(NATIVE_WORK)/codec/*.whl --bundle $(NATIVE_OUT)
+	cp $(NATIVE_WORK)/codec/*.whl $(NATIVE_OUT)/
 
 .PHONY: ci
 ci: install modules lint test native-lower

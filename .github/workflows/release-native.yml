@@ -1,27 +1,97 @@
 name: Release native declarations
 
-# Build and check the Rust, TypeScript and Python packages of one published
-# module release, and keep them as a workflow artifact. Nothing is published.
-#
-# Manual only. Never on push, pull request, commit, or merge. Start it on the
-# commit that the release was published from.
+# Manual only. The default preserves the build/verify-only workflow. Promotion
+# is explicit and checks a Darwin bundle already staged as a GitHub draft.
 on:
   workflow_dispatch:
     inputs:
+      operation:
+        description: "Build and verify packages, or promote a reviewed draft"
+        required: true
+        default: build-only
+        type: choice
+        options:
+          - build-only
+          - promote-draft
       version:
         description: "Published module release, X.Y.Z"
         required: true
+        type: string
+      native_release_sha256:
+        description: "Reviewed SHA-256 of staged native-release.json (promotion only)"
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 jobs:
-  native:
+  build-only:
+    if: ${{ inputs.operation == 'build-only' }}
     uses: agent-ix/nodejs-actions/.github/workflows/release-native-declarations.yml@main
     with:
       version: ${{ inputs.version }}
-      # FCD_REV of the Makefile, and the tool versions that commit requires.
-      fcd_revision: 0a4747df98b0a293c34ec81a56e400b3d8209e8c
+      fcd_revision: 1dcb5e827020a8525c0f5265e1ec0477f170d0e1
       node_version: "26"
       pnpm_version: "12.30.1"
       poetry_version: "2.5.1"
+
+  promote-draft:
+    if: ${{ inputs.operation == 'promote-draft' && github.ref_type == 'tag' && github.ref_name == format('v{0}', inputs.version) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERIFIER_REVISION: 38cd51de604c5e43f113b381c3f454478315bfa1
+    steps:
+      - name: Require the reviewed manifest digest
+        env:
+          NATIVE_RELEASE_SHA256: ${{ inputs.native_release_sha256 }}
+        run: test -n "$NATIVE_RELEASE_SHA256"
+
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Record the tagged module commit
+        id: module
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@1.100.1
+
+      - name: Build the pinned metadata inspector
+        run: make native-compiler FCD_REV="$VERIFIER_REVISION"
+
+      - name: Require the matching release to remain a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: test "$(gh release view "v${VERSION}" --json isDraft --jq '.isDraft')" = "true"
+
+      - name: Download staged draft assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: gh release download "v${VERSION}" --dir "$RUNNER_TEMP/native-assets"
+
+      - name: Inspect the reviewed native asset inventory
+        env:
+          NATIVE_RELEASE_SHA256: ${{ inputs.native_release_sha256 }}
+          MODULE_COMMIT: ${{ steps.module.outputs.commit }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          tools/native-bin/bin/module-package inspect-publication \
+            --bundle "$RUNNER_TEMP/native-assets" \
+            --manifest-sha256 "$NATIVE_RELEASE_SHA256" \
+            --module agent-ix/spec-objects-business \
+            --release-version "$VERSION" \
+            --module-commit "$MODULE_COMMIT" \
+            --compiler-commit 1dcb5e827020a8525c0f5265e1ec0477f170d0e1
+
+      - name: Publish the verified draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: gh release edit "v${VERSION}" --draft=false

@@ -53,6 +53,21 @@ so it works directly as a `--module` target or via quoin's `package:` source.
 npm install @agent-ix/spec-objects-business
 ```
 
+## Generated native declaration assets
+
+The manual native release workflow defaults to building and verifying the
+Rust, TypeScript and Python packages for a published module version. Its
+explicit `promote-draft` operation checks a platform bundle staged as a GitHub
+draft: the Rust crate, TypeScript package archive, Python wheel, matching codec
+wheel and `native-release.json`. The manifest records each asset's SHA-256 and
+the module/compiler provenance. These packages are distributed as versioned
+GitHub Release assets, not published to npm, crates.io or PyPI. Promotion is
+dispatched from the matching `vX.Y.Z` tag with the reviewed manifest digest.
+The workflow builds a metadata-only inspector from a separately pinned FCD
+revision and checks the typed asset inventory without running platform-bound
+packages on its Linux runner. Full runtime verification remains part of native
+bundle production on its target host.
+
 ```bash
 # quoin — resolve the module from npm by name
 quoin plugin install package:@agent-ix/spec-objects-business
