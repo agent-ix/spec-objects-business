@@ -1,7 +1,7 @@
 name: Release native declarations
 
-# Manual only. The default preserves the build/verify-only workflow. Promotion
-# is explicit and checks a Darwin bundle already staged as a GitHub draft.
+# Manual only. The default checks and promotes a reviewed Darwin draft.
+# Linux build/verify remains an explicit operation.
 on:
   workflow_dispatch:
     inputs:
