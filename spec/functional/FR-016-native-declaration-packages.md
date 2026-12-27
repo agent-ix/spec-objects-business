@@ -49,11 +49,8 @@ are downloadable assets rather than language-registry publications.
 - `make native-check RELEASE_VERSION=X.Y.Z` SHALL build and verify a bundle from the published npm archive of that version.
 - `native-release.json` SHALL identify the exact three package archives and
   codec wheel by SHA-256. All four assets SHALL be present in the bundle output.
-- The manually dispatched release workflow SHALL default to its existing
-  build-and-verify-only operation, without requiring a reviewed manifest
-  digest. This operation SHALL retain its workflow artifact without publishing
-  a release.
-- The explicit `promote-draft` operation SHALL require a reviewed manifest
+- The manually dispatched release workflow SHALL default to the explicit
+  `promote-draft` operation. It SHALL require a reviewed manifest
   digest and SHALL run only from the matching `vX.Y.Z` module tag. It SHALL
   download the already staged draft assets and invoke the Rust
   `module-package inspect-publication` command with the digest, release
@@ -67,6 +64,10 @@ are downloadable assets rather than language-registry publications.
   SHALL publish nothing; the workflow SHALL publish only the already staged
   GitHub Release assets and SHALL not publish generated packages to npm,
   crates.io or PyPI.
+- The explicit `build-only` operation SHALL retain the Linux reusable build
+  and workflow artifact for a release whose pinned codec wheel matches the
+  Linux runner. It SHALL not be used as runtime evidence for a Darwin-pinned
+  release.
 
 ## Constraints
 
@@ -81,8 +82,8 @@ are downloadable assets rather than language-registry publications.
 | FR-016-AC-1 | The sample names equal the manifest's object-type names, and each sample reference resolves to a JSON object. | Test |
 | FR-016-AC-2 | `make native-lower` succeeds: every declaration lowers, every sample passes its schema and the Rust types are generated. | Test |
 | FR-016-AC-3 | `make native` leaves a verified bundle in `dist/native/` holding one crate, one TypeScript package archive, one Python wheel, its produced codec wheel and `native-release.json`. | Test |
-| FR-016-AC-4 | Manual dispatch defaults to the existing build-and-verify-only operation, which needs no reviewed manifest digest and retains its workflow artifact without publishing a release. | Test |
-| FR-016-AC-5 | Given the explicit `promote-draft` operation, reviewed manifest SHA and matching module version tag, the workflow promotes staged assets only when the inspector built from `VERIFIER_REVISION` verifies exact module/version/source/compiler identity and all three package and codec digests; a changed, incomplete, mismatched or local bundle remains a draft. | Test |
+| FR-016-AC-4 | Manual dispatch defaults to `promote-draft`; the workflow requires the reviewed manifest digest and matching module version tag before invoking metadata inspection. Explicit `build-only` retains the Linux reusable build only for a matching Linux codec pin. | Test (TC-138, TC-140) |
+| FR-016-AC-5 | The matching-tag promotion job passes the reviewed digest and module/compiler identities to the inspector built from `VERIFIER_REVISION`, then runs its only contents-write promotion step after inspection. | Test (TC-140); inspector refusals are verified by the FCD publication tests. |
 
 ## Dependencies
 

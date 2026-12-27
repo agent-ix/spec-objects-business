@@ -55,18 +55,17 @@ npm install @agent-ix/spec-objects-business
 
 ## Generated native declaration assets
 
-The manual native release workflow defaults to building and verifying the
-Rust, TypeScript and Python packages for a published module version. Its
-explicit `promote-draft` operation checks a platform bundle staged as a GitHub
-draft: the Rust crate, TypeScript package archive, Python wheel, matching codec
-wheel and `native-release.json`. The manifest records each asset's SHA-256 and
-the module/compiler provenance. These packages are distributed as versioned
-GitHub Release assets, not published to npm, crates.io or PyPI. Promotion is
-dispatched from the matching `vX.Y.Z` tag with the reviewed manifest digest.
-The workflow builds a metadata-only inspector from a separately pinned FCD
-revision and checks the typed asset inventory without running platform-bound
-packages on its Linux runner. Full runtime verification remains part of native
-bundle production on its target host.
+The manual native release workflow defaults to `promote-draft`. From the
+matching `vX.Y.Z` tag, provide the reviewed SHA-256 of the staged
+`native-release.json`; the workflow builds a metadata-only inspector from a
+separately pinned FCD revision, checks the typed asset inventory, and promotes
+the draft only after inspection succeeds. It does not run platform-bound
+packages on its Linux runner. The explicit `build-only` operation retains the
+Linux reusable build for releases whose codec pin matches that runner. The
+current Darwin arm64 / CPython 3.13 bundle is built and runtime-verified on its
+target host. All three language packages and the matching codec wheel are
+distributed as versioned GitHub Release assets, not published to npm,
+crates.io or PyPI.
 
 ```bash
 # quoin — resolve the module from npm by name

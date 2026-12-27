@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: "Build and verify packages, or promote a reviewed draft"
+        description: "Promote a reviewed draft, or explicitly build on Linux"
         required: true
-        default: build-only
+        default: promote-draft
         type: choice
         options:
           - build-only
@@ -42,7 +42,7 @@ jobs:
     permissions:
       contents: write
     env:
-      VERIFIER_REVISION: 38cd51de604c5e43f113b381c3f454478315bfa1
+      VERIFIER_REVISION: 88b369e8ccfeda2c8f16a0c15f6fe58526685e0e
     steps:
       - name: Require the reviewed manifest digest
         env:
