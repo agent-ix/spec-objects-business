@@ -29,9 +29,9 @@ build.
   `ClauseRef`, `EnumValue`, `KernelScalar`, `Identifier`, `SemanticId`).
 - The selectable located relationship carrier from
   [filament-core-data #398](https://github.com/agent-ix/filament-core-data/pull/398)
-  at Git revision `58bee309d8087921d0401c8225c62ac95d794a2d`. Its
+  at the revision in `scripts/semantic-provider.json`. Its
   `RelationDecl.json` and `RelationSourceSpan.json` use semantic-core 0.5.0
-  IDs and reference shared grammar documents at 0.4.4. Quire embeds those
+  IDs and reference the semantic-core grammar pinned in `package.json`. Quire embeds those
   documents. `make semantic-install` fetches the exact provider Git objects
   into the ignored `node_modules/.cache/semantic-relation-provider.git`
   directory after installing the TypeSpec toolchain, so the carrier can be
