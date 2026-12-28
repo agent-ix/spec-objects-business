@@ -1,1 +1,1 @@
-NO-SUCH-ROLE
+NO-SUCH-ROLE" is not a bundle artifact id

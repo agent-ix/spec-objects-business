@@ -181,7 +181,7 @@ model Domain {
   #{
     properties: #{
       relations: #{
-        contains: #{ properties: #{ verb: #{ `const`: "accountable_to" } }, required: #["verb"] },
+        contains: accountableToEdge,
         minContains: 0,
         maxContains: 1,
       },

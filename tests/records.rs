@@ -796,4 +796,6 @@ fn an_entity_names_the_role_that_answers_for_it() {
     };
     assert_eq!(owners("entity-relationships.md"), [ROLE]);
     assert!(owners("entity.md").is_empty());
+    let without = record("entity-without-relationships.md");
+    assert!(without.get("relations").is_none(), "{without}");
 }
