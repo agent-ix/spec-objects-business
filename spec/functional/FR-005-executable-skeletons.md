@@ -35,7 +35,7 @@ refuse.
   unchanged plus synthetic positive documents; each `invalid/<case>/` holds the
   documents it changes or adds and an `expected-diagnostic.txt` naming the
   diagnostics they must raise.
-- The Quire CLI 0.57.0 and the upstream modules the corpus loads, pinned in
+- The Quire CLI 0.58.0 and the upstream modules the corpus loads, pinned in
   `tools/package.json` (see Behavior).
 
 ## Outputs

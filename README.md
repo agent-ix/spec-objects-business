@@ -33,9 +33,11 @@ nonempty `title`. IDs may contain single hyphens between segments.
 A field can name the classes of the data it holds: add a `Carries` column to
 `## Properties` with `data_classification` ids of `spec-objects-security`. This
 column needs a Quire CLI later than 0.60.0; the rest of the module does not.
+Without the security module, Quire warns that no loaded module declares
+`data_classification`. Nothing else changes.
 
 Use Quire CLI 0.56.1 or later to load this module. The tests use Quire CLI
-0.57.0, pinned in `tools/package.json`.
+0.58.0, pinned in `tools/package.json`.
 
 ## Installing quire-cli
 

@@ -38,7 +38,11 @@ classes of the data it holds.
 - The class of one field SHALL NOT become a class of the record that holds it,
   and a class of the record SHALL NOT become a class of its fields.
 - An `event` keeps `value_object` and `entity` as targets of `carries`, for the
-  type of its payload.
+  type of its payload. So its column also admits their ids.
+- The mapping opens a column for each verb of a type's `allowed_links`, not only
+  for `Carries`. A link in such a column concerns its field. It is no
+  `## Relationships` row, so the limit of one accountable role (FR-018-AC-3)
+  does not count it.
 
 ## Constraints
 
@@ -53,7 +57,8 @@ classes of the data it holds.
 |----|----------|--------------|
 | FR-019-AC-1 | An entity whose `email` row names a class and whose other rows name none validates, and extraction returns the class on `email` alone. | Test |
 | FR-019-AC-2 | A value object, an aggregate root, a nested entity and an event each accept the column. | Test |
-| FR-019-AC-3 | A cell that names an artifact that is no `data_classification`, or no artifact, is refused at its row. | Test |
+| FR-019-AC-3 | A `Carries` cell that names no artifact is refused at its row, and so is one that names an artifact that is no `data_classification`, except the payload types of an event. | Test |
+| FR-019-AC-4 | An `Accountable To` column names a role for one field beside the row of the entity's own role, and both are kept. | Test |
 
 ## Dependencies
 

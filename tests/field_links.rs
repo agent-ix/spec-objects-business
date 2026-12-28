@@ -7,7 +7,7 @@
 mod support;
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use ix_trace_rs::trace;
@@ -22,6 +22,7 @@ const TYPES: [&str; 5] = [
     "event",
 ];
 const HEADER: &str = "| Field | Type | Multiplicity | Constraints |";
+const CARRIES: &str = "Carries";
 const PACKAGE: &str = "ix://agent-ix/spec-objects-business";
 
 /// Run Quire over `corpus` with this module and, when `classes`, the module
@@ -42,9 +43,9 @@ fn run(corpus: &Path, arguments: &[&str], classes: bool) -> Output {
     command.output().expect("run quire")
 }
 
-/// `text` with a `Carries` column whose cell is `cell` on row `row` of the
+/// `text` with a column `header` whose cell is `cell` on row `row` of the
 /// fields, counted from 0, and empty on the others.
-fn with_column(text: &str, row: usize, cell: &str) -> String {
+fn with_column(text: &str, header: &str, row: usize, cell: &str) -> String {
     let start = text
         .lines()
         .position(|line| line.starts_with(HEADER))
@@ -59,7 +60,7 @@ fn with_column(text: &str, row: usize, cell: &str) -> String {
                 return line.to_string();
             }
             match index - start {
-                0 => format!("{line} Carries |"),
+                0 => format!("{line} {header} |"),
                 1 => format!("{line}---|"),
                 n if n - 2 == row => format!("{line} {cell} |"),
                 _ => format!("{line} |"),
@@ -69,8 +70,14 @@ fn with_column(text: &str, row: usize, cell: &str) -> String {
     lines.join("\n") + "\n"
 }
 
-/// The valid corpus, two classes, and the `kind` document with a column.
-fn corpus(name: &str, kind: &str, row: usize, cell: &str) -> std::path::PathBuf {
+/// The valid corpus, two classes, and the `kind` document with a `Carries`
+/// column.
+fn corpus(name: &str, kind: &str, row: usize, cell: &str) -> PathBuf {
+    corpus_with(name, kind, CARRIES, row, cell)
+}
+
+/// [`corpus`] with a column of another verb.
+fn corpus_with(name: &str, kind: &str, header: &str, row: usize, cell: &str) -> PathBuf {
     let dir = scratch(name);
     copy_tree(&fixtures().join("valid"), &dir);
     let spec = dir.join("business/spec");
@@ -86,7 +93,7 @@ fn corpus(name: &str, kind: &str, row: usize, cell: &str) -> std::path::PathBuf 
     }
     let path = spec.join(format!("{kind}.md"));
     let text = fs::read_to_string(&path).expect("read document");
-    fs::write(&path, with_column(&text, row, cell)).expect("write document");
+    fs::write(&path, with_column(&text, header, row, cell)).expect("write document");
     dir
 }
 
@@ -152,6 +159,20 @@ fn a_field_carries_its_classes_alone() {
 #[ignore = "needs a Quire release with quire-rs FR-075 CR-002"]
 #[trace("FR-019-AC-3", "FR-019-CON-2")]
 fn a_cell_that_names_no_class_is_refused_at_its_row() {
+    // An event also names the type of its payload.
+    let payload = corpus("payload", "event", 1, "entity_001, CLASS-001");
+    let record = extracted(&payload, "event");
+    let features = record["model"]["fieldFeatures"].as_array();
+    let links = features.and_then(|features| features.iter().find_map(|f| f.get("links")));
+    assert_eq!(
+        links.expect("links")[0]["targets"],
+        json!([
+            format!("{PACKAGE}/entity_001"),
+            format!("{PACKAGE}/CLASS-001")
+        ])
+    );
+    let _ = fs::remove_dir_all(&payload);
+
     for (name, cell, classes, reason) in [
         (
             "no-class",
@@ -197,4 +218,32 @@ fn a_cell_that_names_no_class_is_refused_at_its_row() {
         );
         let _ = fs::remove_dir_all(&dir);
     }
+}
+
+#[test]
+#[ignore = "needs a Quire release with quire-rs FR-075 CR-002"]
+#[trace("FR-019-AC-4")]
+fn a_field_names_a_role_beside_the_role_of_its_entity() {
+    let kind = "entity-relationships";
+    let row = fs::read_to_string(fixtures().join(format!("valid/business/spec/{kind}.md")))
+        .expect("read entity")
+        .lines()
+        .find(|line| line.contains("| accountable_to |"))
+        .expect("accountable_to row")
+        .to_string();
+    let role = row.split('|').nth(3).expect("target").trim();
+    let dir = corpus_with("role", kind, "Accountable To", 1, role);
+    let record = extracted(&dir, kind);
+    let features = record["model"]["fieldFeatures"]
+        .as_array()
+        .expect("field features");
+    let links: Vec<&Value> = features.iter().filter_map(|f| f.get("links")).collect();
+    assert_eq!(
+        links,
+        [&json!([{ "verb": "accountable_to", "targets": [role] }])]
+    );
+    let rows = record["relations"].as_array().expect("relations");
+    let owners = rows.iter().filter(|row| row["verb"] == "accountable_to");
+    assert_eq!(owners.count(), 1, "{rows:?}");
+    let _ = fs::remove_dir_all(&dir);
 }
