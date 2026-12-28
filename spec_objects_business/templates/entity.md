@@ -46,6 +46,9 @@ self.suspended = present(self.suspended_at)
 
 ## Relationships
 
+<!-- Add one `accountable_to` row for the role that answers for what the
+     entity records. -->
+
 | Name | Verb | Target | Multiplicity |
 |---|---|---|---|
 | orders | references | aggregate_root_001 | 0..* |

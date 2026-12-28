@@ -79,6 +79,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-014 | FR-014-AC-1..6, FR-014-CON-1..3 | TC-127, TC-128, TC-129, TC-130, TC-054 | 🚧 TC-127..TC-129 pass on schema evidence; TC-130 and the TC-054 negatives await a run with the quire wheel, and pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5) |
 | FR-015 | FR-015-AC-1..4, FR-015-CON-1..2 | TC-132, TC-133, TC-134 | ✅ TC-134 checks the declared-dependency load |
 | FR-016 | FR-016-AC-1..4, FR-016-CON-1 | TC-135, TC-136, TC-137, TC-138, TC-139 | ✅ TC-136 and TC-137 are ignored by `cargo test` and run on request |
+| FR-018 | FR-018-AC-1..4, FR-018-CON-1 | TC-141, TC-142 | ✅ |
 
 ### Integration Test Coverage
 
@@ -192,6 +193,8 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-138 | The manual workflow defaults to reviewed draft promotion, retains explicit Linux build-only, and pins the producer used by that operation | Unit | P1 | FR-016-AC-4 | 🚧 |
 | TC-139 | The npm module package has the same members before and after this requirement | Inspection | P1 | FR-016-CON-1 | ✅ |
 | TC-140 | Draft promotion requires the matching tag and reviewed digest, then inspects the asset inventory with the separately pinned verifier before the contents-write publish step | Unit | P0 | FR-016-AC-4, FR-016-AC-5 | 🚧 |
+| TC-141 | An entity with an accountable role validates and extracts the role, and an entity without one validates unchanged | Integration | P0 | FR-018-AC-1, FR-018-AC-4, FR-018-CON-1 | ✅ |
+| TC-142 | An entity owner that is not a role or does not exist, and a second owner, are refused | Integration | P0 | FR-018-AC-2, FR-018-AC-3 | ✅ |
 
 ## Test Environment
 

@@ -52,7 +52,7 @@ fields for a composite key.
 | Object type | Model | Required keys | Optional keys | Item rules |
 |---|---|---|---|---|
 | domain | `Domain` | none | `relations: RelationDecl[]`, `vocabulary: Term[]` | `fields` and `operations` are forbidden: a domain declares a boundary, not data |
-| entity | `Entity` | `fields` | `relations`, `clauses`, `operations` | `fields` has ≥ 1 item and ≥ 1 identity field |
+| entity | `Entity` | `fields` | `relations`, `clauses`, `operations` | `fields` has ≥ 1 item and ≥ 1 identity field; `relations` optional, with at most one `accountable_to` edge (FR-018) |
 | nested_entity | `NestedEntity` | `fields` | `clauses`, `operations` | `fields` has ≥ 1 item and ≥ 1 identity field (local to the owner); `relations` and `owner` forbidden |
 | value_object | `ValueObject` | `fields` | `clauses`, `operations` | `fields` has ≥ 1 item and 0 identity fields; `relations` forbidden |
 | aggregate_root | `AggregateRoot` | `fields`, `clauses` | `relations`, `operations`, `members: RelationDecl[]` (read-only projection), `emits: SemanticId[]` | `fields` has ≥ 1 identity field; `clauses` has ≥ 1 item (the root exists to enforce invariants) |
