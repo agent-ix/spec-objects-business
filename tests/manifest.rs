@@ -17,8 +17,8 @@ const DEPENDS_ON: &str = "depends_on:\n\
 - name: spec-artifacts-process\n  version_range: ^0.3.0\n\
 semantic:\n";
 
-/// Link targets declared by a module that depends on this one.
-const CO_INSTALLED: [&str; 2] = ["action", "data_schema"];
+/// Link targets declared by a module that this one does not depend on.
+const CO_INSTALLED: [&str; 3] = ["action", "data_classification", "data_schema"];
 
 #[test]
 #[trace("FR-003-AC-7", "FR-015-CON-2")]

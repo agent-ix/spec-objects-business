@@ -37,7 +37,7 @@ semantic:
     agent-ix/spec-artifacts-process:
     - RoleSpec
   targets: [json-schema, markdown]
-  mappings: [typed-table, sysml-fence, generalization, abstract-types, presence, subsetting, redefinition, effect-frames, relationships, located-relationships, record-sections]
+  mappings: [typed-table, sysml-fence, generalization, abstract-types, presence, subsetting, redefinition, effect-frames, field-links, relationships, located-relationships, record-sections]
   compatibility_posture: strict
   legacy_forms: warning
 nav:
@@ -167,6 +167,8 @@ object_types:
     contains: [nested_entity, value_object]
     owns: [state_machine]
     references: [entity, aggregate_root, value_object, enumeration]
+    # FR-019: what the fields hold.
+    carries: [data_classification]
     # FR-018: the one role that answers for this information.
     accountable_to: [RoleSpec]
   data_schema:
@@ -205,6 +207,8 @@ object_types:
     specializes: [value_object]
     composes: [value_object, enumeration]
     references: [enumeration]
+    # FR-019: what the fields hold.
+    carries: [data_classification]
   data_schema:
     schema: schemas/ValueObject.json
   body_extraction:
@@ -242,6 +246,8 @@ object_types:
     contains: [value_object]
     emits: [event]
     references: [aggregate_root, enumeration]
+    # FR-019: what the fields hold.
+    carries: [data_classification]
   data_schema:
     schema: schemas/AggregateRoot.json
   body_extraction:
@@ -280,6 +286,8 @@ object_types:
     specializes: [nested_entity]
     contains: [value_object]
     references: [enumeration]
+    # FR-019: what the fields hold.
+    carries: [data_classification]
   data_schema:
     schema: schemas/NestedEntity.json
   body_extraction:
@@ -344,7 +352,8 @@ object_types:
     immutable: true
   allowed_links:
     specializes: [event]
-    carries: [value_object, entity]
+    # FR-019: `data_classification`, what the fields hold.
+    carries: [value_object, entity, data_classification]
     references: [aggregate_root, enumeration]
   data_schema:
     schema: schemas/Event.json

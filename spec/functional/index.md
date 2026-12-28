@@ -24,3 +24,4 @@ description: "Index of artifacts in this directory."
 * [FR-015: Name who answers for a process and what starts it](./FR-015-process-owner-trigger-and-systems.md)
 * [FR-016: Package native declarations with each module release](./FR-016-native-declaration-packages.md)
 * [FR-018: Name who answers for an entity](./FR-018-entity-accountable-role.md)
+* [FR-019: State the class of data a field holds](./FR-019-class-of-a-field.md)
