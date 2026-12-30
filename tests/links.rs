@@ -20,12 +20,8 @@ const OTHERS: &str = "agent-ix/spec-objects-business-test-links";
 
 /// Run Quire over `corpus` with this module and the stand-in module.
 fn run(corpus: &Path, arguments: &[&str]) -> Output {
-    run_with(corpus, arguments, &module_args())
-}
-
-fn run_with(corpus: &Path, arguments: &[&str], modules: &[String]) -> Output {
     let mut command = Command::new(quire());
-    command.args(arguments).args(modules);
+    command.args(arguments).args(upstream());
     command
         .arg("--module")
         .arg(fixtures().join("modules/spec-objects-business-test-links"));
@@ -35,6 +31,20 @@ fn run_with(corpus: &Path, arguments: &[&str], modules: &[String]) -> Output {
             .arg(format!("{repo}={}", corpus.join(dir).display()));
     }
     command.output().expect("run quire")
+}
+
+/// The installed modules, without the governance module, whose types the
+/// stand-in declares, and the enterprise module, which depends on it.
+fn upstream() -> Vec<String> {
+    module_args()
+        .chunks(2)
+        .filter(|pair| {
+            !pair[1].ends_with("/spec-objects-governance")
+                && !pair[1].ends_with("/spec-objects-enterprise")
+        })
+        .flatten()
+        .cloned()
+        .collect()
 }
 
 /// The valid corpus and the linked documents, with `edits` of
@@ -264,16 +274,8 @@ fn linked_from(dir: &Path, verb: &str, target: &str, from: (&str, &str)) -> Vec<
     let file = dir.join("query.json");
     fs::write(&file, request.to_string()).expect("write query");
     let file = file.display().to_string();
-    // A query loads a module only with all its dependencies, which the
-    // enterprise module does not have here.
-    let modules: Vec<String> = module_args()
-        .chunks(2)
-        .filter(|pair| !pair[1].ends_with("/spec-objects-enterprise"))
-        .flatten()
-        .cloned()
-        .collect();
     let query = ["relations", "--json", "--path-query", &file];
-    let output = run_with(dir, &query, &modules);
+    let output = run(dir, &query);
     let report: Value = serde_json::from_slice(&output.stdout)
         .unwrap_or_else(|_| panic!("{}", String::from_utf8_lossy(&output.stderr)));
     report["paths"]

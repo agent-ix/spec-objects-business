@@ -1,0 +1,8 @@
+# A stand-in for the one type of spec-objects-security that FR-019 names, so
+# the tests load no module that this one does not depend on.
+manifest_version: 1.0.0
+name: classification-fixture
+version: 0.1.0
+description: Declares data_classification for the FR-019 tests
+object_types:
+- name: data_classification

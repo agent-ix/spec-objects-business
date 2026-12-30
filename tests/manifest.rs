@@ -18,8 +18,9 @@ const DEPENDS_ON: &str = "depends_on:\n\
 semantic:\n";
 
 /// Link targets declared by a module that this one does not depend on.
-const CO_INSTALLED: [&str; 5] = [
+const CO_INSTALLED: [&str; 6] = [
     "action",
+    "data_classification",
     "data_pipeline",
     "data_schema",
     "governed_asset",

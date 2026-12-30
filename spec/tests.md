@@ -81,6 +81,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-016 | FR-016-AC-1..4, FR-016-CON-1 | TC-135, TC-136, TC-137, TC-138, TC-139 | ✅ TC-136 and TC-137 are ignored by `cargo test` and run on request |
 | FR-017 | FR-017-AC-1..3 | TC-134, TC-146, TC-147 | ✅ |
 | FR-018 | FR-018-AC-1..4, FR-018-CON-1 | TC-141, TC-142 | ✅ |
+| FR-019 | FR-019-AC-1..4, FR-019-CON-1..2 | TC-143, TC-144, TC-145, TC-154 | ✅ |
 | FR-020 | FR-020-AC-1..5, FR-020-CON-1..2 | TC-134, TC-147, TC-148, TC-149, TC-150 | ✅ TC-134 checks the declared-dependency load |
 | FR-021 | FR-021-AC-1..3, FR-021-CON-1 | TC-151, TC-152 | ✅ |
 | FR-022 | FR-022-AC-1..3, FR-022-CON-1 | TC-147, TC-150, TC-153 | ✅ CON-1: the valid corpus holds a domain without a population and populations outside a domain |
@@ -199,6 +200,9 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-140 | Draft promotion requires the matching tag and reviewed digest, then inspects the asset inventory with the separately pinned verifier before the contents-write publish step | Unit | P0 | FR-016-AC-4, FR-016-AC-5 | 🚧 |
 | TC-141 | An entity with an accountable role validates and extracts the role, and an entity without one validates unchanged | Integration | P0 | FR-018-AC-1, FR-018-AC-4, FR-018-CON-1 | ✅ |
 | TC-142 | An entity owner that is not a role or does not exist, and a second owner, are refused | Integration | P0 | FR-018-AC-2, FR-018-AC-3 | ✅ |
+| TC-143 | A field that names a class carries it alone, in an entity, a value object, an aggregate root, a nested entity and an event; the same documents without the column give the same record | Integration | P0 | FR-019-AC-1, FR-019-AC-2, FR-019-CON-1 | ✅ |
+| TC-144 | A class that does not exist and an artifact that is no class are refused at the row, and an event's payload type is not | Integration | P0 | FR-019-AC-3 | ✅ |
+| TC-145 | A field names a role of its own beside the one role of its entity | Integration | P1 | FR-019-AC-4 | ✅ |
 | TC-146 | The manifest declares the role `assessable`, and `process` alone carries it | Unit | P1 | FR-017-AC-1 | ✅ |
 | TC-147 | With a stand-in for the other modules, a process that uses two systems, a data pipeline and a system connection, a process whose steps name them, a risk about a process, and a domain that owns two types of another module validate; a risk about a domain is refused | Integration | P0 | FR-017-AC-3, FR-020-AC-1, FR-020-AC-3, FR-022-AC-1 | ✅ |
 | TC-148 | A `uses` row or a `Uses` cell to a record outside the list or to none, a cell with two records, and a `Workflow` table with a `Uses` column are refused | Integration | P0 | FR-020-AC-2, FR-020-AC-4 | ✅ |
@@ -207,6 +211,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-151 | A process with either step table and a `Compensations` table validates and extracts each row in order; the process template, with a compensation step and no such table, extracts none | Integration | P0 | FR-021-AC-1, FR-021-AC-3, FR-021-CON-1 | ✅ |
 | TC-152 | A `Compensations` row without `Undoes`, a cell that is no step name, a list, and a table without a compensation step are refused; a section in prose is reported | Integration | P0 | FR-021-AC-2, FR-021-AC-3 | ✅ |
 | TC-153 | A population extracts the types of another module under that module's package, and a name that nothing declares is reported | Integration | P0 | FR-022-AC-1, FR-022-AC-2 | ✅ |
+| TC-154 | Without the module that declares `data_classification`, strict validation reports the class document as an unknown type and says nothing about the field that names it | Integration | P1 | FR-019-CON-2 | ✅ |
 
 ## Test Environment
 
