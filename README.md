@@ -79,7 +79,7 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-busines
 
 | Object | `type:` | Description |
 |--------|---------|-------------|
-| Domain | `domain` | A bounded context defining what it owns vs. delegates to neighbouring contexts, with an optional entity summary, ERD, and ubiquitous language. |
+| Domain | `domain` | A bounded context defining what it owns vs. delegates to neighbouring contexts, with an optional entity summary, ERD, and ubiquitous language. It owns the records of a type that another module declares when it contains a `population` that lists the type. |
 | Entity | `entity` | An object with a stable identity field plus its typed attributes and their meaning. |
 | Value object | `value_object` | An immutable value defined by its components, with equality and validity rules but no identity of its own. |
 | Aggregate root | `aggregate_root` | The consistency boundary — root, nested entities, owned value objects, and the invariants the root enforces over them. |
@@ -87,7 +87,7 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-busines
 | Repository | `repository` | The collection-like access point that loads and saves whole aggregates, with each operation's signature, behaviour, and failure semantics. |
 | Event | `event` | A domain/integration event whose payload contract is given as a JSON Schema. |
 | State machine | `state_machine` | An object lifecycle declared through the States and Transitions tables, with an optional State Field binding. |
-| Process | `process` | A workflow/saga with optional state diagrams, specification, and algorithm. With Quire engine 0.63.2 or later, a process step may include an optional `Receiver` SemanticId naming the receiving `RoleSpec` in a `Steps` table. |
+| Process | `process` | A workflow/saga with optional state diagrams, specification, and algorithm. With Quire engine 0.63.2 or later, a process step may include an optional `Receiver` SemanticId naming the receiving `RoleSpec` in a `Steps` table. A process names each `governed_asset`, `data_pipeline` or `system_connection` it relies on with a `uses` row, and a step names one in the optional `Uses` column of a `Steps` table. An optional `## Compensations` table (`Step \| Undoes`) says which step each compensation step takes back. |
 | Enumeration | `enumeration` | A controlled label vocabulary (state names, kinds, codes) as a `Value | Description` table referenced by exact string. |
 | Schedule | `schedule` | The timing intent of one process: a time basis (`local-recurrence`, `elapsed-from-event` or `business-day-rule`), an RFC 5545 rule, IANA time zone or ISO 8601 duration, the expected output, and what happens on delay, with one owning `RoleSpec`. A `process` may add an optional `## Timers` table (`Step \| Kind \| Value`) of BPMN `timeDate`, `timeDuration` or `timeCycle` timers. |
 
@@ -98,6 +98,19 @@ To bind a state machine to the property that holds its current state, add a
 Name a field the machine declares in `## Properties` or an effective inherited
 field. For the OrderLifecycle template, use `` `current_state` ``. Omit the
 section for an unbound machine.
+
+### Compensations
+
+A process that already has a `## Compensations` section gets a warning when the
+section is prose, because nothing is read from it, and an error when it is a list
+or a table with other columns than `Step` and `Undoes`.
+
+### What a domain owns
+
+A domain contains its entities. To own all records of a type that another
+module declares, such as a customer account, list the type under `## Members`
+of a `population` and add a `contains` row from the domain to it. No entity is
+needed for such a type.
 
 ### Process handoff receivers
 

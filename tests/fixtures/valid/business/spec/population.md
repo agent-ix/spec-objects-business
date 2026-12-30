@@ -10,7 +10,8 @@ extent: closed
        and `extent: closed` or `extent: open` (the one extent of the whole
        population: closed fixes its membership, open lets it grow).
      - "## Members" (H2, required): a `| Type |` table with at least one row.
-       Type names a declared type; members carry no multiplicity. Each Type
+       Type names a declared type, or a type that a loaded module declares,
+       such as `customer_account`; members carry no multiplicity. Each Type
        appears once; a list there is refused, and so is the retired
        `| Type | Extent |` table.
      - "## Invariants" (H2, optional): one `### <clauseId>` per clause, each

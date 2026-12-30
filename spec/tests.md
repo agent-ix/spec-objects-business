@@ -79,7 +79,11 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-014 | FR-014-AC-1..6, FR-014-CON-1..3 | TC-127, TC-128, TC-129, TC-130, TC-054 | 🚧 TC-127..TC-129 pass on schema evidence; TC-130 and the TC-054 negatives await a run with the quire wheel, and pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5) |
 | FR-015 | FR-015-AC-1..4, FR-015-CON-1..2 | TC-132, TC-133, TC-134 | ✅ TC-134 checks the declared-dependency load |
 | FR-016 | FR-016-AC-1..4, FR-016-CON-1 | TC-135, TC-136, TC-137, TC-138, TC-139 | ✅ TC-136 and TC-137 are ignored by `cargo test` and run on request |
+| FR-017 | FR-017-AC-1..3 | TC-134, TC-146, TC-147 | ✅ |
 | FR-018 | FR-018-AC-1..4, FR-018-CON-1 | TC-141, TC-142 | ✅ |
+| FR-020 | FR-020-AC-1..5, FR-020-CON-1..2 | TC-134, TC-147, TC-148, TC-149, TC-150 | ✅ TC-134 checks the declared-dependency load |
+| FR-021 | FR-021-AC-1..3, FR-021-CON-1 | TC-151, TC-152 | ✅ |
+| FR-022 | FR-022-AC-1..3, FR-022-CON-1 | TC-147, TC-150, TC-153 | ✅ CON-1: the valid corpus holds a domain without a population and populations outside a domain |
 
 ### Integration Test Coverage
 
@@ -183,10 +187,10 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-128 | `Schedule.json` admits each time basis with its required values and refuses a broken typed value, relation count or timing invariant | Unit | P0 | FR-014-AC-2, FR-014-AC-3, FR-014-CON-1 | ✅ |
 | TC-129 | `Process.json` admits optional `timers` whose value matches its kind, refuses a wrong kind, value or column, and still admits a process without timers | Unit | P0 | FR-014-AC-4, FR-014-CON-2 | ✅ |
 | TC-130 | The schedule template, the elapsed-from-event fixture and the timers fixture validate and extract their typed values, relations and timer rows | Integration | P0 | FR-014-AC-4, FR-014-AC-6 | 🚧 the documents pass `quire validate --okf --strict` (quire 0.53.4, engine 0.63.5); the pytest row awaits a run with the quire wheel |
-| TC-131 | The manifest lists its two module dependencies, and Quire loading the module with only those leaves no unknown edge type and only the two co-installed Architecture link targets unresolved | Integration | P0 | FR-003-AC-7 | ✅ |
+| TC-131 | The manifest lists its two module dependencies, and Quire loading the module with only those leaves no unknown edge type and only the link targets of co-installed modules unresolved | Integration | P0 | FR-003-AC-7 | ✅ |
 | TC-132 | A process with an accountable role, a trigger and a hand-off test validates and extracts each part, and a process without them validates unchanged | Integration | P0 | FR-015-AC-1, FR-015-AC-4, FR-015-CON-1 | ✅ |
-| TC-133 | An owner that is not a role or does not exist, a second owner, and a `uses` row are refused | Integration | P0 | FR-015-AC-2, FR-015-AC-3 | ✅ |
-| TC-134 | Loading the process with its declared dependencies produces no unresolved type from Governance | Integration | P2 | FR-015-CON-2 | ✅ |
+| TC-133 | An owner that is not a role or does not exist, a second owner, and a `uses` row to an entity are refused | Integration | P0 | FR-015-AC-2, FR-015-AC-3 | ✅ |
+| TC-134 | Loading the process with its declared dependencies alone succeeds; it leaves no unknown role or edge type, and only the link targets of co-installed modules unresolved | Integration | P2 | FR-015-CON-2, FR-017-AC-2, FR-020-CON-1 | ✅ |
 | TC-135 | The native sample names equal the manifest's object-type names and each reference resolves to a JSON object | Unit | P0 | FR-016-AC-1 | ✅ |
 | TC-136 | `make native-lower` lowers every declaration, checks every sample and generates the Rust types (ignored by default) | Integration | P0 | FR-016-AC-2 | ✅ |
 | TC-137 | `make native` leaves a verified bundle with one crate, one npm package, a Python wheel, its pinned codec wheel and `native-release.json` (ignored by default) | Integration | P0 | FR-016-AC-3 | 🚧 |
@@ -195,6 +199,14 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-140 | Draft promotion requires the matching tag and reviewed digest, then inspects the asset inventory with the separately pinned verifier before the contents-write publish step | Unit | P0 | FR-016-AC-4, FR-016-AC-5 | 🚧 |
 | TC-141 | An entity with an accountable role validates and extracts the role, and an entity without one validates unchanged | Integration | P0 | FR-018-AC-1, FR-018-AC-4, FR-018-CON-1 | ✅ |
 | TC-142 | An entity owner that is not a role or does not exist, and a second owner, are refused | Integration | P0 | FR-018-AC-2, FR-018-AC-3 | ✅ |
+| TC-146 | The manifest declares the role `assessable`, and `process` alone carries it | Unit | P1 | FR-017-AC-1 | ✅ |
+| TC-147 | With a stand-in for the other modules, a process that uses two systems, a data pipeline and a system connection, a process whose steps name them, a risk about a process, and a domain that owns two types of another module validate; a risk about a domain is refused | Integration | P0 | FR-017-AC-3, FR-020-AC-1, FR-020-AC-3, FR-022-AC-1 | ✅ |
+| TC-148 | A `uses` row or a `Uses` cell to a record outside the list or to none, a cell with two records, and a `Workflow` table with a `Uses` column are refused | Integration | P0 | FR-020-AC-2, FR-020-AC-4 | ✅ |
+| TC-149 | Extraction returns what each step uses, with the place of each link | Integration | P0 | FR-020-AC-3 | ✅ |
+| TC-150 | A path query leads from a system and a pipeline to the processes that use them, and from a population to the domain that contains it and the system linked to it | Integration | P0 | FR-020-AC-5, FR-022-AC-3 | ✅ |
+| TC-151 | A process with either step table and a `Compensations` table validates and extracts each row in order; the process template, with a compensation step and no such table, extracts none | Integration | P0 | FR-021-AC-1, FR-021-AC-3, FR-021-CON-1 | ✅ |
+| TC-152 | A `Compensations` row without `Undoes`, a cell that is no step name, a list, and a table without a compensation step are refused; a section in prose is reported | Integration | P0 | FR-021-AC-2, FR-021-AC-3 | ✅ |
+| TC-153 | A population extracts the types of another module under that module's package, and a name that nothing declares is reported | Integration | P0 | FR-022-AC-1, FR-022-AC-2 | ✅ |
 
 ## Test Environment
 

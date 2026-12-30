@@ -799,3 +799,23 @@ fn an_entity_names_the_role_that_answers_for_it() {
     let without = record("entity-without-relationships.md");
     assert!(without.get("relations").is_none(), "{without}");
 }
+
+#[test]
+#[trace("FR-021-AC-1", "FR-021-AC-3")]
+fn a_process_says_which_step_each_compensation_takes_back() {
+    let taken_back = |document: &str| record(document)["record"]["compensations"].clone();
+    assert_eq!(
+        taken_back("process-compensations.md"),
+        json!([
+            { "step": "free_item", "undoes": "hold_item" },
+            { "step": "cancel_all", "undoes": "hold_item" },
+            { "step": "cancel_all", "undoes": "charge_account" },
+        ])
+    );
+    assert_eq!(
+        taken_back("process-steps-compensations.md"),
+        json!([{ "step": "free_item", "undoes": "hold_item" }])
+    );
+    // The template has a compensation step and no table.
+    assert_eq!(taken_back("process.md"), Value::Null);
+}

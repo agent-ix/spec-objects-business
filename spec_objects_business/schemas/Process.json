@@ -26,6 +26,13 @@
       },
       "description": "BPMN timer definitions, one per `## Timers` row (PLAT-2209)."
     },
+    "compensations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/Compensation.json"
+      },
+      "description": "Which step each compensation step takes back (FR-021)."
+    },
     "states": {
       "type": "array",
       "items": {
@@ -69,7 +76,7 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "A business process. Its `fields` carry the correlation key, so at least one\nis an identity field. Its `relations` carry at most one `accountable_to`\nedge (to a `RoleSpec`), so a process has one owner (FR-015).",
+  "description": "A business process. Its `fields` carry the correlation key, so at least one\nis an identity field. Its `relations` carry at most one `accountable_to`\nedge (to a `RoleSpec`), so a process has one owner (FR-015). A process with\n`compensations` has a step of kind `compensation` (FR-021).",
   "allOf": [
     {
       "properties": {
@@ -86,6 +93,34 @@
           },
           "minContains": 0,
           "maxContains": 1
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "compensations": {
+            "minItems": 1
+          }
+        },
+        "required": [
+          "compensations"
+        ]
+      },
+      "then": {
+        "properties": {
+          "steps": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "compensation"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
         }
       }
     }

@@ -25,6 +25,10 @@
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json",
       "description": "The role responsible for accepting a handoff from this step."
     },
+    "uses": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json",
+      "description": "The system, data pipeline or connection the step relies on (FR-020)."
+    },
     "doc": {
       "type": "string"
     }

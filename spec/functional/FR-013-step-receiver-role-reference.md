@@ -25,7 +25,8 @@ table is also valid when the `Receiver` column is absent or empty.
 ## Behavior
 
 - The `Steps` table SHALL admit an optional `Receiver` column after `Emits` and
-  before `Description`. An empty cell or an absent column SHALL mean that the
+  before `Uses` ([FR-020](./FR-020-process-names-the-systems-it-uses.md)) and
+  `Description`. An empty cell or an absent column SHALL mean that the
   step does not declare a receiving role.
 - The existing `Workflow` table SHALL keep its five-column receiverless shape.
   The process locator SHALL accept either `Workflow` (legacy) or `Steps` (typed
@@ -54,7 +55,7 @@ table is also valid when the `Receiver` column is absent or empty.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-013-AC-1 | The process `Steps` locator declares `Receiver` after `Emits` and before `Description`, and marks it optional; the receiverless `Workflow` locator remains available. | Inspection |
+| FR-013-AC-1 | The process `Steps` locator declares `Receiver` after `Emits` and before `Uses` and `Description`, and marks it optional; the receiverless `Workflow` locator remains available. | Inspection |
 | FR-013-AC-2 | A receiverless `Workflow` process and a `Steps` process with an absent or empty `Receiver` value remain valid and preserve their step data. | Test |
 | FR-013-AC-3 | A populated `Receiver` cell containing a `RoleSpec` SemanticId is extracted on its corresponding `ProcessStep` and resolves to the declared role artifact in a composed bundle. | Integration |
 | FR-013-AC-4 | A receiver that resolves to a non-`RoleSpec` artifact is rejected with `semantic.reference-kind-mismatch`. | Integration |
