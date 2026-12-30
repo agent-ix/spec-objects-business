@@ -34,7 +34,8 @@ A field can name the classes of the data it holds: add a `Carries` column to
 `## Properties` with `data_classification` ids of `spec-objects-security`. This
 column needs Quire CLI 0.62.1 or later; the rest of the module does not.
 Without the security module, Quire warns that no loaded module declares
-`data_classification`. Nothing else changes.
+`data_classification`, and strict validation reports a document of that type as
+unknown. It accepts the cells that name one.
 
 Use Quire CLI 0.56.1 or later to load this module. The tests use Quire CLI
 0.62.1, pinned in `tools/package.json`.
