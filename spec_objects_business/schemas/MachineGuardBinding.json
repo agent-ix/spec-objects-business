@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineGuardBinding.json",
+  "type": "object",
+  "properties": {
+    "clause": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineGuardEvidence.json"
+      },
+      "minItems": 1
+    },
+    "on_unknown": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineUnknownDisposition.json"
+    }
+  },
+  "required": [
+    "clause",
+    "evidence",
+    "on_unknown"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A named clause in the owning machine and the evidence needed to read it."
+}

@@ -1,0 +1,1 @@
+"implicit" is not one of "unconditional" or "clause" (at operating_contract.transitions.0.guard_mode) [frontmatter]

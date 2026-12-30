@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineGuardEvidence.json",
+  "type": "object",
+  "properties": {
+    "fact": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "authority": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "freshness_rule": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    }
+  },
+  "required": [
+    "fact",
+    "authority"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Issuer and freshness rule for a fact used by a guard clause."
+}

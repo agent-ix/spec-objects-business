@@ -37,6 +37,100 @@ model ObjectFrontmatter {
   ...Record<unknown>;
 }
 
+/** Opt-in bindings for a machine that consumes authority-bearing events. */
+model StateMachineFrontmatter extends ObjectFrontmatter {
+  operating_contract?: MachineOperatingContract;
+}
+
+/** A machine-local reference with an optional namespace prefix. */
+@pattern("^[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*$")
+scalar MachineRowId extends string;
+
+/** The role or authority bound to one machine-local actor name. */
+model MachineActorBinding {
+  id: Identifier;
+  authority: SemanticId;
+  ...Record<never>;
+}
+
+/** A declared unconditional move or a move governed by a named clause. */
+enum MachineGuardMode {
+  unconditional,
+  clause,
+}
+
+/**
+ * Bind one existing transition operation to its event and authority. The
+ * operation resolves to exactly one row of the owning state_machine. The row
+ * retains its source, target and guard. This binding supplies the admitted
+ * event, actor, effect permissions and outgoing events for the same row.
+ */
+model MachineTransitionBinding {
+  id: MachineRowId;
+  operation: Identifier;
+  event: SemanticId;
+  actor: Identifier;
+  guard_mode: MachineGuardMode;
+  @extension("uniqueItems", true) permitted_effects: SemanticId[];
+  @extension("uniqueItems", true) emitted_events: SemanticId[];
+  ...Record<never>;
+}
+
+/** Issuer and freshness rule for a fact used by a guard clause. */
+model MachineGuardEvidence {
+  fact: SemanticId;
+  authority: SemanticId;
+  freshness_rule?: SemanticId;
+  ...Record<never>;
+}
+
+/** Allowed responses to missing guard evidence. None authorizes a move. */
+enum MachineUnknownDisposition {
+  refuse,
+  waitForEvidence: "wait-for-evidence",
+  reconcile,
+}
+
+/** A named clause in the owning machine and the evidence needed to read it. */
+model MachineGuardBinding {
+  clause: Identifier;
+  @minItems(1) evidence: MachineGuardEvidence[];
+  on_unknown: MachineUnknownDisposition;
+  ...Record<never>;
+}
+
+/** Owner, start, expiry and cancellation references for a declared clock. */
+model MachineClockBinding {
+  id: Identifier;
+  authority: SemanticId;
+  starts_on: SemanticId;
+  expires_as: SemanticId;
+  /** Owning rule that defines the duration, source, domain, scope and replacement. */
+  duration_rule: SemanticId;
+  @extension("uniqueItems", true) cancel_on: SemanticId[];
+  ...Record<never>;
+}
+
+/**
+ * Supplemental bindings for the existing state and transition tables. The
+ * state names resolve locally. Each transition operation and guard clause is
+ * referenced exactly once. A corpus reader checks these joins and the machine's
+ * declared consumes/raises edges. JSON Schema checks the shape of the bindings.
+ */
+model MachineOperatingContract {
+  owner: SemanticId;
+  subject: SemanticId;
+  common_contract: SemanticId;
+  @minLength(1) common_revision: string;
+  initial_state: Identifier;
+  @extension("uniqueItems", true) terminal_states: Identifier[];
+  @minItems(1) actors: MachineActorBinding[];
+  @minItems(1) transitions: MachineTransitionBinding[];
+  guards: MachineGuardBinding[];
+  clocks: MachineClockBinding[];
+  ...Record<never>;
+}
+
 // ---------------------------------------------------------------------------
 // Support models
 // ---------------------------------------------------------------------------
@@ -335,6 +429,8 @@ model StateMachine {
 
   operationExpressions?: OperationExpression[];
   fields?: FieldDecl[];
+  /** The unchanged operating bindings extracted from the optional frontmatter. */
+  operating_contract?: MachineOperatingContract;
   /** The property holding the current state, named in the State Field section. */
   stateField?: Identifier;
   states?: EnumValue[];

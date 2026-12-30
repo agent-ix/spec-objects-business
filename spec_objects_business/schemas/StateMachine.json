@@ -22,6 +22,10 @@
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/FieldDecl.json"
       }
     },
+    "operating_contract": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineOperatingContract.json",
+      "description": "The unchanged operating bindings extracted from the optional frontmatter."
+    },
     "stateField": {
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json",
       "description": "The property holding the current state, named in the State Field section."

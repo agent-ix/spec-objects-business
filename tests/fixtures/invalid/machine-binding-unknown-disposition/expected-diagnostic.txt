@@ -1,0 +1,1 @@
+"approve" is not one of "refuse", "wait-for-evidence" or "reconcile" (at operating_contract.guards.0.on_unknown) [frontmatter]

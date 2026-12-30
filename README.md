@@ -106,6 +106,61 @@ Name a field the machine declares in `## Properties` or an effective inherited
 field. For the OrderLifecycle template, use `` `current_state` ``. Omit the
 section for an unbound machine.
 
+### State machine operating contract
+
+Use `state_machine` for the states, transition operations and named guard
+clauses. Add `operating_contract` to its frontmatter when the machine also
+records actors, event and effect bindings, evidence ownership and clocks.
+It uses `StateMachineFrontmatter` and `MachineOperatingContract`. The nested
+types are `MachineActorBinding`, `MachineTransitionBinding`,
+`MachineGuardBinding`, `MachineGuardEvidence` and `MachineClockBinding`.
+
+Name the initial and terminal states from the existing `States` table. A
+continuous machine can use an empty `terminal_states` list. Declare incoming
+and outgoing event inventories by `consumes` and `raises` edges to `event`
+artifacts. An `event` may use one `uses_envelope` edge to its shared
+`value_object` envelope. Its existing occurrence field projects that envelope's
+occurrence. The owning reader checks that the same wire value is used in both
+views. The event's own payload stays in its existing declaration.
+
+For each event and actor alternative, declare one row and one operation in
+`Operations`. The binding's `operation` names the `Trigger` cell. Keep `From`,
+`To` and `Guard` in the existing transition table. Both endpoints name declared
+states. Enter the initial state at the documented creation boundary. Select
+`guard_mode: clause` with a named clause in the `Guard` cell, or choose
+`guard_mode: unconditional` and leave that cell empty. A named clause may
+combine conditions. Name its evidence and authorities in a
+`MachineGuardBinding`. The `on_unknown` disposition describes how the caller
+records or resolves missing evidence. It cannot authorize a transition. Leave
+`Emits` empty and declare all outgoing events for that row in `emitted_events`.
+
+The [operating bindings requirement](spec/functional/FR-023-state-machine-operating-bindings.md)
+describes the validation boundary. Quire checks the frontmatter schema,
+existing transition references and typed relationship edges. `quire extract
+--semantic` returns the checked bindings in `.semantic.record.operating_contract`
+and the existing state and transition declarations in `.semantic.model`. An
+operating machine reader checks cross-section joins such as the initial state,
+actor names and whether each binding's events occur in the machine's
+inventories. It resolves local edge names and fully qualified binding references
+against the loaded corpus before comparing them. Its clock duration rule
+specifies the clock source and domain, scope, duration and unit, and when the
+clock may be replaced.
+
+| Design content | Where to declare it |
+|---|---|
+| Machine ID, subject, owner, initial and terminal states | Artifact `id` and `operating_contract` references. State names remain in `States` |
+| Diagrams and responsibility boundary | Machine narrative, outside the typed state and transition table sections |
+| Transition rows and event payloads | Existing `Transitions` and `Operations`, `MachineTransitionBinding`, and the linked `event` artifacts |
+| Guards, evidence and expiry | Named clauses, `MachineGuardBinding`, and `MachineClockBinding`. The owning contract defines how to evaluate evidence and expiry |
+| Invariants, failure paths and conformance | Owning machine specifications and formal models, with reference checks, reachability and test evidence recorded beside the machine |
+| Existing behavior, changes and open points | Owning specification's review and migration record. The bindings reference the approved model revision |
+
+The [shipment release machine](tests/fixtures/valid/shipment/spec/shipment-release-machine.md)
+uses a [release approval event](tests/fixtures/valid/shipment/spec/shipment-release-approved.md)
+with a [shared event envelope](tests/fixtures/valid/shipment/spec/shipment-event-envelope.md).
+Its [FSL example](spec/formal/shipment-release.fsl) checks the same state,
+event and guard outcomes in a finite model.
+
 ### Compensations
 
 A process that already has a `## Compensations` section gets a warning when the

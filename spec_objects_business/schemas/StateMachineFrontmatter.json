@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/StateMachineFrontmatter.json",
+  "type": "object",
+  "properties": {
+    "operating_contract": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineOperatingContract.json"
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/ObjectFrontmatter.json"
+    }
+  ],
+  "description": "Opt-in bindings for a machine that consumes authority-bearing events."
+}

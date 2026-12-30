@@ -1,0 +1,1 @@
+target type 'value_object', object 'value_object' does not satisfy the forward target list ["event"] [disallowed-edge-target]
