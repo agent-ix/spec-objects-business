@@ -205,7 +205,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-149 | Extraction returns what each step uses, with the place of each link | Integration | P0 | FR-020-AC-3 | ✅ |
 | TC-150 | A path query leads from a system and a pipeline to the processes that use them, and from a population to the domain that contains it and the system linked to it | Integration | P0 | FR-020-AC-5, FR-022-AC-3 | ✅ |
 | TC-151 | A process with either step table and a `Compensations` table validates and extracts each row in order; the process template, with a compensation step and no such table, extracts none | Integration | P0 | FR-021-AC-1, FR-021-AC-3, FR-021-CON-1 | ✅ |
-| TC-152 | A `Compensations` row without `Undoes`, a cell that is no step name, a list, and a table without a compensation step are refused | Integration | P0 | FR-021-AC-2 | ✅ |
+| TC-152 | A `Compensations` row without `Undoes`, a cell that is no step name, a list, and a table without a compensation step are refused; a section in prose is reported | Integration | P0 | FR-021-AC-2, FR-021-AC-3 | ✅ |
 | TC-153 | A population extracts the types of another module under that module's package, and a name that nothing declares is reported | Integration | P0 | FR-022-AC-1, FR-022-AC-2 | ✅ |
 
 ## Test Environment

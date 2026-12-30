@@ -99,6 +99,12 @@ Name a field the machine declares in `## Properties` or an effective inherited
 field. For the OrderLifecycle template, use `` `current_state` ``. Omit the
 section for an unbound machine.
 
+### Compensations
+
+A process that already has a `## Compensations` section gets a warning when the
+section is prose, because nothing is read from it, and an error when it is a list
+or a table with other columns than `Step` and `Undoes`.
+
 ### What a domain owns
 
 A domain contains its entities. To own all records of a type that another

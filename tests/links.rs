@@ -11,7 +11,9 @@ use std::process::{Command, Output};
 
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::{copy_tree, corpus_findings, fixtures, members, module_args, quire, scratch};
+use support::{
+    copy_tree, corpus_findings, fixtures, members, module_args, quire, scratch, validated,
+};
 
 const BUNDLE: &str = "agent-ix/spec-objects-business";
 const OTHERS: &str = "agent-ix/spec-objects-business-test-links";
@@ -53,13 +55,7 @@ fn corpus(name: &str, edits: &[(&str, &str, &str)]) -> PathBuf {
 fn findings(name: &str, edits: &[(&str, &str, &str)]) -> Vec<String> {
     let dir = corpus(name, edits);
     let output = run(&dir, &["validate", "--okf", "--strict"]);
-    let text = format!(
-        "{}\n{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let lines: Vec<String> = text.lines().map(str::to_string).collect();
-    let found = corpus_findings(&lines, &dir);
+    let found = corpus_findings(&validated(&output), &dir);
     let _ = fs::remove_dir_all(&dir);
     found
 }

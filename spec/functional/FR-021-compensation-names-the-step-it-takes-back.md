@@ -33,6 +33,12 @@ back.
 - Both cells SHALL hold a step name, an `Identifier`.
 - If a process has a row under `Compensations` and no step of kind
   `compensation`, then `Process.json` SHALL refuse it.
+- No check compares a row with the steps. A row validates when a name in it is no
+  step of the process, when its `Step` is of another kind than `compensation`,
+  when it names one step in both cells, and when the step it takes back is itself
+  a compensation. The author keeps these right.
+- A process with a `## Compensations` section in prose stays valid with a warning
+  that nothing is read from it. A list, or a table with other columns, is refused.
 - A compensation step without a row stays valid. The module SHALL NOT read it as
   a step that takes back nothing.
 
@@ -48,7 +54,7 @@ back.
 |----|----------|--------------|
 | FR-021-AC-1 | A process with a `Workflow` table and one with a `Steps` table each validate with a `Compensations` table, and extraction returns each row in order, with two rows for a step that takes back two. | Test |
 | FR-021-AC-2 | A row without `Undoes`, a cell that is no step name, a list in place of the table, and a `Compensations` table in a process without a compensation step are each refused. | Test |
-| FR-021-AC-3 | A process with a compensation step and no `Compensations` section validates unchanged. | Test |
+| FR-021-AC-3 | A process with a compensation step and no `Compensations` section validates unchanged. One whose section is prose gets a warning, which strict validation fails. | Test |
 
 ## Dependencies
 

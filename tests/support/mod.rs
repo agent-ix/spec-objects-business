@@ -13,7 +13,7 @@
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output};
 
 pub const ALLOWED: [&str; 2] = [
     "[archetype-matches-nothing]",
@@ -106,15 +106,28 @@ pub fn validate(corpus: &Path) -> Outcome {
     let output = command
         .output()
         .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));
+    Outcome {
+        success: output.status.success(),
+        lines: validated(&output),
+    }
+}
+
+/// The lines of a `quire validate --okf` run. Quire that refuses the loaded
+/// modules reports nothing about the corpus, which would pass for a clean one,
+/// so a run without a verdict on the corpus fails the test.
+#[track_caller]
+pub fn validated(output: &Output) -> Vec<String> {
     let text = format!(
         "{}\n{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    Outcome {
-        success: output.status.success(),
-        lines: text.lines().map(str::to_string).collect(),
-    }
+    let verdict = text.lines().any(|line| line.contains(" OKF bundle "));
+    assert!(
+        output.status.success() || verdict,
+        "quire validated nothing:\n{text}"
+    );
+    text.lines().map(str::to_string).collect()
 }
 
 /// Findings about the corpus, leaving out the allowed bundle-level ones.

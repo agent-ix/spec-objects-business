@@ -28,8 +28,8 @@ an entity that repeats it and without a link to each record.
 - A domain that contains a population owns the records of each type listed.
 - A type whose records a business keeps as data SHOULD carry the role
   `persistable` in the module that declares it. A decision, a finding or another
-  statement about the business does not. Quire does not compare the role with a
-  population.
+  statement about the business does not. No check reads the role yet: a population
+  may list a type without it.
 - The row carries the default multiplicity `0..*`.
 
 ## Constraints

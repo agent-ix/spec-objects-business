@@ -35,6 +35,7 @@ fn valid_corpus_passes_strict_validation() {
     "FR-020-AC-2",
     "FR-020-AC-4",
     "FR-021-AC-2",
+    "FR-021-AC-3",
     "FR-022-AC-2"
 )]
 fn each_invalid_case_raises_its_diagnostic() {
