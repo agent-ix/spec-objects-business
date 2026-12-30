@@ -18,7 +18,9 @@ use support::{
 const BUNDLE: &str = "agent-ix/spec-objects-business";
 const OTHERS: &str = "agent-ix/spec-objects-business-test-links";
 
-/// Run Quire over `corpus` with this module and the stand-in module.
+/// Run Quire over `corpus` with this module and the stand-in module. The
+/// governance module declares a `governed_asset` too, and the enterprise module
+/// needs the governance module, so both are left out.
 fn run(corpus: &Path, arguments: &[&str]) -> Output {
     let mut command = Command::new(quire());
     command.args(arguments).args(upstream());

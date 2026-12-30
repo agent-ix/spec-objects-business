@@ -35,6 +35,8 @@ an entity that repeats it and without a link to each record.
   listed by the populations of two domains is reported, once, with both domains.
   The check compares names, so two repositories that each declare a type of one
   name are reported too when they are loaded together. It is therefore advisory.
+- The check compares populations only: an entity that one domain contains directly
+  and another domain's population lists is not compared.
 
 ## Constraints
 
