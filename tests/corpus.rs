@@ -27,7 +27,17 @@ fn valid_corpus_passes_strict_validation() {
 }
 
 #[test]
-#[trace("FR-015-AC-2", "FR-015-AC-3", "FR-018-AC-2", "FR-018-AC-3")]
+#[trace(
+    "FR-015-AC-2",
+    "FR-015-AC-3",
+    "FR-018-AC-2",
+    "FR-018-AC-3",
+    "FR-020-AC-2",
+    "FR-020-AC-4",
+    "FR-021-AC-2",
+    "FR-021-AC-3",
+    "FR-022-AC-2"
+)]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
     let Ok(entries) = fs::read_dir(fixtures().join("invalid")) else {

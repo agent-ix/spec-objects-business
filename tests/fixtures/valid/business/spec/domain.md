@@ -20,7 +20,9 @@ object: domain
        no record key); a `| Term | Description |` table is extracted as
        structured `vocabulary` entries.
      - "## Relationships" (H2, optional): a `| Name | Verb | Target | Multiplicity |`
-       table of `contains` rows naming the declarations the domain owns.
+       table of `contains` rows naming the declarations the domain owns. To
+       own all records of a type that another module declares, contain a
+       population that lists the type.
      A domain declares a boundary, not data: it carries no "## Properties"
      and no "## Invariants" (Domain.json forbids `fields` and `operations`). -->
 # [domain_001] OrderManagement

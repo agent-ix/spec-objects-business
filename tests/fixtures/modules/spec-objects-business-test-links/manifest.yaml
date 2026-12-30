@@ -1,0 +1,46 @@
+manifest_version: 1.0.0
+name: spec-objects-business-test-links
+version: 0.1.0
+description: 'Test-only stand-in for the types of other modules that this module links to, that link to it, or whose records a domain owns. Never packed.'
+# The `semantic` block makes the exported names usable as types in a cell.
+semantic:
+  contract_version: 1.0.0
+  package: agent-ix/spec-objects-business-test-links
+  exports: [governed_asset, data_pipeline, system_connection, customer_account, invoice]
+  imports: {}
+  targets: [json-schema, markdown]
+  mappings: [typed-table, relationships]
+  compatibility_posture: additive
+  legacy_forms: warning
+roles:
+  assessable: { description: "A record that a control, policy, risk, incident or exception can be about." }
+edge_types:
+  holds: { description: "What a system is the source of truth for.", category: dataflow }
+object_types:
+- name: governed_asset
+  allowed_links:
+    holds: [population]
+- name: data_pipeline
+- name: system_connection
+- name: customer_account
+- name: invoice
+- name: test_risk
+  allowed_links:
+    references: [assessable]
+# What the query tests ask for: who uses a system, and who owns or holds a
+# population.
+traceability:
+  path_families:
+    agent-ix/spec-objects-business-test-links:uses:
+      { verb: uses, from_types: [process], to_types: [governed_asset, data_pipeline, system_connection], declarations: [relationship_row], edge_fields: {} }
+    agent-ix/spec-objects-business-test-links:contains:
+      { verb: contains, from_types: [domain], to_types: [population], declarations: [relationship_row], edge_fields: {} }
+    agent-ix/spec-objects-business-test-links:holds:
+      { verb: holds, from_types: [governed_asset], to_types: [population], declarations: [frontmatter], edge_fields: {} }
+  path_policies:
+  - id: linked-records
+    version: "1"
+    families:
+      agent-ix/spec-objects-business-test-links:uses: { directions: [forward, reverse], minimum_confidence: declared }
+      agent-ix/spec-objects-business-test-links:contains: { directions: [forward, reverse], minimum_confidence: declared }
+      agent-ix/spec-objects-business-test-links:holds: { directions: [forward, reverse], minimum_confidence: declared }
