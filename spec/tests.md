@@ -80,7 +80,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-015 | FR-015-AC-1..4, FR-015-CON-1..2 | TC-132, TC-133, TC-134 | ✅ TC-134 checks the declared-dependency load |
 | FR-016 | FR-016-AC-1..4, FR-016-CON-1 | TC-135, TC-136, TC-137, TC-138, TC-139 | ✅ TC-136 and TC-137 are ignored by `cargo test` and run on request |
 | FR-018 | FR-018-AC-1..4, FR-018-CON-1 | TC-141, TC-142 | ✅ |
-| FR-019 | FR-019-AC-1..4, FR-019-CON-1..2 | TC-143, TC-144, TC-145 | 🚧 all three need the first Quire release with quire-rs FR-075 CR-002, and are ignored by `cargo test` until `tools/package.json` pins it |
+| FR-019 | FR-019-AC-1..4, FR-019-CON-1..2 | TC-143, TC-144, TC-145 | ✅ |
 
 ### Integration Test Coverage
 
@@ -196,9 +196,9 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-140 | Draft promotion requires the matching tag and reviewed digest, then inspects the asset inventory with the separately pinned verifier before the contents-write publish step | Unit | P0 | FR-016-AC-4, FR-016-AC-5 | 🚧 |
 | TC-141 | An entity with an accountable role validates and extracts the role, and an entity without one validates unchanged | Integration | P0 | FR-018-AC-1, FR-018-AC-4, FR-018-CON-1 | ✅ |
 | TC-142 | An entity owner that is not a role or does not exist, and a second owner, are refused | Integration | P0 | FR-018-AC-2, FR-018-AC-3 | ✅ |
-| TC-143 | A field that names a class carries it alone, in an entity, a value object, an aggregate root, a nested entity and an event; the same documents without the column give the same record | Integration | P0 | FR-019-AC-1, FR-019-AC-2, FR-019-CON-1 | 🚧 |
-| TC-144 | A class that does not exist, an artifact that is no class, and a class without the module that declares it are refused at the row, and an event's payload type is not | Integration | P0 | FR-019-AC-3, FR-019-CON-2 | 🚧 |
-| TC-145 | A field names a role of its own beside the one role of its entity | Integration | P1 | FR-019-AC-4 | 🚧 |
+| TC-143 | A field that names a class carries it alone, in an entity, a value object, an aggregate root, a nested entity and an event; the same documents without the column give the same record | Integration | P0 | FR-019-AC-1, FR-019-AC-2, FR-019-CON-1 | ✅ |
+| TC-144 | A class that does not exist, an artifact that is no class, and a class without the module that declares it are refused at the row, and an event's payload type is not | Integration | P0 | FR-019-AC-3, FR-019-CON-2 | ✅ |
+| TC-145 | A field names a role of its own beside the one role of its entity | Integration | P1 | FR-019-AC-4 | ✅ |
 
 ## Test Environment
 

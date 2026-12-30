@@ -1,8 +1,4 @@
 //! A field names the classes of the data it holds (FR-019).
-//!
-//! The `Carries` column needs a Quire release with quire-rs FR-075 CR-002, so
-//! these tests are ignored until `tools/package.json` pins one. Run them with
-//! `QUIRE=<path> cargo test --test field_links -- --ignored`.
 
 mod support;
 
@@ -118,7 +114,6 @@ fn extracted(corpus: &Path, kind: &str) -> Value {
 }
 
 #[test]
-#[ignore = "needs a Quire release with quire-rs FR-075 CR-002"]
 #[trace("FR-019-AC-1", "FR-019-AC-2", "FR-019-CON-1")]
 fn a_field_carries_its_classes_alone() {
     for kind in TYPES {
@@ -156,7 +151,6 @@ fn a_field_carries_its_classes_alone() {
 }
 
 #[test]
-#[ignore = "needs a Quire release with quire-rs FR-075 CR-002"]
 #[trace("FR-019-AC-3", "FR-019-CON-2")]
 fn a_cell_that_names_no_class_is_refused_at_its_row() {
     // An event also names the type of its payload.
@@ -221,7 +215,6 @@ fn a_cell_that_names_no_class_is_refused_at_its_row() {
 }
 
 #[test]
-#[ignore = "needs a Quire release with quire-rs FR-075 CR-002"]
 #[trace("FR-019-AC-4")]
 fn a_field_names_a_role_beside_the_role_of_its_entity() {
     let kind = "entity-relationships";
