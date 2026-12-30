@@ -131,6 +131,20 @@ model MachineOperatingContract {
   ...Record<never>;
 }
 
+/** How much depends on a process. The values are those of a governed asset. */
+enum ProcessCriticality {
+  low,
+  medium,
+  high,
+  critical,
+}
+
+/** The frontmatter of a process: that of an object, and its criticality (FR-024). */
+model ProcessFrontmatter {
+  ...ObjectFrontmatter;
+  criticality?: ProcessCriticality;
+}
+
 // ---------------------------------------------------------------------------
 // Support models
 // ---------------------------------------------------------------------------
@@ -474,6 +488,9 @@ model Process {
   operations?: OperationDecl[];
   operationExpressions?: OperationExpression[];
   emits?: SemanticId[];
+
+  /** Read from the frontmatter (FR-024). */
+  criticality?: ProcessCriticality;
 
   @extension("items", locatedRelationItems)
   relations?: RelationDecl[];

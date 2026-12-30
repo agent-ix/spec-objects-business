@@ -85,6 +85,7 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-020 | FR-020-AC-1..5, FR-020-CON-1..2 | TC-134, TC-147, TC-148, TC-149, TC-150 | ✅ TC-134 checks the declared-dependency load |
 | FR-021 | FR-021-AC-1..3, FR-021-CON-1 | TC-151, TC-152 | ✅ |
 | FR-022 | FR-022-AC-1..3, FR-022-CON-1 | TC-147, TC-150, TC-153 | ✅ CON-1: the valid corpus holds a domain without a population and populations outside a domain |
+| FR-024 | FR-024-AC-1..3, FR-024-CON-1 | TC-155, TC-156, TC-157 | ✅ |
 
 ### Integration Test Coverage
 
@@ -212,6 +213,9 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-152 | A `Compensations` row without `Undoes`, a cell that is no step name, a list, and a table without a compensation step are refused; a section in prose is reported | Integration | P0 | FR-021-AC-2, FR-021-AC-3 | ✅ |
 | TC-153 | A population extracts the types of another module under that module's package, and a name that nothing declares is reported | Integration | P0 | FR-022-AC-1, FR-022-AC-2 | ✅ |
 | TC-154 | Without the module that declares `data_classification`, strict validation reports the class document as an unknown type and says nothing about the field that names it | Integration | P1 | FR-019-CON-2 | ✅ |
+| TC-155 | A process with each criticality validates, and only a critical one without a recovery plan is reported | Integration | P0 | FR-024-AC-1, FR-024-AC-3, FR-024-CON-1 | ✅ |
+| TC-156 | Another criticality value is refused | Integration | P0 | FR-024-AC-2 | ✅ |
+| TC-157 | A complete recovery plan that continues a critical process removes the finding and a draft does not | Integration | P0 | FR-024-AC-3 | ✅ |
 
 ## Test Environment
 

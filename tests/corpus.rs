@@ -16,6 +16,7 @@ use ix_trace_rs::trace;
 use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
 
 #[test]
+#[trace("FR-024-CON-1")]
 fn valid_corpus_passes_strict_validation() {
     let valid = fixtures().join("valid");
     let findings = corpus_findings(&validate(&valid).lines, &valid);
@@ -36,7 +37,8 @@ fn valid_corpus_passes_strict_validation() {
     "FR-020-AC-4",
     "FR-021-AC-2",
     "FR-021-AC-3",
-    "FR-022-AC-2"
+    "FR-022-AC-2",
+    "FR-024-AC-2"
 )]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");

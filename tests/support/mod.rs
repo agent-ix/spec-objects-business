@@ -88,6 +88,19 @@ pub fn members() -> Vec<(String, String)> {
         .collect()
 }
 
+/// The `--repo` arguments of the members under `corpus`.
+pub fn spec_members(corpus: &Path) -> Vec<String> {
+    members()
+        .into_iter()
+        .flat_map(|(repo, dir)| {
+            [
+                "--repo".to_string(),
+                format!("{repo}={}", corpus.join(dir).display()),
+            ]
+        })
+        .collect()
+}
+
 pub struct Outcome {
     pub success: bool,
     pub lines: Vec<String>,
@@ -98,11 +111,7 @@ pub fn validate(corpus: &Path) -> Outcome {
     command
         .args(["validate", "--okf", "--strict"])
         .args(module_args());
-    for (repo, dir) in members() {
-        command
-            .arg("--repo")
-            .arg(format!("{repo}={}", corpus.join(dir).display()));
-    }
+    command.args(spec_members(corpus));
     let output = command
         .output()
         .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));

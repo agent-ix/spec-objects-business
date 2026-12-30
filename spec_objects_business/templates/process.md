@@ -6,6 +6,8 @@ object: process
 ---
 <!-- process authoring template (spec-objects-business). Contract:
      - Frontmatter MUST carry id, title, type: process, object: process.
+       It MAY carry criticality: low, medium, high or critical. A critical
+       process needs a recovery plan that continues it.
      - "## Properties" (H2): the process's typed fields; at least one carries
        `identity` — the correlation key that ties every step to one run.
      - "## Invariants" (H2): one `### <clauseId>` per clause, each owning one

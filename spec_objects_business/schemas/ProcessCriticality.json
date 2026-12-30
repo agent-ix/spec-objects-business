@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/ProcessCriticality.json",
+  "type": "string",
+  "enum": [
+    "low",
+    "medium",
+    "high",
+    "critical"
+  ],
+  "description": "How much depends on a process. The values are those of a governed asset."
+}

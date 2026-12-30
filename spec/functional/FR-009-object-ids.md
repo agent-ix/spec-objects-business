@@ -37,7 +37,9 @@ that the same string is admissible as a QSL IR `<Name>` or a TypeRef target.
 
 - The TypeSpec model `ObjectFrontmatter` with a patterned string `id`,
   `title`, `type`, optional `object`, and other keys admitted, emitted as
-  `ObjectFrontmatter.json`. Every object type references this schema.
+  `ObjectFrontmatter.json`. Every object type references this schema, except
+  `process`, whose `ProcessFrontmatter.json` adds one key to it
+  ([FR-024](./FR-024-process-criticality.md)).
 - The shared `id` locator (`from: frontmatter_field`, `path: [id]`,
   `required: true`) preserves the id selected by the archetype-owned schema.
 - Existing template and fixture ids in underscore form (`entity_001`,
@@ -47,7 +49,7 @@ that the same string is admissible as a QSL IR `<Name>` or a TypeRef target.
 
 - `ObjectFrontmatter.id` SHALL carry the pattern
   `^[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*$`; each object type SHALL reference
-  `ObjectFrontmatter.json` for standalone type-definition documents.
+  `ObjectFrontmatter.json`, or a schema that adds keys to it, for standalone type-definition documents.
 - Each object type's shared `id` locator SHALL be required and read the
   frontmatter `id` without imposing a second pattern.
 - A standalone object type document SHALL admit `FR-271`, `DOM-001`,
@@ -61,7 +63,7 @@ that the same string is admissible as a QSL IR `<Name>` or a TypeRef target.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-009-AC-1 | `ObjectFrontmatter.json` requires `id`, `title` and `type` with `id` carrying `^[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*$`; every object type references that frontmatter schema and has a required `frontmatter_field` id locator with no locator regex. | Test |
+| FR-009-AC-1 | `ObjectFrontmatter.json` requires `id`, `title` and `type` with `id` carrying `^[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*$`; every object type references that frontmatter schema, or `ProcessFrontmatter.json` with the same `id`, and has a required `frontmatter_field` id locator with no locator regex. | Test |
 | FR-009-AC-2 | `ObjectFrontmatter.json` accepts underscore ids and `FR-271`, `DOM-001`, `SM-001`, `PROC-001`, `VO-001`; it refuses malformed ids with leading, repeated or trailing hyphens, whitespace, slash, or a non-letter first character; every template and fixture frontmatter validates, and a composed `FR` artifact with `object: enumeration` accepts `FR-271` for Quire validation. | Test |
 | FR-009-AC-3 | Every template validates in the strict corpus, a corpus document with a well-formed hyphenated `id` validates, and a repeated hyphen is refused by the frontmatter schema (amended 2026-12-20: was the Python `validate_document`). | Test |
 

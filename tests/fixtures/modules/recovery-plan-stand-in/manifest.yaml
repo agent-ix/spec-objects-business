@@ -1,0 +1,8 @@
+manifest_version: 1.0.0
+name: recovery-plan-stand-in
+version: 0.1.0
+description: 'Test-only stand-in for the runbook type of spec-objects-operational (FR-024). Never packed.'
+object_types:
+- name: runbook
+  allowed_links:
+    continues: [process]
