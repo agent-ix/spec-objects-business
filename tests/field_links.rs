@@ -151,7 +151,7 @@ fn a_field_carries_its_classes_alone() {
 }
 
 #[test]
-#[trace("FR-019-AC-3", "FR-019-CON-2")]
+#[trace("FR-019-AC-3")]
 fn a_cell_that_names_no_class_is_refused_at_its_row() {
     // An event also names the type of its payload.
     let payload = corpus("payload", "event", 1, "entity_001, CLASS-001");
@@ -167,39 +167,26 @@ fn a_cell_that_names_no_class_is_refused_at_its_row() {
     );
     let _ = fs::remove_dir_all(&payload);
 
-    for (name, cell, classes, reason) in [
+    for (name, cell, reason) in [
         (
             "no-class",
             "CLASS-404",
-            true,
             "\"CLASS-404\" is not an artifact id",
         ),
         (
             "no-classification",
             "enumeration_001",
-            true,
             "enumeration_001 (object type enumeration) satisfies no allowed_links token",
-        ),
-        (
-            "no-module",
-            "CLASS-001",
-            false,
-            "\"CLASS-001\" is not an artifact id",
         ),
     ] {
         let dir = corpus(name, "entity", 1, cell);
-        if !classes {
-            for id in ["CLASS-001", "CLASS-002"] {
-                fs::remove_file(dir.join(format!("business/spec/{id}.md"))).expect("remove class");
-            }
-        }
         let path = dir.join("business/spec/entity.md");
         let text = fs::read_to_string(&path).expect("read entity");
         let line = 1 + text
             .lines()
             .position(|line| line.contains(&format!("| {cell} |")))
             .expect("changed row");
-        let output = run(&dir, &["validate", "--okf", "--strict"], classes);
+        let output = run(&dir, &["validate", "--okf", "--strict"], true);
         let findings = String::from_utf8_lossy(&output.stderr).into_owned()
             + &String::from_utf8_lossy(&output.stdout);
         let locus = format!("{}: line {line}: semantic.", path.display());
@@ -212,6 +199,34 @@ fn a_cell_that_names_no_class_is_refused_at_its_row() {
         );
         let _ = fs::remove_dir_all(&dir);
     }
+}
+
+#[test]
+#[trace("FR-019-CON-2")]
+fn without_its_module_the_class_is_reported_and_the_field_is_not() {
+    let dir = corpus("no-module", "entity", 1, "CLASS-001");
+    let output = run(&dir, &["validate", "--okf", "--strict"], false);
+    let findings = String::from_utf8_lossy(&output.stderr).into_owned()
+        + &String::from_utf8_lossy(&output.stdout);
+    let about = |file: &str| {
+        let path = dir.join("business/spec").join(file).display().to_string();
+        findings
+            .lines()
+            .filter(|finding| finding.contains(&path))
+            .collect::<Vec<_>>()
+    };
+    assert!(
+        about("CLASS-001.md")
+            .iter()
+            .any(|finding| finding.contains("unknown type 'data_classification'")),
+        "{findings}"
+    );
+    let field: Vec<_> = about("entity.md")
+        .into_iter()
+        .filter(|finding| finding.contains("CLASS-001") || finding.contains("semantic."))
+        .collect();
+    assert!(field.is_empty(), "{field:#?}");
+    let _ = fs::remove_dir_all(&dir);
 }
 
 #[test]

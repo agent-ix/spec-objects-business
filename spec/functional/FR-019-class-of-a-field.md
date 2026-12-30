@@ -49,7 +49,7 @@ classes of the data it holds.
 | ID | Constraint | Type | Validation |
 |----|------------|------|------------|
 | FR-019-CON-1 | The module SHALL accept a `## Properties` table without the column, with the same record as before. | Compatibility | Test |
-| FR-019-CON-2 | The module SHALL NOT require `agent-ix/spec-objects-security`: without it no `data_classification` exists, and a cell that names one is refused. | Compatibility | Test |
+| FR-019-CON-2 | The module SHALL NOT require `agent-ix/spec-objects-security`. Without it, strict validation reports the type of a `data_classification` document as unknown, at that document, and accepts the cells that name the document. | Compatibility | Test |
 
 ## Acceptance Criteria
 
