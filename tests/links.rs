@@ -323,3 +323,46 @@ fn a_system_leads_to_its_processes_and_a_population_to_its_owner() {
     );
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[trace("FR-022-AC-4")]
+#[test]
+fn a_type_of_another_module_has_one_owner() {
+    let two_owners = |found: &[String]| {
+        found
+            .iter()
+            .filter(|line| line.contains("[type-in-two-domains]"))
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    let population = "| records | contains | POP-BILLING | 0..* |\n";
+    let second = format!("{population}| more | contains | population_001 | 0..* |\n");
+    let repeated = "| Order |\n| Customer |\n| invoice |\n";
+    let row = "| Order |\n| Customer |\n";
+
+    // One domain lists the type in two populations.
+    let one = findings(
+        "one-owner",
+        &[
+            ("DOM-BILLING", population, &second),
+            ("population", row, repeated),
+        ],
+    );
+    assert_eq!(two_owners(&one), [""; 0]);
+
+    // Another domain lists it.
+    let orders = "| customers | contains | entity_001 | 0..* |\n";
+    let owned = format!("{orders}| records | contains | population_001 | 0..* |\n");
+    let two = findings(
+        "two-owners",
+        &[("domain", orders, &owned), ("population", row, repeated)],
+    );
+    let found = two_owners(&two);
+    assert_eq!(found.len(), 1, "{two:#?}");
+    for name in [
+        "'invoice'",
+        "'DOM-BILLING' (in 'POP-BILLING')",
+        "'domain_001' (in 'population_001')",
+    ] {
+        assert!(found[0].contains(name), "{name}: {found:?}");
+    }
+}

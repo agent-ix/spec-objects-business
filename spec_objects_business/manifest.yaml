@@ -87,6 +87,25 @@ archetypes: []
 grammars: []
 artifact_types: []
 lint_rules: []
+grammar_severity:
+  trace:unknown-step: error
+traceability:
+  # FR-021: each cell of `## Compensations` names a step of the process.
+  row_names:
+  - name: compensation-names-a-step
+    from: [process]
+    rows: { section: [Workflow, Steps], item_column: Step }
+    named_in:
+    - { section: Compensations, item_column: Step }
+    - { section: Compensations, item_column: Undoes }
+    check: unknown-step
+  # FR-022: the records of a type have one owner.
+  single_owner:
+  - name: a-type-has-one-domain
+    from: [domain]
+    link: { edges: [contains], direction: outgoing, to: [population] }
+    lists: { section: Members, item_column: Type }
+    check: type-in-two-domains
 object_types:
 - name: domain
   frontmatter_schema_ref: schemas/ObjectFrontmatter.json

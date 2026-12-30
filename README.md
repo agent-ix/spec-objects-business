@@ -37,8 +37,9 @@ Without the security module, Quire warns that no loaded module declares
 `data_classification`, and strict validation reports a document of that type as
 unknown. It accepts the cells that name one.
 
-Use Quire CLI 0.56.1 or later to load this module. The tests use Quire CLI
-0.62.1, pinned in `tools/package.json`.
+Use a Quire CLI with quire-rs FR-110 and FR-111 to load this module; an earlier
+one refuses the manifest. The tests use Quire CLI 0.62.1, pinned in
+`tools/package.json`.
 
 ## Installing quire-cli
 

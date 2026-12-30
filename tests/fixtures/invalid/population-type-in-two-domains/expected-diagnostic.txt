@@ -1,0 +1,2 @@
+Type 'Customer' is listed under more than one domain
+[type-in-two-domains]

@@ -31,6 +31,10 @@ an entity that repeats it and without a link to each record.
   statement about the business does not. No check reads the role yet: a population
   may list a type without it.
 - The row carries the default multiplicity `0..*`.
+- The manifest SHALL declare a `single_owner` check (quire-rs FR-111): a type
+  listed by the populations of two domains is reported, once, with both domains.
+  The check compares names, so two repositories that each declare a type of one
+  name are reported too when they are loaded together. It is therefore advisory.
 
 ## Constraints
 
@@ -45,8 +49,10 @@ an entity that repeats it and without a link to each record.
 | FR-022-AC-1 | A domain that contains a population of two types of another module validates with no entity for either, and extraction returns both types under the package of that module. | Test |
 | FR-022-AC-2 | A population that lists a name which no declaration and no loaded module has is reported under strict validation. | Test |
 | FR-022-AC-3 | A query from a population returns the domain that contains it and a system that is linked to it. | Test |
+| FR-022-AC-4 | A type that the populations of two domains list is reported with both domains and both populations, whether the bundle or another module declares it; a type listed twice under one domain is not. | Test |
 
 ## Dependencies
 
 - **Population**: [FR-006](./FR-006-model-table-locators.md) declares the `Members` table.
 - **Relationships**: [FR-007](./FR-007-relationships-table.md) declares the `## Relationships` table.
+- **Owner check**: an engine with `agent-ix/quire-rs` FR-111. An engine without it refuses the manifest.

@@ -18,8 +18,8 @@ object: process
        governed_asset, data_pipeline or system_connection the step relies on.
        Kind is one of command, event, decision, compensation, wait.
      - "## Compensations" (H2, optional): a `| Step | Undoes |` table. Each row
-       names a step of kind compensation and the step it takes back. Nothing
-       checks that both are steps of this process, that the first is a
+       names a step of kind compensation and the step it takes back. Both must
+       be steps of this process. Nothing checks that the first is a
        compensation, or that the second is another step and no compensation.
      - "## Trigger" and "## Hand-off test" (H2, optional): what starts a run,
        and what someone new must be able to do before the process is theirs.

@@ -83,8 +83,8 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | FR-018 | FR-018-AC-1..4, FR-018-CON-1 | TC-141, TC-142 | ✅ |
 | FR-019 | FR-019-AC-1..4, FR-019-CON-1..2 | TC-143, TC-144, TC-145, TC-154 | ✅ |
 | FR-020 | FR-020-AC-1..5, FR-020-CON-1..2 | TC-134, TC-147, TC-148, TC-149, TC-150 | ✅ TC-134 checks the declared-dependency load |
-| FR-021 | FR-021-AC-1..3, FR-021-CON-1 | TC-151, TC-152 | ✅ |
-| FR-022 | FR-022-AC-1..3, FR-022-CON-1 | TC-147, TC-150, TC-153 | ✅ CON-1: the valid corpus holds a domain without a population and populations outside a domain |
+| FR-021 | FR-021-AC-1..4, FR-021-CON-1 | TC-151, TC-152, TC-156 | ✅ TC-156 needs a Quire release with quire-rs FR-110 |
+| FR-022 | FR-022-AC-1..4, FR-022-CON-1 | TC-147, TC-150, TC-153, TC-157 | ✅ TC-157 needs a Quire release with quire-rs FR-111. CON-1: the valid corpus holds a domain without a population and populations outside a domain |
 
 ### Integration Test Coverage
 
@@ -212,6 +212,8 @@ one test case. Rows are `🚧` until a tagged test asserts them; `quoin validate
 | TC-152 | A `Compensations` row without `Undoes`, a cell that is no step name, a list, and a table without a compensation step are refused; a section in prose is reported | Integration | P0 | FR-021-AC-2, FR-021-AC-3 | ✅ |
 | TC-153 | A population extracts the types of another module under that module's package, and a name that nothing declares is reported | Integration | P0 | FR-022-AC-1, FR-022-AC-2 | ✅ |
 | TC-154 | Without the module that declares `data_classification`, strict validation reports the class document as an unknown type and says nothing about the field that names it | Integration | P1 | FR-019-CON-2 | ✅ |
+| TC-156 | A name in `Compensations` that no step has, or that differs in case, is refused at its row | Integration | P0 | FR-021-AC-4 | ✅ |
+| TC-157 | A type in the populations of two domains is reported with both, for a declaration of the bundle and for a type of another module; a type in two populations of one domain is not | Integration | P0 | FR-022-AC-4 | ✅ |
 
 ## Test Environment
 
