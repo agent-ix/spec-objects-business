@@ -2,3 +2,4 @@
 # Loading the members together lets ix:// links resolve between them.
 agent-ix/spec-objects-business=business
 agent-ix/spec-artifacts-process=process
+example-org/shipment=shipment

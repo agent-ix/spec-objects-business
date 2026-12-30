@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineUnknownDisposition.json",
+  "type": "string",
+  "enum": [
+    "refuse",
+    "wait-for-evidence",
+    "reconcile"
+  ],
+  "description": "Allowed responses to missing guard evidence. None authorizes a move."
+}

@@ -70,6 +70,7 @@ edge_types:
   accountable_to: { description: "Governance relationship accountable_to.", category: governance }
   uses: { description: "Source uses the target capability/module.", category: dependency, inverse: used_by }
   carries: { description: "Channel/event carries a payload type.", category: dataflow }
+  uses_envelope: { description: "Event composes its declared payload with this common envelope.", category: dataflow }
   persists: { description: "Repository persists an aggregate/entity.", category: dependency }
   owns: { description: "Entity owns a state machine.", category: dependency }
   operates_on: { description: "Process/endpoint manipulates a domain object.", category: realization }
@@ -357,6 +358,7 @@ object_types:
     specializes: [event]
     # FR-019: `data_classification`, what the fields hold.
     carries: [value_object, entity, data_classification]
+    uses_envelope: [value_object]
     references: [aggregate_root, enumeration]
   data_schema:
     schema: schemas/Event.json
@@ -384,7 +386,7 @@ object_types:
           required: true
           language: json
 - name: state_machine
-  frontmatter_schema_ref: schemas/ObjectFrontmatter.json
+  frontmatter_schema_ref: schemas/StateMachineFrontmatter.json
   construct:
     identity: none
     shape: state_machine
@@ -396,6 +398,7 @@ object_types:
   allowed_links:
     specializes: [state_machine]
     transitions_to: [state_machine]
+    consumes: [event]
     raises: [event]
     references: [entity, aggregate_root, enumeration]
   data_schema:

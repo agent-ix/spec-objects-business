@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineActorBinding.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
+    },
+    "authority": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    }
+  },
+  "required": [
+    "id",
+    "authority"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The role or authority bound to one machine-local actor name."
+}

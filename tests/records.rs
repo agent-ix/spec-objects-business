@@ -645,6 +645,22 @@ fn typed_relationships_refuse_existing_targets_of_the_wrong_kind() {
     }
 }
 
+#[test]
+#[trace("FR-023-AC-1")]
+fn event_occurrence_uses_the_tagged_timestamp_target() {
+    let event = record("event-occurrence-timestamp.md");
+    let fields = event["fields"].as_array().expect("event fields");
+    let occurrence = fields
+        .iter()
+        .find(|field| field["name"] == "occurred_at")
+        .expect("event occurrence field");
+    assert_eq!(
+        occurrence["type"]["target"],
+        json!({ "kind": "KernelScalar", "value": "Timestamp" })
+    );
+    assert_eq!(occurrence["type"]["multiplicity"], multiplicity("0..1"));
+}
+
 /// Implements: FR-010-AC-3, FR-010-AC-8, FR-013-AC-2.
 #[test]
 fn record_sections_carry_the_event_source_state_binding_and_step_receiver() {

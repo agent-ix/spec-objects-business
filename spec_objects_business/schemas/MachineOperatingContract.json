@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineOperatingContract.json",
+  "type": "object",
+  "properties": {
+    "owner": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "subject": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "common_contract": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "common_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "initial_state": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
+    },
+    "terminal_states": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
+      },
+      "uniqueItems": true
+    },
+    "actors": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineActorBinding.json"
+      },
+      "minItems": 1
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineTransitionBinding.json"
+      },
+      "minItems": 1
+    },
+    "guards": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineGuardBinding.json"
+      }
+    },
+    "clocks": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineClockBinding.json"
+      }
+    }
+  },
+  "required": [
+    "owner",
+    "subject",
+    "common_contract",
+    "common_revision",
+    "initial_state",
+    "terminal_states",
+    "actors",
+    "transitions",
+    "guards",
+    "clocks"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Supplemental bindings for the existing state and transition tables. The\nstate names resolve locally. Each transition operation and guard clause is\nreferenced exactly once. A corpus reader checks these joins and the machine's\ndeclared consumes/raises edges. JSON Schema checks the shape of the bindings."
+}

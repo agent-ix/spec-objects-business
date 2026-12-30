@@ -1,0 +1,16 @@
+{
+  "format": "native-run/1",
+  "request": {
+    "models": [],
+    "program": {
+      "source": {
+        "file": "shipment-release.fsl",
+        "authority": "example-org",
+        "identity": "example-org/shipping/shipment_release_machine",
+        "document": "shipment_release_machine",
+        "formal_revision": 1
+      }
+    },
+    "call": { "function": "checkShipmentMachine", "arguments": [] }
+  }
+}

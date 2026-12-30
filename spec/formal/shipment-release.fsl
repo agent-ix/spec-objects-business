@@ -1,0 +1,151 @@
+// Bounded model of the generic shipment_release_machine example.
+// A Step declares a selected row and its target state. Committing an actual
+// move still requires the owning adapter and the declared receipt protocol.
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+
+enum ShipmentState { Receiving, AwaitingRelease, Released, Expired }
+enum ShipmentEvent {
+  NoEvent,
+  Requested = "shipment_requested",
+  ReleaseApproved = "shipment_release_approved",
+  RequestExpired = "shipment_request_expired"
+}
+enum Evidence { VerifiedTrue, VerifiedFalse, Unknown }
+enum Operation { NoneChosen, Receive = "receive", Approve = "approve", Expire = "expire" }
+enum Effect { NonePermitted, ReleaseAuthorizedShipment = "release_authorized_shipment" }
+enum Emission { NoneEmitted, ShipmentReleased = "shipment_released" }
+enum ClockChange { Unchanged, Arm, Cancel, SettleExpiry }
+
+record Step {
+  stateAfter: ShipmentState;
+  operationChosen: Operation;
+  effectPermitted: Effect;
+  emitted: Emission;
+  clockChange: ClockChange;
+}
+
+function initialState using v(): ShipmentState pure { ShipmentState::Receiving }
+
+// This Boolean clause holds only for verified current evidence. The evidence
+// value remains distinct so consumers can report false and unknown separately.
+predicate ReleaseEvidenceAvailable using v(evidence: Evidence): Boolean {
+  evidence = Evidence::VerifiedTrue
+}
+
+function shipment_release_machine using v(caseState: ShipmentState, input: ShipmentEvent,
+                                           evidence: Evidence): Step pure {
+  if caseState = ShipmentState::Receiving and input = ShipmentEvent::Requested then
+    Step {
+      stateAfter: ShipmentState::AwaitingRelease,
+      operationChosen: Operation::Receive,
+      effectPermitted: Effect::NonePermitted,
+      emitted: Emission::NoneEmitted,
+      clockChange: ClockChange::Arm
+    }
+  else if caseState = ShipmentState::AwaitingRelease and input = ShipmentEvent::ReleaseApproved
+    and ReleaseEvidenceAvailable(evidence) then
+    Step {
+      stateAfter: ShipmentState::Released,
+      operationChosen: Operation::Approve,
+      effectPermitted: Effect::ReleaseAuthorizedShipment,
+      emitted: Emission::ShipmentReleased,
+      clockChange: ClockChange::Cancel
+    }
+  else if caseState = ShipmentState::AwaitingRelease and input = ShipmentEvent::RequestExpired then
+    Step {
+      stateAfter: ShipmentState::Expired,
+      operationChosen: Operation::Expire,
+      effectPermitted: Effect::NonePermitted,
+      emitted: Emission::NoneEmitted,
+      clockChange: ClockChange::SettleExpiry
+    }
+  else
+    Step {
+      stateAfter: caseState,
+      operationChosen: Operation::NoneChosen,
+      effectPermitted: Effect::NonePermitted,
+      emitted: Emission::NoneEmitted,
+      clockChange: ClockChange::Unchanged
+    }
+}
+
+// The clock proposes only its own event for the exact current deadline.
+// The event must be recorded for this shipment before the machine consumes it.
+// ShipmentReleased cancels the clock. If the expiry event was already
+// recorded, a terminal Released state leaves it without another move.
+function clockExpiryEvent using v(caseState: ShipmentState, clockCurrent: Boolean,
+                                  authoritativeTime: Boolean, elapsed: Boolean): ShipmentEvent pure {
+  if caseState = ShipmentState::AwaitingRelease and clockCurrent and authoritativeTime and elapsed
+  then ShipmentEvent::RequestExpired else ShipmentEvent::NoEvent
+}
+
+function cases using v(): Sequence<ShipmentState>[4, 4] pure {
+  sequence[ShipmentState::Receiving, ShipmentState::AwaitingRelease, ShipmentState::Released, ShipmentState::Expired]
+}
+
+function transitionCases using v(): Boolean pure {
+  let inputs: Sequence<ShipmentEvent>[4, 4] =
+    sequence[ShipmentEvent::NoEvent, ShipmentEvent::Requested, ShipmentEvent::ReleaseApproved, ShipmentEvent::RequestExpired] in
+  let values: Sequence<Evidence>[3, 3] =
+    sequence[Evidence::VerifiedTrue, Evidence::VerifiedFalse, Evidence::Unknown] in
+  forall(caseState in cases(): forall(input in inputs: forall(evidence in values:
+    let step: Step = shipment_release_machine(caseState, input, evidence) in
+    let receiveMatched: Boolean = (caseState = ShipmentState::Receiving and input = ShipmentEvent::Requested) in
+    let approvalMatched: Boolean = (caseState = ShipmentState::AwaitingRelease and input = ShipmentEvent::ReleaseApproved
+      and evidence = Evidence::VerifiedTrue) in
+    let expiryMatched: Boolean = (caseState = ShipmentState::AwaitingRelease and input = ShipmentEvent::RequestExpired) in
+    ((step.operationChosen = Operation::Receive) = receiveMatched)
+    and ((step.operationChosen = Operation::Approve) = approvalMatched)
+    and ((step.operationChosen = Operation::Expire) = expiryMatched)
+    and ((step.effectPermitted = Effect::ReleaseAuthorizedShipment) = approvalMatched)
+    and ((step.emitted = Emission::ShipmentReleased) = approvalMatched)
+    and ((step.clockChange = ClockChange::Arm) = receiveMatched)
+    and ((step.clockChange = ClockChange::Cancel) = (step.emitted = Emission::ShipmentReleased))
+    and ((step.clockChange = ClockChange::SettleExpiry) = expiryMatched)
+    and (not receiveMatched or step.stateAfter = ShipmentState::AwaitingRelease)
+    and (not approvalMatched or step.stateAfter = ShipmentState::Released)
+    and (not expiryMatched or step.stateAfter = ShipmentState::Expired)
+    and (receiveMatched or approvalMatched or expiryMatched or step.stateAfter = caseState))))
+}
+
+function clockCases using v(): Boolean pure {
+  let flags: Sequence<Boolean>[2, 2] = sequence[true, false] in
+  forall(caseState in cases(): forall(clockCurrent in flags: forall(authoritativeTime in flags:
+    forall(elapsed in flags:
+      let emittedEvent: ShipmentEvent = clockExpiryEvent(caseState, clockCurrent, authoritativeTime, elapsed) in
+      let eligible: Boolean = (caseState = ShipmentState::AwaitingRelease and clockCurrent and authoritativeTime and elapsed) in
+      let step: Step = shipment_release_machine(caseState, emittedEvent, Evidence::VerifiedTrue) in
+      ((emittedEvent = ShipmentEvent::RequestExpired) = eligible)
+      and (emittedEvent = ShipmentEvent::NoEvent or emittedEvent = ShipmentEvent::RequestExpired)
+      and step.effectPermitted = Effect::NonePermitted and step.emitted = Emission::NoneEmitted
+      and (not eligible or step.stateAfter = ShipmentState::Expired)
+      and (eligible or step.stateAfter = caseState)))))
+}
+
+function sampleTraces using v(): Boolean pure {
+  let received: Step = shipment_release_machine(initialState(), ShipmentEvent::Requested, Evidence::Unknown) in
+  let heldUnknown: Step = shipment_release_machine(received.stateAfter, ShipmentEvent::ReleaseApproved, Evidence::Unknown) in
+  let heldFalse: Step = shipment_release_machine(received.stateAfter, ShipmentEvent::ReleaseApproved, Evidence::VerifiedFalse) in
+  let released: Step = shipment_release_machine(received.stateAfter, ShipmentEvent::ReleaseApproved, Evidence::VerifiedTrue) in
+  let repeatedApproval: Step = shipment_release_machine(released.stateAfter, ShipmentEvent::ReleaseApproved, Evidence::VerifiedTrue) in
+  let lateExpiry: Step = shipment_release_machine(released.stateAfter, ShipmentEvent::RequestExpired, Evidence::VerifiedTrue) in
+  let expiryEvent: ShipmentEvent = clockExpiryEvent(received.stateAfter, true, true, true) in
+  let expired: Step = shipment_release_machine(received.stateAfter, expiryEvent, Evidence::VerifiedTrue) in
+  let lateApproval: Step = shipment_release_machine(expired.stateAfter, ShipmentEvent::ReleaseApproved, Evidence::VerifiedTrue) in
+  initialState() = ShipmentState::Receiving and received.stateAfter = ShipmentState::AwaitingRelease
+  and heldUnknown.stateAfter = received.stateAfter and heldUnknown.effectPermitted = Effect::NonePermitted
+  and heldFalse.stateAfter = received.stateAfter and heldFalse.effectPermitted = Effect::NonePermitted
+  and released.stateAfter = ShipmentState::Released and released.effectPermitted = Effect::ReleaseAuthorizedShipment
+  and released.emitted = Emission::ShipmentReleased and released.clockChange = ClockChange::Cancel
+  and repeatedApproval.stateAfter = released.stateAfter and repeatedApproval.effectPermitted = Effect::NonePermitted
+  and repeatedApproval.emitted = Emission::NoneEmitted and lateExpiry.stateAfter = released.stateAfter
+  and clockExpiryEvent(released.stateAfter, true, true, true) = ShipmentEvent::NoEvent
+  and expired.stateAfter = ShipmentState::Expired and expired.effectPermitted = Effect::NonePermitted
+  and expired.emitted = Emission::NoneEmitted
+  and lateApproval.stateAfter = expired.stateAfter and lateApproval.effectPermitted = Effect::NonePermitted
+}
+
+function checkShipmentMachine using v(): Boolean pure {
+  transitionCases() and clockCases() and sampleTraces()
+}

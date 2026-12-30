@@ -29,3 +29,4 @@ description: "Index of artifacts in this directory."
 * [FR-020: Name the systems, pipelines and connections a process uses](./FR-020-process-names-the-systems-it-uses.md)
 * [FR-021: Name the step that a compensation takes back](./FR-021-compensation-names-the-step-it-takes-back.md)
 * [FR-022: Let a domain own the records of a type that a module declares](./FR-022-domain-owns-types-of-other-modules.md)
+* [FR-023: Bind a state machine to its actors, events and evidence](./FR-023-state-machine-operating-bindings.md)

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineClockBinding.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
+    },
+    "authority": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "starts_on": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "expires_as": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "duration_rule": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json",
+      "description": "Owning rule that defines the duration, source, domain, scope and replacement."
+    },
+    "cancel_on": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "id",
+    "authority",
+    "starts_on",
+    "expires_as",
+    "duration_rule",
+    "cancel_on"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Owner, start, expiry and cancellation references for a declared clock."
+}

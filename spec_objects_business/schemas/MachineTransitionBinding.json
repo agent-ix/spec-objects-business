@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineTransitionBinding.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineRowId.json"
+    },
+    "operation": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
+    },
+    "event": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+    },
+    "actor": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
+    },
+    "guard_mode": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/MachineGuardMode.json"
+    },
+    "permitted_effects": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+      },
+      "uniqueItems": true
+    },
+    "emitted_events": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/SemanticId.json"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "id",
+    "operation",
+    "event",
+    "actor",
+    "guard_mode",
+    "permitted_effects",
+    "emitted_events"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Bind one existing transition operation to its event and authority. The\noperation resolves to exactly one row of the owning state_machine. The row\nretains its source, target and guard. This binding supplies the admitted\nevent, actor, effect permissions and outgoing events for the same row."
+}
