@@ -80,6 +80,8 @@ edge_types:
 roles:
   aggregate-member: { description: "A type an aggregate root may list as a member." }
   composite-owner: { description: "A type that may own a nested entity." }
+  # FR-017: a module that uses the role declares it with the same body.
+  assessable: { description: "A record that a control, policy, risk, incident or exception can be about." }
 archetypes: []
 grammars: []
 artifact_types: []
@@ -94,7 +96,8 @@ object_types:
     rules: [no_fields, no_operations, exclusive_membership, members_not_namespace]
     meaning: filament.meaning.model.namespace/v1
   allowed_links:
-    contains: [entity, aggregate_root, value_object, repository, event, state_machine, process, enumeration]
+    # FR-022: a population lists types, those of other modules included.
+    contains: [entity, aggregate_root, value_object, repository, event, state_machine, process, enumeration, population]
   data_schema:
     schema: schemas/Domain.json
   body_extraction:
@@ -422,7 +425,7 @@ object_types:
             min_rows: 1
 - name: process
   frontmatter_schema_ref: schemas/ObjectFrontmatter.json
-  roles: [measurable]
+  roles: [measurable, assessable]
   construct:
     identity: identified
     shape: sequence
@@ -437,6 +440,9 @@ object_types:
     consumes: [event]
     emits: [event]
     receiver: [RoleSpec]
+    # FR-020: types of other modules. The verb also admits the `Uses` cell of a
+    # step.
+    uses: [governed_asset, data_pipeline, system_connection]
     reads: [aggregate_root, entity]
     writes: [aggregate_root, entity]
     operates_on: [domain-object]
@@ -469,13 +475,18 @@ object_types:
           under_section: Steps
           required: false
           assert:
-            columns: [Step, Kind, Consumes, Emits, Receiver, Description]
-            optional_columns: [Consumes, Emits, Receiver, Description]
+            columns: [Step, Kind, Consumes, Emits, Receiver, Uses, Description]
+            optional_columns: [Consumes, Emits, Receiver, Uses, Description]
             min_rows: 1
         # PLAT-2209: optional BPMN timers, read by record-sections into `timers`.
         timers:
           from: section_body
           after_heading: Timers
+          required: false
+        # FR-021: which step each compensation step takes back.
+        compensations:
+          from: section_body
+          after_heading: Compensations
           required: false
         states:
           from: table_row

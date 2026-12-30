@@ -56,7 +56,7 @@ form the manifest does not declare.
   | `domain` | `vocabulary` | `Ubiquitous Language` | `Term, Description` | `Description` | false |
   | `state_machine` | `states` | `States` | `State, Description` | `Description` | true |
   | `state_machine` | `transitions` | `Transitions` | `From, To, Trigger, Guard, Emits` | `Guard, Emits` | true |
-  | `process` | `steps` | `Workflow` (legacy) or `Steps` (receiver) | `Step, Kind, Consumes, Emits, Description` or `Step, Kind, Consumes, Emits, Receiver, Description` | `Consumes, Emits, Description` or `Consumes, Emits, Receiver, Description` | true |
+  | `process` | `steps` | `Workflow` (legacy) or `Steps` (receiver, used record) | `Step, Kind, Consumes, Emits, Description` or `Step, Kind, Consumes, Emits, Receiver, Uses, Description` | `Consumes, Emits, Description` or `Consumes, Emits, Receiver, Uses, Description` | true |
   | `process` | `states` | `States` | `State, Description` | `Description` | false |
 
 - Until the FR-035 module-manifest schema admits `assert.optional_columns` (`agent-ix/filament-core-service#31`), the manifest SHALL list every column in `assert.columns` and declare no `optional_columns`; an author leaves an optional value unset with an empty cell.
@@ -64,7 +64,7 @@ form the manifest does not declare.
 - A `population` member's `Type` SHALL name a declaration, and each `Type` SHALL appear once; a repeated `Type` is refused with `semantic.duplicate-model-entry`. The population's single `extent`, `closed` or `open`, is authored as the required frontmatter field `extent`; the engine reads it with the `population` table locator and refuses a missing or invalid value with `semantic.invalid-model-cell`. A `Type | Extent` table is refused with `semantic.feature-not-extractable`.
 - A `state_machine` transition's `From` and `To` SHALL name rows of its `## States` table, its `Trigger` SHALL name an operation of the same artifact, and its `Guard`, when present, SHALL name an invariant clause of the same artifact or hold an inline Filament expression.
 - A `process` step's `Kind` SHALL be one of `command`, `event`, `decision`, `compensation`, `wait`.
-- A process `Receiver` cell, when present, SHALL be an optional `SemanticId` as defined by [FR-013](./FR-013-step-receiver-role-reference.md).
+- A process `Receiver` cell, when present, SHALL be an optional `SemanticId` as defined by [FR-013](./FR-013-step-receiver-role-reference.md), and a `Uses` cell one as defined by [FR-020](./FR-020-process-names-the-systems-it-uses.md).
 - Every name in an `Emits` or `Consumes` cell and on a `Creates:` line SHALL name a declaration of the template bundle, and a `Deletes:` line SHALL name the declaration whose instance is deleted, never a field.
 - A section that owns a model table SHALL hold only that table and prose; a diagram, fence, or list there is refused with `semantic.feature-not-extractable`.
 - If a table with a model-table header appears under a section this manifest does not declare for the artifact's type, then Quire SHALL refuse it with `semantic.feature-not-extractable`.

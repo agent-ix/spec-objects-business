@@ -152,7 +152,20 @@ model ProcessStep {
   emits?: SemanticId[];
   /** The role responsible for accepting a handoff from this step. */
   receiver?: SemanticId;
+  /** The system, data pipeline or connection the step relies on (FR-020). */
+  uses?: SemanticId;
   doc?: string;
+  ...Record<never>;
+}
+
+/**
+ * One row of a process `## Compensations` table: a compensation step and the
+ * step it takes back. Both name a step of the same process, a reader rule JSON
+ * Schema does not express.
+ */
+model Compensation {
+  step: Identifier;
+  undoes: Identifier;
   ...Record<never>;
 }
 
@@ -333,12 +346,21 @@ model StateMachine {
 /**
  * A business process. Its `fields` carry the correlation key, so at least one
  * is an identity field. Its `relations` carry at most one `accountable_to`
- * edge (to a `RoleSpec`), so a process has one owner (FR-015).
+ * edge (to a `RoleSpec`), so a process has one owner (FR-015). A process with
+ * `compensations` has a step of kind `compensation` (FR-021).
  */
 @extension(
   "allOf",
   #[
-    #{ properties: #{ relations: #{ contains: accountableToEdge, minContains: 0, maxContains: 1 } } }
+    #{ properties: #{ relations: #{ contains: accountableToEdge, minContains: 0, maxContains: 1 } } },
+    #{
+      `if`: #{ properties: #{ compensations: #{ minItems: 1 } }, required: #["compensations"] },
+      `then`: #{
+        properties: #{
+          steps: #{ contains: #{ properties: #{ kind: #{ `const`: "compensation" } }, required: #["kind"] } }
+        }
+      }
+    }
   ]
 )
 model Process {
@@ -349,6 +371,8 @@ model Process {
   steps?: ProcessStep[];
   /** BPMN timer definitions, one per `## Timers` row (PLAT-2209). */
   timers?: TimerDefinition[];
+  /** Which step each compensation step takes back (FR-021). */
+  compensations?: Compensation[];
   states?: EnumValue[];
   clauses?: ClauseRef[];
   operations?: OperationDecl[];

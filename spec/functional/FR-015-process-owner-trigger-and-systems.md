@@ -48,7 +48,7 @@ starts a run, and how someone new shows that they can run it.
 | ID | Constraint | Type | Validation |
 |----|------------|------|------------|
 | FR-015-CON-1 | The accountable role and both sections SHALL be optional. | Compatibility | Test |
-| FR-015-CON-2 | The process manifest SHALL load without references to types from Governance. Governance depends on this module. | Design | Test |
+| FR-015-CON-2 | The process manifest SHALL load without the Governance module, which depends on this module. | Design | Test |
 
 ## Acceptance Criteria
 
@@ -56,7 +56,7 @@ starts a run, and how someone new shows that they can run it.
 |----|----------|--------------|
 | FR-015-AC-1 | A process with an `accountable_to` role, a trigger and a hand-off test validates, and extraction returns each part. | Test |
 | FR-015-AC-2 | An `accountable_to` row whose target is not a `RoleSpec`, or does not exist, is refused, and so is a second `accountable_to` row. | Test |
-| FR-015-AC-3 | A `uses` row is refused because the Business process does not declare that relationship. | Test |
+| FR-015-AC-3 | A `uses` row to an entity is refused. [FR-020](./FR-020-process-names-the-systems-it-uses.md) lists the targets. | Test |
 | FR-015-AC-4 | A process with none of these parts validates unchanged. | Test |
 
 ## Dependencies

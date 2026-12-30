@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-business/Compensation.json",
+  "type": "object",
+  "properties": {
+    "step": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
+    },
+    "undoes": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/Identifier.json"
+    }
+  },
+  "required": [
+    "step",
+    "undoes"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One row of a process `## Compensations` table: a compensation step and the\nstep it takes back. Both name a step of the same process, a reader rule JSON\nSchema does not express."
+}

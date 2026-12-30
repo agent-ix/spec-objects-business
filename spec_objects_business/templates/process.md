@@ -13,8 +13,12 @@ object: process
      - "## Workflow" (H2, required): the receiverless legacy
        `| Step | Kind | Consumes | Emits | Description |` table. For a handoff,
        use `## Steps` with an optional `Receiver` RoleSpec SemanticId column
-       after `Emits` (requires Quire engine 0.63.2 or later). Kind is one
-       of command, event, decision, compensation, wait.
+       after `Emits` (requires Quire engine 0.63.2 or later). `## Steps` also
+       takes an optional `Uses` column after `Receiver`: the one
+       governed_asset, data_pipeline or system_connection the step relies on.
+       Kind is one of command, event, decision, compensation, wait.
+     - "## Compensations" (H2, optional): a `| Step | Undoes |` table. Each row
+       names a step of kind compensation and the step it takes back.
      - "## Trigger" and "## Hand-off test" (H2, optional): what starts a run,
        and what someone new must be able to do before the process is theirs.
      - "## States" (H2, optional): a `| State | Description |` table.
@@ -100,7 +104,9 @@ the run compensates.
 <!-- Add an `emits` row with the event artifact ID and multiplicity when the
      process declares an emitted event. Use the Workflow `Emits` cell for the
      event emitted by a particular step. Add one `accountable_to` row for the
-     role that answers for the process. -->
+     role that answers for the process, and one `uses` row for each
+     governed_asset, data_pipeline or system_connection the process relies
+     on. -->
 
 | Name | Verb | Target | Multiplicity |
 |---|---|---|---|
