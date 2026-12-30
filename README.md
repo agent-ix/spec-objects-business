@@ -202,6 +202,13 @@ See [quoin](https://github.com/agent-ix/quoin).
 
 ### With quire-cli directly
 
+Use the Quire CLI and upstream modules pinned in `tools/package.json`
+(`make modules`) when checking the operating bindings and event records.
+Pass this checkout's `spec_objects_business` directory with `--module` to
+select its schemas explicitly. The tested stack is Quire 0.62.1 with engine
+0.75.0. Its event occurrence field is a `Timestamp` whose normalized
+`type.target` is `{ "kind": "KernelScalar", "value": "Timestamp" }`.
+
 ```bash
 # Emit an authoring template for a given kind
 quire schema domain --module ./spec_objects_business
